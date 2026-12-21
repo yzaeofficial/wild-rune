@@ -167,7 +167,7 @@ The vertical slice is accepted only when:
 - HUD and menus are readable at 720×1576 and safe-area layouts.
 - Pause/resume and save/reload survive app switching and browser termination tests.
 - Performance meets the approved, measured device budget.
-- The complete phone checklist in the Test Plan passes with screenshots or logs.
+- The device checklist in `docs/SPIKE-PLAN.md` and the architecture acceptance checks in `docs/TECHNICAL-PLAN.md` pass with screenshots or logs.
 
 ## 12. Proposed non-goals
 
