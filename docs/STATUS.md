@@ -1,8 +1,8 @@
 # WILDRUNE Project Status
 
 **Updated:** 2026-12-22  
-**Phase:** Gate 3 — Babylon.js 3D vertical slice  
-**Branch:** `feature/gate-3-babylon-vertical-slice`  
+**Phase:** Gate 4 — production foundation and visual quality  
+**Branch:** `feature/gate-4-art-quality`  
 **Main branch:** `193731404314e7d354e6fda7fd85bee43c6de2da`
 
 ## Current implementation
@@ -14,7 +14,7 @@
 - Native CTest and Node WebAssembly smoke test.
 - CI build pipeline and static preview-branch publishing.
 
-### Gate 3 feature branch
+### Gate 3 baseline
 - **Implemented, CI pending:** Babylon.js 9.40.0 browser-rendering candidate, bundled with esbuild 0.28.2.
 - **Implemented, CI pending:** Procedural stylized forest scene with terrain, trees, rocks, path, ruins, glyph console, runestone, and woodland spirit.
 - **Implemented, CI pending:** Procedural placeholder traveler model with basic walk/run limb animation.
@@ -39,6 +39,23 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - Android mobile browser target.
 - No Godot.
 - No production deployment without explicit approval.
+
+### Gate 4 implementation branch
+- **DONE — code change, not device verified:** landscape-first HUD with portrait rotate-device overlay and fullscreen/orientation-lock request after first pointer gesture.
+- **DONE — code change, not device verified:** visible action buttons use icons with accessible labels.
+- **DONE — code change, not device verified:** horizontal camera drag direction changed from the previous implementation; must be checked on the target phone before acceptance.
+- **DONE — code change, CI pending:** terrain uses a shared height function, an integrated ribbon trail replaces the raised tube path, and canopy source meshes receive irregular vertex deformation.
+- **DONE — code change, CI pending:** movement follows the terrain height at the player position.
+- **DONE — code change, CI pending:** pause, app-hidden and page-hide transitions clear active input state; save data receives stricter range validation.
+- **DONE:** WILDRUNE art-direction and visual acceptance contract added at [ART-DIRECTION.md](ART-DIRECTION.md).
+
+### Current blockers
+- No production character model, skeleton, or imported animation assets exist in the repository.
+- No authored external environment asset kit or texture library exists in the repository.
+- Current procedural traveler remains a temporary placeholder and is NOT accepted.
+- Current procedural vegetation remains prototype geometry and is NOT accepted as final environment art.
+- Audio, multi-zone content, full restoration effects, and physical Android QA remain outstanding.
+- No actual phone screenshot, touch test, frame-time profile, or memory profile has been collected.
 
 ## CI evidence
 
@@ -80,3 +97,8 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - Babylon.js specifications: https://www.babylonjs.com/specifications/
 - Babylon.js WebGL2 support: https://doc.babylonjs.com/setup/support/webGL2/
 - Babylon.js npm package: https://www.npmjs.com/package/@babylonjs/core
+
+
+## Gate 4 release rule
+
+Gate 4 is a working production branch only. The art gate cannot pass until the traveler and environment are replaced by approved, licensed, integrated assets and reviewed in the running game on the target Android device. CI success does not waive that requirement.
