@@ -25,15 +25,22 @@
 | D-017 | Testing evidence | CI-rendered WebGL performance is not phone performance evidence; phone claims require screenshot or log | 2026-12-21 | User-confirmed brief |
 | D-018 | Debugging | Follow the evidence-driven 10-step debugging loop from AI-Game-Dev-Skill; after two failed fixes, stop and re-plan | 2026-12-21 | User-confirmed brief |
 
+
+| D-019 | Camera behavior | Smooth follow camera with user-controlled orbit | 2026-12-22 | User-confirmed Gate 2 |
+| D-020 | Movement input | Left virtual joystick; movement relative to camera heading | 2026-12-22 | User-confirmed Gate 2 |
+| D-021 | Additional controls | Jump, sprint, and contextual interaction | 2026-12-22 | User-confirmed Gate 2 |
+| D-022 | Graphics priority | Balanced visual quality and performance | 2026-12-22 | User-confirmed Gate 2 |
+| D-023 | Renderer prototype | Babylon.js 9.40.0 may be used for a Gate 3 feasibility prototype; final renderer selection remains open pending phone measurements | 2026-12-22 | Gate 3 implementation decision |
+
 ## Decisions not yet made
 
 The following remain open and must not be silently treated as confirmed:
 
-- Rendering engine and explicit rendering owner.
+- Final rendering engine and explicit rendering owner (Babylon.js is currently a prototype candidate only).
 - Physics engine or native/custom collision approach.
 - Survival-system depth, creature encounter behavior, building depth, and progression mix.
 - Save persistence details and export/import UX.
-- Touch movement and camera control implementation.
+- Final touch sensitivity and camera tuning values.
 - Whether to ship an installable PWA.
 - Build/test service selection and any budget limits.
 - Asset tools, paid asset purchases, and final art references.
