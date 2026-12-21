@@ -81,7 +81,7 @@ jobs:
           set -euo pipefail
           asset_dir="build/site/assets/characters"
           mkdir -p "$asset_dir"
-          source_base="https://raw.githubusercontent.com/kblood/CharacterCreator/${CHARACTER_SOURCE_COMMIT}/output"
+          source_base="https://raw.githubusercontent.com/kblood/CharacterCreator/${CHARACTER_SOURCE_COMMIT}"
 
           fetch_asset() {
             local target="$1"
