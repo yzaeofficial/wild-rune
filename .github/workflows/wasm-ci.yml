@@ -65,12 +65,13 @@ jobs:
         run: |
           mkdir -p build/site build/legacy
           tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
-          tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/wildrune.d.ts
+          tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/character-lab.ts web/src/wildrune.d.ts
 
       - name: Bundle Babylon.js browser game
         run: |
           npx esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
-          cp web/index.html web/styles.css build/site/
+          npx esbuild web/src/character-lab.ts --bundle --minify --format=esm --platform=browser --target=es2022 --outfile=build/site/character-lab.js
+          cp web/index.html web/styles.css web/character-lab.html web/character-lab.css build/site/
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
@@ -122,7 +123,7 @@ jobs:
 
   publish-preview:
     needs: build-and-test
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality' || github.ref == 'refs/heads/feature/character-lab'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
