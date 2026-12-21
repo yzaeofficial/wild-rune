@@ -7,6 +7,7 @@ import {
   HemisphericLight,
   Mesh,
   MeshBuilder,
+  Material,
   PBRMaterial,
   PointLight,
   Scene,
@@ -20,8 +21,7 @@ import createWildRuneModule from "./wildrune.js";
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const SAVE_KEY = "wildrune.grove.save.v1";
-const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
-if (!canvas) throw new Error("Missing game canvas.");
+const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
   state: required<HTMLElement>("runtime-state"),
@@ -196,7 +196,7 @@ async function boot(): Promise<void> {
     fern.rotation.y = angle;
   }
 
-  function box(name: string, size: Vector3, position: Vector3, mat: PBRMaterial): Mesh {
+  function box(name: string, size: Vector3, position: Vector3, mat: Material): Mesh {
     const mesh = MeshBuilder.CreateBox(name, {width:size.x,height:size.y,depth:size.z}, scene);
     mesh.position.copyFrom(position);
     mesh.material = mat;
