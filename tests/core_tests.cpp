@@ -32,6 +32,7 @@ int main() {
     game.reset();
 
     expect(game.wood() == 0 && game.stone() == 0, "new game starts with an empty inventory");
+    expect(game.activate_glyph(1) == wildrune::PuzzleResult::NotStarted, "glyphs cannot be entered before inspecting the console");
     expect(!game.can_interact(1), "distant resource cannot be collected");
 
     walk_to(game, -4.5F, 5.5F);
@@ -71,6 +72,26 @@ int main() {
     wildrune::SaveData invalid = saved;
     invalid.player_x = std::nanf("");
     expect(!loaded.load_state(invalid), "non-finite save position is rejected");
+
+    wildrune::GameCore unprepared;
+    wildrune::SaveData no_materials;
+    no_materials.player_x = 8.0F;
+    no_materials.player_z = -3.0F;
+    no_materials.puzzle_started = 1;
+    no_materials.puzzle_solved = 1;
+    expect(unprepared.load_state(no_materials), "valid solved-puzzle save loads");
+    expect(unprepared.interact(5) == wildrune::InteractionResult::NeedsMaterials, "runestone requires materials even after the puzzle is solved");
+
+    wildrune::SaveData invalid_step = no_materials;
+    invalid_step.puzzle_step = 3;
+    expect(!unprepared.load_state(invalid_step), "out-of-range puzzle step is rejected");
+
+    wildrune::GameCore bounds;
+    bounds.reset();
+    for (int step = 0; step < 100; ++step) {
+        bounds.move(1.0F, 0.0F, 0.1F);
+    }
+    expect(bounds.player_x() <= 10.0F, "player movement stays inside world bounds");
 
     std::cout << "WILDRUNE core tests passed\n";
     return 0;
