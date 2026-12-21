@@ -13,7 +13,7 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
 - [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE; latest CI passed**
 - [x] Establish the initial GLB asset manifest and browser asset-copy path. **DONE IN CODE; no production asset is approved or included yet**
-- [ ] Add automated asset integrity, license/provenance and size-budget checks. **NOT STARTED**
+- [x] Add automated asset integrity, CC0 provenance, skeleton compatibility and size-budget checks. **DONE IN CI; phone performance still unmeasured**
 
 ## Gate 1 — Player character
 - [ ] Approve original traveler design and silhouette. **NOT STARTED**
@@ -78,8 +78,8 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [ ] Production release. **NOT AUTHORIZED — preview/testing only**
 
 ## Current implementation notes
-- The current player is assembled from procedural primitive meshes. This is a temporary placeholder and fails the character acceptance gate.
+- The traveler now uses pinned CC0 rigged GLBs. The previous primitive assembly and silent fallback have been removed; the character is integrated but not yet visually accepted.
 - The forest still relies on repeated procedural instances. Irregular canopy deformation is an interim improvement, not final art.
-- A web/assets/characters/manifest.json and GLB loader path now exist, but no production GLB is shipped yet. The temporary fallback remains active.
-- Do not mark art gates complete because procedural geometry exists.
+- The asset manifest records source commit, per-file provenance, CC0 license, file size, triangle count and shared-rig requirements. CI stages and verifies the actual GLBs in the preview artifact.
+- Do not mark the character art gate complete until the user reviews the actual third-person Android build and accepts the model, animations and fit.
 - Keep the preview branch separate from production.

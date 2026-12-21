@@ -74,6 +74,40 @@ jobs:
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
+      - name: Download and verify pinned CC0 traveler assets
+        env:
+          CHARACTER_SOURCE_COMMIT: e41b9b4368fe923ea2d83e4e635b898ce233d815
+        run: |
+          set -euo pipefail
+          asset_dir="build/site/assets/characters"
+          mkdir -p "$asset_dir"
+          source_base="https://raw.githubusercontent.com/kblood/CharacterCreator/${CHARACTER_SOURCE_COMMIT}/output"
+
+          fetch_asset() {
+            local target="$1"
+            local source="$2"
+            local expected_bytes="$3"
+            local expected_blob="$4"
+            local destination="$asset_dir/$target"
+            curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
+              --connect-timeout 20 --max-time 180 "$source_base/$source" --output "$destination"
+            local actual_bytes
+            actual_bytes="$(stat --format='%s' "$destination")"
+            test "$actual_bytes" = "$expected_bytes"
+            local actual_blob
+            actual_blob="$(git hash-object "$destination")"
+            test "$actual_blob" = "$expected_blob"
+            echo "Verified $target ($actual_bytes bytes, Git blob $actual_blob)"
+          }
+
+          fetch_asset traveler_body.glb output/base_body_anim.glb 8212156 bdbdab04eb85903e46c56ff56c7a1ea0cbe9c78b
+          fetch_asset traveler_hair.glb output/hair_short02.glb 1103288 55243e1eb018ca44bd890f9acacb8c874eeb96f8
+          fetch_asset traveler_coat.glb output/clothing_trenchcoat.glb 1006900 ea73729ee8d6215147231d900a2224399e6ca5fc
+          fetch_asset traveler_pants.glb output/clothing_jeans.glb 428704 10b38785efef7196bc9903c9d8cdf236d28dc584
+          fetch_asset traveler_boots.glb output/clothing_boots.glb 696608 7fea477d6496c9ccbfc4694a06ecebe9ed80abec
+
+          node tests/character_assets.mjs "$asset_dir" web/assets/characters/manifest.json
+
       - name: Test generated WebAssembly module with Node
         run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
 

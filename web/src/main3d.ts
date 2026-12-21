@@ -391,144 +391,108 @@ async function boot(): Promise<void> {
     fireflies.push({mesh:mote,x,y:0.8+(i%4)*0.32,z,phase:i*0.83});
   }
 
-  // Prefer the production glTF traveler when a reviewed asset is present.
-  // The procedural traveler remains a temporary development fallback only.
+  // Load a reviewed, rigged human traveler. The separate garment and hair GLBs
+  // share the body's exact 53-bone bind pose and are rebound to one runtime skeleton.
   const player = new TransformNode("traveler root", scene);
-  let travelerImported = false;
   let importedAnimationGroups: AnimationGroup[] = [];
   let activeImportedAnimation: AnimationGroup | null = null;
-  let leftArmPivot: TransformNode | null = null;
-  let rightArmPivot: TransformNode | null = null;
-  let leftLegPivot: TransformNode | null = null;
-  let rightLegPivot: TransformNode | null = null;
 
-  try {
-    const assetRoot = new URL("./assets/characters/", import.meta.url).href;
-    const imported = await SceneLoader.ImportMeshAsync("", assetRoot, "traveler.glb", scene);
-    const hasRenderableMesh = imported.meshes.some(mesh => mesh.getTotalVertices() > 0);
-    if (!hasRenderableMesh) throw new Error("Traveler GLB contains no renderable mesh.");
-    const roots = [...imported.meshes, ...imported.transformNodes].filter(node => !node.parent);
-    roots.forEach(root => { root.parent = player; });
-    imported.meshes.forEach(mesh => {
-      if (mesh.getTotalVertices() > 0) {
-        mesh.receiveShadows = true;
-        shadows.addShadowCaster(mesh);
+  const assetRoot = new URL("./assets/characters/", import.meta.url).href;
+  const bodyImport = await SceneLoader.ImportMeshAsync("", assetRoot, "traveler_body.glb", scene);
+  const bodySkeleton = bodyImport.skeletons.find(skeleton => skeleton.bones.length === 53);
+  if (!bodySkeleton) {
+    throw new Error("Traveler body is missing the expected 53-bone humanoid rig.");
+  }
+  const bodyBoneNames = bodySkeleton.bones.map(bone => bone.name);
+  if (bodyBoneNames[0]?.toLowerCase() !== "root") {
+    throw new Error("Traveler rig has an unexpected root bone.");
+  }
+
+  function attachRiggedPart(imported: typeof bodyImport, label: string): void {
+    const partSkeleton = imported.skeletons.find(skeleton => skeleton.bones.length === bodyBoneNames.length);
+    if (!partSkeleton) {
+      throw new Error("Traveler " + label + " is missing its shared humanoid skeleton.");
+    }
+    for (let index = 0; index < bodyBoneNames.length; index++) {
+      if (partSkeleton.bones[index]?.name !== bodyBoneNames[index]) {
+        throw new Error("Traveler " + label + " uses a different skeleton at bone " + index + ".");
       }
-    });
-    importedAnimationGroups = imported.animationGroups;
-    travelerImported = true;
-  } catch (error) {
-    console.info("Reviewed traveler GLB is not installed; using temporary placeholder.", error);
+    }
+
+    let skinnedMeshes = 0;
+    for (const mesh of imported.meshes) {
+      if (mesh.getTotalVertices() === 0) continue;
+      if (!mesh.skeleton) {
+        throw new Error("Traveler " + label + " contains an unskinned render mesh: " + mesh.name);
+      }
+      // All part GLBs were checked against the body's inverse-bind matrices in CI.
+      mesh.skeleton = bodySkeleton;
+      mesh.receiveShadows = true;
+      shadows.addShadowCaster(mesh);
+      skinnedMeshes++;
+    }
+    if (skinnedMeshes === 0) {
+      throw new Error("Traveler " + label + " contains no skinned render meshes.");
+    }
+
+    const roots = new Set([...imported.meshes, ...imported.transformNodes].filter(node => !node.parent));
+    roots.forEach(root => { root.parent = player; });
+  }
+
+  attachRiggedPart(bodyImport, "body");
+  importedAnimationGroups = bodyImport.animationGroups;
+  const requiredAnimations = ["idle", "walk", "run", "jump", "fall", "land"];
+  for (const name of requiredAnimations) {
+    if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
+      throw new Error("Traveler animation is missing the required '" + name + "' clip.");
+    }
+  }
+
+  // The controller already simulates vertical jump motion on the player root.
+  // Remove only the GLB root-translation tracks for airborne clips to avoid
+  // applying the same vertical displacement twice. Bone rotations remain intact.
+  for (const group of importedAnimationGroups) {
+    const clipName = group.name.toLowerCase();
+    if (clipName === "jump" || clipName === "fall" || clipName === "land") {
+      for (const targeted of [...group.targetedAnimations]) {
+        if (
+          targeted.target?.name?.toLowerCase() === "root" &&
+          targeted.animation.targetProperty === "position"
+        ) {
+          group.removeTargetedAnimation(targeted.animation);
+        }
+      }
+    }
+    for (const targeted of group.targetedAnimations) {
+      targeted.animation.enableBlending = true;
+      targeted.animation.blendingSpeed = 0.08;
+    }
+  }
+
+  const characterParts: Array<[string, string]> = [
+    ["traveler_hair.glb", "hair"],
+    ["traveler_coat.glb", "coat"],
+    ["traveler_pants.glb", "trousers"],
+    ["traveler_boots.glb", "boots"]
+  ];
+  // Load sequentially to avoid a large concurrent decode/texture spike on mobile.
+  for (const [file, label] of characterParts) {
+    const imported = await SceneLoader.ImportMeshAsync("", assetRoot, file, scene);
+    attachRiggedPart(imported, label);
   }
 
   function playImportedAnimation(kind: string): void {
-    if (!travelerImported || importedAnimationGroups.length === 0) return;
-    const aliases: Record<string, string[]> = {
-      idle: ["idle", "stand"],
-      walk: ["walk", "walking"],
-      run: ["run", "running", "sprint"],
-      jump: ["jump", "leap"]
-    };
-    const names = aliases[kind] ?? [kind];
-    const next = importedAnimationGroups.find(group => names.some(name => group.name.toLowerCase().includes(name)))
-      ?? importedAnimationGroups.find(group => group.name.toLowerCase().includes("idle"))
-      ?? importedAnimationGroups[0];
+    const next = importedAnimationGroups.find(group => group.name.toLowerCase() === kind.toLowerCase());
+    if (!next) {
+      throw new Error("Traveler animation '" + kind + "' is not available.");
+    }
     if (next === activeImportedAnimation) return;
     activeImportedAnimation?.stop();
-    next.start(true);
+    const oneShot = kind === "jump" || kind === "land";
+    next.start(!oneShot, kind === "jump" ? 2.0 : 1.0);
     activeImportedAnimation = next;
   }
-
-  if (!travelerImported) {
-  const tunicMat = material("traveler forest tunic", new Color3(0.25,0.32,0.24));
-  const clothMat = material("traveler leather and cloak", new Color3(0.20,0.15,0.11));
-  const skinMat = material("traveler skin", new Color3(0.69,0.48,0.34));
-  const trousersMat = material("traveler trousers", new Color3(0.22,0.23,0.18));
-  const bootMat = material("traveler boots", new Color3(0.13,0.10,0.075));
-  const armorMat = material("traveler aged bronze", new Color3(0.37,0.29,0.16), 0.58);
-  armorMat.metallic = 0.22;
-  function part(name:string, mesh:Mesh, pos:Vector3, mat:Material, parent:TransformNode=player):Mesh {
-    mesh.name = name;
-    mesh.parent = parent;
-    mesh.position.copyFrom(pos);
-    mesh.material = mat;
-    shadows.addShadowCaster(mesh);
-    return mesh;
-  }
-  const torso = part("traveler torso",
-    MeshBuilder.CreateCapsule("torso", {height:1.15,radius:0.34},scene),
-    new Vector3(0,1.15,0),tunicMat);
-  const head = part("traveler head",
-    MeshBuilder.CreateSphere("head", {diameter:0.48,segments:10},scene),
-    new Vector3(0,1.95,0.02),skinMat);
-  const hair = part("traveler hair",
-    MeshBuilder.CreateSphere("hair", {diameter:0.5,segments:8},scene),
-    new Vector3(0,2.08,0.015),clothMat);
-  hair.scaling.y = 0.52;
-  const pack = part("traveler pack",
-    MeshBuilder.CreateBox("pack", {width:0.48,height:0.58,depth:0.24},scene),
-    new Vector3(0,1.35,-0.3),clothMat);
-  leftArmPivot=new TransformNode("left arm joint",scene);
-  leftArmPivot.parent=player;
-  leftArmPivot.position.set(-0.42,1.55,0);
-  rightArmPivot=new TransformNode("right arm joint",scene);
-  rightArmPivot.parent=player;
-  rightArmPivot.position.set(0.42,1.55,0);
-  leftLegPivot=new TransformNode("left leg joint",scene);
-  leftLegPivot.parent=player;
-  leftLegPivot.position.set(-0.19,0.82,0);
-  rightLegPivot=new TransformNode("right leg joint",scene);
-  rightLegPivot.parent=player;
-  rightLegPivot.position.set(0.19,0.82,0);
-  const leftArm = part("left arm",
-    MeshBuilder.CreateCapsule("left arm", {height:0.78,radius:0.13},scene),
-    new Vector3(0,-0.28,0),tunicMat,leftArmPivot);
-  const rightArm = part("right arm",
-    MeshBuilder.CreateCapsule("right arm", {height:0.78,radius:0.13},scene),
-    new Vector3(0,-0.28,0),tunicMat,rightArmPivot);
-  const leftLeg = part("left leg",
-    MeshBuilder.CreateCapsule("left leg", {height:0.72,radius:0.15},scene),
-    new Vector3(0,-0.30,0),trousersMat,leftLegPivot);
-  const rightLeg = part("right leg",
-    MeshBuilder.CreateCapsule("right leg", {height:0.72,radius:0.15},scene),
-    new Vector3(0,-0.30,0),trousersMat,rightLegPivot);
-  const cloak = part("traveler weather cloak",
-    MeshBuilder.CreateCylinder("weather cloak", {height:1.34,diameterTop:0.42,diameterBottom:0.96,tessellation:10},scene),
-    new Vector3(0,0.96,-0.20),clothMat);
-  cloak.scaling.z = 0.72;
-  cloak.rotation.x = -0.08;
-  const hood = part("traveler hood",
-    MeshBuilder.CreateSphere("traveler hood", {diameter:0.64,segments:10},scene),
-    new Vector3(0,1.98,-0.12),clothMat);
-  hood.scaling.set(1.1,0.88,0.78);
-  const belt = part("traveler belt",
-    MeshBuilder.CreateCylinder("traveler belt", {height:0.13,diameter:0.72,tessellation:12},scene),
-    new Vector3(0,0.88,0.02),armorMat);
-  belt.scaling.z = 0.78;
-  const buckle = part("traveler belt clasp",
-    MeshBuilder.CreateBox("belt clasp", {width:0.15,height:0.15,depth:0.05},scene),
-    new Vector3(0,0.88,0.30),goldMat);
-  const leftShoulder = part("left shoulder guard",
-    MeshBuilder.CreateSphere("left shoulder guard", {diameter:0.42,segments:9},scene),
-    new Vector3(-0.36,1.55,0),armorMat);
-  leftShoulder.scaling.set(1.05,0.62,0.92);
-  const rightShoulder = part("right shoulder guard",
-    MeshBuilder.CreateSphere("right shoulder guard", {diameter:0.42,segments:9},scene),
-    new Vector3(0.36,1.55,0),armorMat);
-  rightShoulder.scaling.set(1.05,0.62,0.92);
-  const leftBoot = part("left leather boot",
-    MeshBuilder.CreateCapsule("left boot", {height:0.42,radius:0.16},scene),
-    new Vector3(0,-0.62,0.08),bootMat,leftLegPivot);
-  const rightBoot = part("right leather boot",
-    MeshBuilder.CreateCapsule("right boot", {height:0.42,radius:0.16},scene),
-    new Vector3(0,-0.62,0.08),bootMat,rightLegPivot);
-  const lanternMat = new StandardMaterial("traveler lantern light",scene);
-  lanternMat.emissiveColor = new Color3(0.78,0.48,0.20);
-  const lantern = part("traveler belt lantern",
-    MeshBuilder.CreateSphere("belt lantern", {diameter:0.14,segments:8},scene),
-    new Vector3(-0.34,0.82,0.13),lanternMat);
-  void torso; void head; void pack; void leftBoot; void rightBoot; void buckle; void leftShoulder; void rightShoulder; void lantern;
-  }
+  playImportedAnimation("idle");
 
   const camera = new FreeCamera("third person follow camera", new Vector3(0,4,-7), scene);
   camera.fov = 0.82;
@@ -547,6 +511,7 @@ async function boot(): Promise<void> {
   let paused = false;
   let jumpVelocity = 0;
   let jumpHeight = 0;
+  let landingAnimationUntil = 0;
   let activeTarget = 0;
   let joystickPointer=-1;
   let cameraPointer=-1;
@@ -815,25 +780,22 @@ async function boot(): Promise<void> {
         }
       }
       game._wr_update(dt);
+      const wasAirborne = jumpHeight > 0.02;
       if(jumpHeight>0 || jumpVelocity>0){
         jumpVelocity-=13.5*dt;
         jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
         if(jumpHeight===0)jumpVelocity=0;
       }
+      if (wasAirborne && jumpHeight === 0) landingAnimationUntil = now + 1060;
       const x=game._wr_player_x(),z=game._wr_player_z();
       const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
       const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
       player.position.set(x,floorY+jumpHeight+bodyBob,z);
-      const swing=moving?Math.sin(now*0.012*(sprinting?1.45:1))*0.48:0;
-      if (travelerImported) {
-        playImportedAnimation(jumpHeight > 0.12 ? "jump" : moving ? (sprinting ? "run" : "walk") : "idle");
-      } else if (leftLegPivot && rightLegPivot && leftArmPivot && rightArmPivot) {
-        leftLegPivot.rotation.x=swing;
-        rightLegPivot.rotation.x=-swing;
-        leftArmPivot.rotation.x=-swing*0.65;
-        rightArmPivot.rotation.x=swing*0.65;
-      }
+      const animationKind = jumpHeight > 0.12 ? "jump" :
+        now < landingAnimationUntil ? "land" :
+        moving ? (sprinting ? "run" : "walk") : "idle";
+      playImportedAnimation(animationKind);
       spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y+=dt*0.7;

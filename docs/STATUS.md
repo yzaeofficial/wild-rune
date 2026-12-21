@@ -51,9 +51,9 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - **DONE:** WILDRUNE art-direction and visual acceptance contract added at [ART-DIRECTION.md](ART-DIRECTION.md).
 
 ### Current blockers
-- GLB loading and animation-group selection are wired into the Babylon.js runtime, but no production character model, skeleton, or imported animation assets are included yet.
+- The rigged CC0 traveler is integrated, but final visual acceptance is still pending. No target-phone screenshot, animation review or device performance profile exists yet.
 - No authored external environment asset kit or texture library exists in the repository.
-- Current procedural traveler remains a temporary placeholder and is NOT accepted.
+- The previous procedural traveler assembly has been removed; startup now fails visibly if a required imported GLB cannot load. The replacement is integrated but not yet visually accepted.
 - Current procedural vegetation remains prototype geometry and is NOT accepted as final environment art.
 - Audio, multi-zone content, full restoration effects, and physical Android QA remain outstanding.
 - No actual phone screenshot, touch test, frame-time profile, or memory profile has been collected.
@@ -85,11 +85,10 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 
 ## Next steps
 
-1. Finish and inspect Gate 3 CI run #40.
-2. Fix any build or test failures using the project's evidence-driven debugging loop.
-3. Publish a protected preview build only after CI passes; do not promote production.
-4. Ask the user to test the actual 3D build on Android and provide a screenshot or diagnostic log.
-5. Use measured phone results to tune the scene and decide whether Babylon.js remains the renderer.
+1. Pass the new pinned-asset, shared-rig, animation and mobile-budget CI checks.
+2. Publish the protected preview only after CI passes; do not promote production.
+3. Have the user review the imported character from the actual third-person camera on Android and provide a screenshot.
+4. Fix any visible silhouette, clothing-fit, animation or load/performance defects. Do not begin other development phases until the character is accepted.
 
 ## Sources and references
 
