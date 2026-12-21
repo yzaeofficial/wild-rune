@@ -3,6 +3,7 @@
 **Branch:** `feature/gate-4-art-quality`
 **Updated:** 2026-12-22
 **Rule:** DONE requires implementation plus the relevant verification evidence. A source-code change alone is not a device or visual acceptance pass.
+**Preview cadence:** Each implementation batch is committed as one batch on this branch. A successful push runs native/WASM/TypeScript/bundle checks, publishes the browser artifact to `vercel-preview`, and triggers a separate Vercel Preview deployment. Never deploy an unverified batch or promote it to Production.
 
 Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 
@@ -10,7 +11,7 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [x] Inspect repository, branches, C++ core, Babylon.js runtime and CI workflow. **DONE**
 - [x] Preserve the existing C++20 gameplay core and WebAssembly interface. **DONE**
 - [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
-- [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE IN CODE; CI pending**
+- [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE; latest CI passed**
 - [ ] Establish an asset manifest and automated license/provenance checks. **NOT STARTED**
 
 ## Gate 1 — Player character
@@ -23,14 +24,14 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [ ] Verify animation, foot contact, collision and camera-distance readability. **NOT STARTED**
 
 ## Gate 2 — World and environment
-- [x] Replace raised tube trail with terrain-integrated ribbon path. **DONE IN CODE; CI pending**
+- [x] Replace raised tube trail with terrain-integrated ribbon path. **DONE; latest CI passed**
 - [x] Use one shared terrain-height function for terrain mesh and player floor height. **DONE IN CODE; CI pending**
 - [x] Add irregular deformation to canopy source geometry. **DONE IN CODE; CI pending**
 - [ ] Create final authored terrain and blended ground materials. **IN PROGRESS — current terrain is procedural prototype**
 - [ ] Create multiple production tree/vegetation families. **BLOCKED — current foliage is procedural prototype geometry**
 - [ ] Create final rocks, roots, logs, ground cover and ruin kit. **NOT STARTED**
 - [ ] Create final runestone and woodland spirit assets. **NOT STARTED**
-- [ ] Implement restoration changes across the grove, not only material color/emissive. **NOT STARTED**
+- [x] Implement restoration changes across foliage, ground, lighting, fog and ambient effects. **DONE IN CODE; visual review pending**
 - [ ] Verify all environment assets have licenses and source files. **NOT STARTED**
 
 ## Gate 3 — Controls and camera
@@ -45,7 +46,7 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 
 ## Gate 4 — Gameplay
 - [x] C++ gameplay loop, resource gathering, glyph puzzle and restoration baseline exist. **DONE — vertical-slice baseline**
-- [ ] Add production collision and terrain navigation. **IN PROGRESS — simple blocker checks only**
+- [ ] Add production collision and terrain navigation. **IN PROGRESS — simple blocker checks and axis sliding implemented; full navigation remains**
 - [ ] Add robust jump physics and landing feedback. **IN PROGRESS — presentation-level jump**
 - [ ] Add inventory UI and resource feedback. **NOT STARTED**
 - [ ] Add contextual interaction targeting and feedback polish. **IN PROGRESS**
@@ -65,14 +66,14 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [ ] Test reload, app switching, resource disposal and memory recovery. **NOT STARTED**
 
 ## Gate 7 — Release verification
-- [ ] Native C++ build and tests pass on latest commit. **IN PROGRESS**
-- [ ] WebAssembly build and smoke test pass on latest commit. **IN PROGRESS**
-- [ ] TypeScript compile and browser bundle pass on latest commit. **IN PROGRESS**
-- [ ] Runtime browser smoke and gameplay regression pass. **NOT STARTED**
+- [x] Native C++ build and tests pass on latest implementation commit. **DONE — GitHub Actions run 50855329109 passed**
+- [x] WebAssembly build and smoke test pass on latest implementation commit. **DONE — GitHub Actions run 50855329109 passed**
+- [x] TypeScript compile and browser bundle pass on latest implementation commit. **DONE — GitHub Actions run 50855329109 passed**
+- [ ] Runtime browser smoke and gameplay regression pass. **IN PROGRESS — preview HTML, CSS, JS and WASM return successfully; interactive runtime still needs browser/device verification**
 - [ ] Capture runtime screenshots at fixed camera positions. **BLOCKED — runtime screenshot evidence required**
 - [ ] Test on Android landscape with touch controls. **BLOCKED — physical-device test required**
 - [ ] Resolve all release-blocking defects. **NOT STARTED**
-- [ ] Publish preview for user testing. **NOT STARTED — after checks pass**
+- [x] Publish preview for user testing. **DONE — latest preview is https://wildrune-55k250hj1-yzaeofficial.vercel.app/ (Vercel READY; HTML/CSS/JS/WASM HTTP checks passed)**
 - [ ] Production release. **NOT AUTHORIZED — preview/testing only**
 
 ## Current implementation notes
