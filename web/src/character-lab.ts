@@ -80,13 +80,13 @@ function applyAppearance():void{
 }
 async function boot():Promise<void>{
  state.textContent="Loading body and rig…";
- modelRoot=new TransformNode("customizable-traveler-root",scene);
+ const rootNode=new TransformNode("customizable-traveler-root",scene);modelRoot=rootNode;
  const root=new URL("./assets/characters/",import.meta.url).href;
  const body=await SceneLoader.ImportMeshAsync("",root,"traveler_body.glb",scene);
  const skeleton=body.skeletons.find(item=>item.bones.length===53);
  if(!skeleton)throw new Error("Traveler body does not contain the expected 53-bone rig.");
  const boneNames=skeleton.bones.map(bone=>bone.name);
- attachRoots(body,modelRoot);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+ attachRoots(body,rootNode);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);
  groups=body.animationGroups;
  for(const required of ["idle","walk","run","jump","fall","land"])if(!groups.some(group=>group.name.toLowerCase()===required))throw new Error("Missing animation clip: "+required);
  for(const group of groups)for(const targeted of group.targetedAnimations){targeted.animation.enableBlending=true;targeted.animation.blendingSpeed=.08;}
@@ -99,7 +99,7 @@ async function boot():Promise<void>{
   let count=0;
   for(const mesh of imported.meshes){if(mesh.getTotalVertices()===0)continue;if(!mesh.skeleton)throw new Error("Unskinned "+label+" mesh: "+mesh.name);mesh.skeleton=skeleton;count++;}
   if(!count)throw new Error("No render meshes found for "+label+".");
-  attachRoots(imported,modelRoot);
+  attachRoots(imported,rootNode);
   if(label==="hair")hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);
  }
  applyAppearance();play("idle");setView("face");state.textContent="Model ready · appearance controls active";
