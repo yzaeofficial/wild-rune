@@ -1,65 +1,62 @@
 # WILDRUNE Project Status
 
 **Updated:** 2026-12-21  
-**Phase:** Gate 1 — core implementation and toolchain verification  
-**Gate:** 1 / Spike 1 — implementation committed to the working branch; CI result pending  
+**Phase:** Gate 1 — gameplay core and toolchain validation  
+**Gate:** CI sub-gate passed; Android device validation pending  
 **Branch:** `planning/gate-0-docs`
 
 ## Repository and implementation state
 
 - **Reviewed:** The repository is public and its default branch is `main`.
-- **Reviewed:** Planning documents were created on this branch before implementation.
-- **Implemented:** A renderer-independent C++20 gameplay core exists in `engine/`.
-- **Implemented:** A narrow C ABI is provided for a WebAssembly build.
-- **Implemented:** A browser TypeScript shell demonstrates the first-zone resource, puzzle, runestone, save, pause, and touch-control loop.
-- **Implemented:** Native CTest coverage and a Node WebAssembly smoke test are included.
-- **Implemented:** GitHub Actions builds the native core, builds the Emscripten target, compiles the browser shell, runs both test layers, and uploads the static browser build.
-- **Not implemented:** A 3D renderer, final third-person camera, character model/animation, production art/audio, or additional zones.
+- **Implemented:** Renderer-independent C++20 gameplay core in `engine/`.
+- **Implemented:** Narrow C-compatible WebAssembly API.
+- **Implemented:** TypeScript browser harness for the first-zone loop: movement, gathering, glyph puzzle, runestone restoration, pause/resume, and local versioned save.
+- **Implemented:** Native CTest progression/edge-case coverage and Node-based WASM smoke test.
+- **Implemented:** GitHub Actions pipeline for native build/tests, Emscripten build, TypeScript compilation, WASM smoke test, and browser artifact upload.
+- **Not implemented:** Final third-person renderer, character model/animation, production art/audio, or additional zones.
 - **Not configured:** Vercel project, preview deployment, or production deployment.
+
+## Verified CI evidence
+
+- **Verified:** GitHub Actions run #21 completed successfully on commit `3efe2d9823dc3fb0ebdcc664fb828d8cc8582544`.
+- **Verified:** Native C++20 core compiled.
+- **Verified:** CTest completed with 1/1 tests passing.
+- **Verified:** Emscripten SDK 7.0.5 compiled the WebAssembly module.
+- **Verified:** TypeScript 7.1.2 compiled in strict mode.
+- **Verified:** Node-based WebAssembly smoke test completed the gather → puzzle → restore → save/load flow.
+- **Verified:** Browser build artifact `wildrune-browser-build` uploaded successfully; reported archive size 20,169 bytes.
+- **Recorded tool versions:** CMake 3.31.6, Emscripten 7.0.5, Node.js 26.13.0. The TypeScript compiler is pinned to 7.1.2 in the workflow.
+
+The first automated attempts exposed two defects, both corrected before the successful run:
+1. A solved puzzle retained step value 3, which made a valid save fail validation. The solved state now resets its partial-step counter to 0.
+2. The TypeScript declaration did not resolve the generated WASM module import. It is now a direct module declaration.
+
+Workflow run: https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880
 
 ## Current implementation boundary
 
-The browser map is a temporary schematic test interface used to exercise the gameplay core. It is not a substitute for the planned third-person 3D game. The rendering engine remains unselected because the reference phone's browser capabilities and runtime performance have not been tested.
+The browser map is a temporary schematic test interface used to exercise the gameplay core. It is not the planned third-person 3D game. The rendering engine remains unselected because the target phone's browser graphics capabilities and sustained runtime performance have not been measured.
 
 The C++ core currently contains bounded movement, three resource nodes, a three-step glyph sequence, runestone restoration requirements, a calm avoidable spirit behavior, and validated save-state loading.
 
-## Build and test status
+## Not yet verified
 
-- **Implemented:** Native CMake/CTest target.
-- **Implemented:** Emscripten CMake target producing modularized JavaScript and WebAssembly.
-- **Implemented:** TypeScript compilation and Node-based WASM smoke test in GitHub Actions.
-- **Queued / not yet verified:** First Gate 1 CI run for the implementation branch.
-- **UNVERIFIED:** Successful clean CI build until a completed green workflow run is inspected.
-- **UNVERIFIED:** Actual WebAssembly loading and touch interaction on the Infinix SMART 20.
-- **UNVERIFIED:** Browser termination/relaunch persistence, WebGL2/WebGPU capabilities, memory, frame time, and thermal behavior.
-- **UNVERIFIED:** Final rendering engine and asset pipeline.
-
-## Current assumptions
-
-- **[ASSUMPTION]** Solo developer; builds and automated tests run in cloud CI, with the phone used for actual runtime validation.
-- **[ASSUMPTION]** Chrome for Android is the first reference browser; exact browser version must be recorded during the phone test.
-- **[ASSUMPTION]** First-zone creature behavior remains non-hostile and avoidable. No combat is required for this milestone.
-- **[ASSUMPTION]** Keep the core gameplay rules engine-independent until the renderer spike.
-
-## Open decisions and risks
-
-1. Rendering engine and rendering ownership.
-2. Actual phone browser version, WebGL2/WebGPU capability, memory, and sustained frame time.
-3. Camera feel and final third-person control scheme.
-4. Physics approach beyond simple movement/world bounds.
-5. Final visual asset pipeline and license audit.
-6. Whether to create a safe Vercel preview setup. No deployment is authorized.
-7. Commercial distribution intent and its implications for assets and hosting terms.
+- **UNVERIFIED:** Actual WebAssembly loading in Android Chrome on the Infinix SMART 20.
+- **UNVERIFIED:** Touch movement and eventual third-person camera feel on the target phone.
+- **UNVERIFIED:** Browser termination/relaunch persistence on the physical device.
+- **UNVERIFIED:** WebGL2/WebGPU capability, memory, frame time, and thermal behavior.
+- **UNVERIFIED:** Final renderer and asset pipeline.
+- **UNVERIFIED:** Commercial asset/license audit.
 
 ## Next step
 
-Inspect the Gate 1 CI result. Fix only evidence-backed failures. If the clean build and tests pass, prepare the phone test instructions and collect a screenshot or log from Android Chrome. Do not select or implement a 3D renderer until the browser/runtime evidence is available and the user approves the renderer spike.
+Provide a safe preview URL for the browser artifact and perform the Gate 1 phone checklist with screenshot/log evidence. The current host plan is Vercel, but the first-deployment production risk means no project has been initialized. Choose an approved preview-hosting route before creating any deployment. After phone runtime checks pass, prepare the renderer comparison for approval; do not select a 3D engine silently.
 
 ## Evidence links
 
 - Repository: https://github.com/yzaeofficial/wild-rune
+- Draft PR: https://github.com/yzaeofficial/wild-rune/pull/1
+- Successful CI run: https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880
 - Planning process reference: https://github.com/yzaeofficial/AI-Game-Dev-Skill
 - Emscripten CMake support: https://emscripten.org/docs/compiling/CMake.html
 - Emscripten modularized output: https://emscripten.org/docs/compiling/Modularized-Output.html
-- GitHub Actions billing: https://docs.github.com/en/actions/concepts/billing-and-usage
-- Vercel deployment environments: https://vercel.com/docs/deployments/environments
