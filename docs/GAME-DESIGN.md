@@ -1,6 +1,6 @@
 # WILDRUNE — Game Design
 
-**Status:** Gate 0 proposal; not yet approved for implementation  
+**Status:** Gate 0 game concept with Gate 2 controls confirmed; implementation remains gated by technical validation.  
 **Date:** 2026-12-21  
 **Target:** Android mobile browser
 
@@ -47,9 +47,11 @@ Zone connections should be short and legible. Use visible landmarks and gates ra
 **Slice location:** one small section of The Veiled Grove.
 
 Required player-facing content:
-- One controllable traveler with a third-person camera.
+- One controllable traveler with a third-person follow camera.
 - One compact environment with a clear starting landmark and destination.
-- Basic walking and camera orbit.
+- Virtual joystick movement, relative to camera direction.
+- Right-side drag camera orbit.
+- Jump, sprint, and contextual interact touch actions.
 - A small number of gatherable wood and stone nodes.
 - A compact inventory display and resource feedback.
 - One reusable interaction system.
@@ -66,8 +68,8 @@ Required player-facing content:
 
 ### In slice
 
-- Player movement and third-person camera.
-- Touch movement and camera input.
+- Player movement and third-person follow/orbit camera.
+- Virtual joystick, camera drag, jump, sprint, and contextual interaction.
 - Interactable objects and contextual action.
 - Resource nodes with finite, simple yields.
 - Small inventory with fixed item types and stack limits.
@@ -130,16 +132,17 @@ The slice should implement only one type. Other puzzle types are proposals and m
 
 ## 9. Controls
 
-Proposed touch-first layout:
-- Left thumb: virtual movement stick.
-- Right thumb: drag to orbit the camera.
-- One primary contextual action button, shown only when a valid interaction is nearby.
-- One small menu/pause button.
-- Optional secondary action only if the slice proves it necessary.
+Confirmed touch-first layout:
+- Left thumb: virtual movement joystick.
+- Movement direction is relative to the camera's horizontal orientation.
+- Right-side drag: orbit the third-person camera.
+- Jump and sprint: separate touch actions.
+- Interact: contextual action button when a valid target is nearby.
+- Pause/menu: small button in an upper corner.
 
-Touch targets should be at least 44–48 CSS pixels, with safe spacing. Avoid relying on multi-finger gestures for core actions. Prevent browser zoom and pull-to-refresh only within the game surface and without breaking accessibility or browser navigation. Use viewport dynamic-height units and safe-area insets. Start audio only after a user gesture.
+Touch targets should be at least 44–48 CSS pixels as a design recommendation, with safe spacing; tune sizes on the actual phone. Avoid relying on multi-finger gestures for core actions. Prevent browser zoom and pull-to-refresh only within the game surface and without breaking accessibility or browser navigation. Use viewport dynamic-height units and safe-area insets. Start audio only after a user gesture.
 
-Exact controls remain open until the user chooses among virtual stick, tap-to-move, or hybrid movement during Gate 0 review.
+Camera distance, sensitivity, pitch limits, joystick dead zone, sprint hold/toggle, and jump tuning remain open for device playtesting.
 
 ## 10. Save points and interruption behavior
 
@@ -159,7 +162,8 @@ The vertical slice is accepted only when:
 - The player can complete the explore → gather → puzzle → restore loop and restart it.
 - Runestone restoration produces a visible environmental change.
 - No known critical crash, softlock, or save loss remains.
-- Touch movement and camera orbit are usable on the reference phone.
+- Virtual joystick movement and camera orbit are usable on the reference phone.
+- Jump, sprint, and contextual interaction are usable without obstructing camera control.
 - HUD and menus are readable at 720×1576 and safe-area layouts.
 - Pause/resume and save/reload survive app switching and browser termination tests.
 - Performance meets the approved, measured device budget.
@@ -177,4 +181,3 @@ Multiplayer, accounts, cloud saves, ads, analytics, purchases, procedural worlds
 - Progression: runestone restoration is the primary progression; gathering supports it.
 - Physics: simple collision and movement first; a more complex physics spike is not justified yet.
 - Saving: browser-local save with export/import is the proposed default.
-- Controls: virtual stick plus camera drag is the proposed default.
