@@ -748,11 +748,18 @@ async function boot(): Promise<void> {
       if(desired.lengthSquared()>0.015){
         desired.normalize();
         const speedFactor=sprinting?1.45:1;
-        const nextX=game._wr_player_x()+desired.x*3.6*dt*speedFactor;
-        const nextZ=game._wr_player_z()+desired.z*3.6*dt*speedFactor;
-        if(canMoveTo(nextX,nextZ)){
-          game._wr_move(desired.x,desired.z,dt*speedFactor);
-          player.rotation.y=Math.atan2(desired.x,desired.z);
+        const currentX=game._wr_player_x(),currentZ=game._wr_player_z();
+        const nextX=currentX+desired.x*3.6*dt*speedFactor;
+        const nextZ=currentZ+desired.z*3.6*dt*speedFactor;
+        let moveX=desired.x,moveZ=desired.z;
+        if(!canMoveTo(nextX,nextZ)){
+          if(canMoveTo(nextX,currentZ)) moveZ=0;
+          else if(canMoveTo(currentX,nextZ)) moveX=0;
+          else {moveX=0;moveZ=0;}
+        }
+        if(moveX!==0 || moveZ!==0){
+          game._wr_move(moveX,moveZ,dt*speedFactor);
+          player.rotation.y=Math.atan2(moveX,moveZ);
         }
       }
       game._wr_update(dt);
