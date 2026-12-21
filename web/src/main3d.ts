@@ -143,7 +143,6 @@ async function boot(): Promise<void> {
     VertexData.ComputeNormals(terrainPositions, terrainIndices, terrainNormals);
     ground.setVerticesData(VertexBuffer.NormalKind, terrainNormals, false);
     ground.setVerticesData(VertexBuffer.ColorKind, terrainColors, false, 4);
-    groundMat.useVertexColors = true;
   }
 
   const pathPoints = [
@@ -348,7 +347,7 @@ async function boot(): Promise<void> {
   const bootMat = material("traveler boots", new Color3(0.13,0.10,0.075));
   const armorMat = material("traveler aged bronze", new Color3(0.37,0.29,0.16), 0.58);
   armorMat.metallic = 0.22;
-  function part(name:string, mesh:Mesh, pos:Vector3, mat:PBRMaterial):Mesh {
+  function part(name:string, mesh:Mesh, pos:Vector3, mat:Material):Mesh {
     mesh.name = name;
     mesh.parent = player;
     mesh.position.copyFrom(pos);
