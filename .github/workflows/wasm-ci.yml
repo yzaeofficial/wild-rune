@@ -1,0 +1,72 @@
+name: WILDRUNE Build and Test
+
+on:
+  push:
+    branches:
+      - main
+      - "planning/**"
+      - "feature/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pinned Emscripten SDK
+        uses: emscripten-core/setup-emsdk@v14
+        with:
+          version: 7.0.5
+
+      - name: Install pinned Node.js LTS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.13.0
+
+      - name: Record toolchain versions
+        run: |
+          cmake --version
+          emcc --version
+          node --version
+          npm --version
+
+      - name: Configure native build
+        run: cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build native core
+        run: cmake --build build/native --parallel 2
+
+      - name: Run native tests
+        run: ctest --test-dir build/native --output-on-failure
+
+      - name: Configure WebAssembly build
+        run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build WebAssembly module
+        run: cmake --build build/wasm --parallel 2
+
+      - name: Compile TypeScript browser shell
+        run: |
+          npm install --global --no-audit --no-fund typescript@7.1.2
+          mkdir -p build/site
+          tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/site web/src/main.ts web/src/wildrune.d.ts
+          cp web/index.html web/styles.css build/site/
+          cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
+
+      - name: Test generated WebAssembly module with Node
+        run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
+
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-browser-build
+          path: build/site
+          if-no-files-found: error
+          retention-days: 7
