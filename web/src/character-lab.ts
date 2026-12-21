@@ -131,7 +131,7 @@ async function boot():Promise<void>{
   for(const mesh of imported.meshes){if(mesh.getTotalVertices()===0)continue;if(!mesh.skeleton)throw new Error("Unskinned "+label+" mesh: "+mesh.name);mesh.skeleton=skeleton;count++;}
   if(!count)throw new Error("No render meshes found for "+label+".");
   attachRoots(imported,rootNode);
-  if(label==="hair"){hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);hairRoots=[...imported.meshes,...imported.transformNodes].filter(node=>!node.parent);}
+  if(label==="hair"){hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);hairRoots=[...imported.meshes,...imported.transformNodes].filter(node=>node.parent===rootNode);}
  }
  applyAppearance();play("idle");setView("face");state.textContent="Model ready · appearance controls active";
 }
