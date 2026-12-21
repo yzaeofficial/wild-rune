@@ -2,7 +2,9 @@
 set -euo pipefail
 
 npm install --no-save --no-package-lock --no-audit --no-fund \
-  @babylonjs/core@9.40.0 @babylonjs/loaders@9.40.0 esbuild@0.28.2
+  @babylonjs/core@9.40.0 @babylonjs/loaders@9.40.0 esbuild@0.28.2 typescript@7.1.2
+
+npx tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/character-lab.ts
 
 out="web/lab-dist"
 assets="$out/assets/characters"
