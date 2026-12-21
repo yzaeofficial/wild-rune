@@ -1,10 +1,14 @@
-import { AnimationGroup, Color3, Color4, DirectionalLight, Engine, HemisphericLight, PBRMaterial, Scene, SceneLoader, Vector3 } from "@babylonjs/core";
+import { AnimationGroup, ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight, PBRMaterial, Scene, SceneLoader, StandardMaterial, TransformNode, Vector3 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
 
 const canvas=document.getElementById("lab-canvas") as HTMLCanvasElement;
 const state=document.getElementById("load-state") as HTMLElement;
 const errorBox=document.getElementById("error") as HTMLElement;
 const animationSelect=document.getElementById("animation") as HTMLSelectElement;
+const skinSelect=document.getElementById("skin-tone") as HTMLSelectElement;
+const hairSelect=document.getElementById("hair-color") as HTMLSelectElement;
+const heightInput=document.getElementById("height-scale") as HTMLInputElement;
+const heightValue=document.getElementById("height-value") as HTMLOutputElement;
 const viewButtons=[...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
 const engine=new Engine(canvas,true,{antialias:true,adaptToDeviceRatio:true,preserveDrawingBuffer:false,stencil:true,powerPreference:"high-performance"});
 engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.3));
@@ -19,12 +23,13 @@ const key=new DirectionalLight("warm key",new Vector3(-.45,-1,.55),scene);
 key.position=new Vector3(4,7,-5);key.intensity=2.1;key.diffuse=new Color3(1,.88,.72);
 const rim=new DirectionalLight("cool rim",new Vector3(.5,-.3,-1),scene);
 rim.position=new Vector3(-4,4,5);rim.intensity=1.15;rim.diffuse=new Color3(.63,.75,.9);
-
-const camera=new (await import("@babylonjs/core")).ArcRotateCamera("inspection camera",Math.PI,Math.PI/2,1.15,new Vector3(0,1.58,0),scene);
+const camera=new ArcRotateCamera("inspection camera",0,Math.PI/2,1.15,new Vector3(0,1.58,0),scene);
 camera.lowerRadiusLimit=.48;camera.upperRadiusLimit=8;camera.wheelPrecision=35;camera.pinchPrecision=55;
 camera.panningSensibility=0;camera.inertia=.78;camera.inputs.clear();scene.activeCamera=camera;
-let groups:AnimationGroup[]=[];let active:AnimationGroup|null=null;
-let currentView="face";
+
+let groups:AnimationGroup[]=[];let active:AnimationGroup|null=null;let modelRoot:TransformNode|null=null;
+let bodyMeshes:any[]=[];let hairMeshes:any[]=[];let currentView="face";
+const originalMaterials=new Map<any,any>();
 function play(name:string):void{
  const next=groups.find(group=>group.name.toLowerCase()===name);
  if(!next)return;
@@ -39,15 +44,49 @@ function setView(view:string):void{
  camera.radius=view==="face"?1.12:view==="profile"?3.8:4.25;
  camera.target=new Vector3(0,view==="face"?1.59:.92,0);
 }
+function attachRoots(result:{meshes:any[];transformNodes:any[]},parent:TransformNode):void{
+ const roots=[...result.meshes,...result.transformNodes].filter(node=>!node.parent);
+ for(const root of new Set(roots))root.parent=parent;
+}
+function cloneMaterial(mesh:any):any{
+ if(!mesh.material)return null;
+ const existing=originalMaterials.get(mesh);
+ if(existing)return existing;
+ const clone=mesh.material.clone(mesh.material.name+"-"+mesh.name+"-custom");
+ if(!clone)return null;
+ originalMaterials.set(mesh,clone);
+ mesh.material=clone;
+ return clone;
+}
+function recolor(meshes:any[],hex:string,kind:"skin"|"hair"):void{
+ const color=Color3.FromHexString(hex);
+ for(const mesh of meshes){
+  const material=cloneMaterial(mesh);
+  if(!material)continue;
+  const materialName=String(material.name??"").toLowerCase();
+  const likelyTarget=kind==="skin"?/skin|body|face|head/.test(materialName):/hair|brow/.test(materialName);
+  if(!likelyTarget)continue;
+  if(material instanceof PBRMaterial)material.albedoColor=color;
+  else if(material instanceof StandardMaterial)material.diffuseColor=color;
+ }
+}
+function applyAppearance():void{
+ recolor(bodyMeshes,skinSelect.value,"skin");
+ recolor(hairMeshes,hairSelect.value,"hair");
+ const scale=Number(heightInput.value)/100;
+ if(modelRoot)modelRoot.scaling.set(scale,scale,scale);
+ heightValue.value=heightInput.value+"%";
+ heightValue.textContent=heightInput.value+"%";
+}
 async function boot():Promise<void>{
  state.textContent="Loading body and rig…";
+ modelRoot=new TransformNode("customizable-traveler-root",scene);
  const root=new URL("./assets/characters/",import.meta.url).href;
  const body=await SceneLoader.ImportMeshAsync("",root,"traveler_body.glb",scene);
  const skeleton=body.skeletons.find(item=>item.bones.length===53);
  if(!skeleton)throw new Error("Traveler body does not contain the expected 53-bone rig.");
  const boneNames=skeleton.bones.map(bone=>bone.name);
- const roots=new Set([...body.meshes,...body.transformNodes].filter(node=>!node.parent));
- roots.forEach(node=>{node.parent=null;});
+ attachRoots(body,modelRoot);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);
  groups=body.animationGroups;
  for(const required of ["idle","walk","run","jump","fall","land"])if(!groups.some(group=>group.name.toLowerCase()===required))throw new Error("Missing animation clip: "+required);
  for(const group of groups)for(const targeted of group.targetedAnimations){targeted.animation.enableBlending=true;targeted.animation.blendingSpeed=.08;}
@@ -60,14 +99,15 @@ async function boot():Promise<void>{
   let count=0;
   for(const mesh of imported.meshes){if(mesh.getTotalVertices()===0)continue;if(!mesh.skeleton)throw new Error("Unskinned "+label+" mesh: "+mesh.name);mesh.skeleton=skeleton;count++;}
   if(!count)throw new Error("No render meshes found for "+label+".");
-  for(const node of [...imported.meshes,...imported.transformNodes])if(!node.parent)node.parent=null;
-  // Preserve each GLB's authored transforms; the source assets share the same origin and bind pose.
+  attachRoots(imported,modelRoot);
+  if(label==="hair")hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);
  }
- play("idle");setView("face");state.textContent="Model ready · 53-bone rig";
+ applyAppearance();play("idle");setView("face");state.textContent="Model ready · appearance controls active";
 }
 viewButtons.forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view??"face")));
 animationSelect.addEventListener("change",()=>play(animationSelect.value));
-document.getElementById("reset-view")?.addEventListener("click",()=>setView("face"));
+skinSelect.addEventListener("change",applyAppearance);hairSelect.addEventListener("change",applyAppearance);heightInput.addEventListener("input",applyAppearance);
+document.getElementById("reset-view")?.addEventListener("click",()=>{skinSelect.selectedIndex=2;hairSelect.selectedIndex=1;heightInput.value="100";applyAppearance();setView("face");});
 let pointers=new Map<number,{x:number;y:number}>();let pinch=0;
 canvas.addEventListener("pointerdown",event=>{canvas.setPointerCapture(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.size===2)pinch=Math.hypot([...pointers.values()][0].x-[...pointers.values()][1].x,[...pointers.values()][0].y-[...pointers.values()][1].y);});
 canvas.addEventListener("pointermove",event=>{
