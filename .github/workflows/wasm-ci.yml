@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-test:
@@ -70,3 +70,29 @@ jobs:
           path: build/site
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish static preview branch
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          preview_dir="$(mktemp -d)"
+          if git clone --depth 1 --branch vercel-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$preview_dir" 2>/dev/null; then
+            echo "Updating existing vercel-preview branch"
+          else
+            git -C "$preview_dir" init --initial-branch=vercel-preview
+            git -C "$preview_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          fi
+          find "$preview_dir" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a build/site/. "$preview_dir/"
+          git -C "$preview_dir" config user.name "github-actions[bot]"
+          git -C "$preview_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$preview_dir" add --all
+          if git -C "$preview_dir" diff --cached --quiet; then
+            echo "Preview files are unchanged"
+          else
+            git -C "$preview_dir" commit -m "Publish WILDRUNE preview for ${GITHUB_SHA}"
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -C "$preview_dir" -c http.extraheader="AUTHORIZATION: basic ${auth}" push origin HEAD:refs/heads/vercel-preview
+          fi
