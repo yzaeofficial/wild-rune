@@ -212,6 +212,7 @@ async function boot(): Promise<void> {
   branchBase.position.y = -30;
 
   const obstacles: Array<{x:number; z:number; radius:number}> = [];
+  const canopyInstances:Mesh[] = [];
   const treeSpots = [
     [-10,-8],[-8,-3],[-10,1],[-7,10],[-4,9],[-1,10],[2,9],[5,9],[9,8],
     [10,4],[9,1],[10,-7],[6,-9],[2,-8],[-3,-7],[-9,-10],[-5,-2],[7,5],
@@ -234,6 +235,7 @@ async function boot(): Promise<void> {
         crownHeight + (cluster % 3) * 0.24,
         z + Math.sin(angle) * radius
       );
+      canopyInstances.push(canopy);
       canopy.scaling.set(
         0.72 + (cluster % 2) * 0.08,
         0.82 + (cluster % 3) * 0.08,
@@ -378,9 +380,9 @@ async function boot(): Promise<void> {
   const bootMat = material("traveler boots", new Color3(0.13,0.10,0.075));
   const armorMat = material("traveler aged bronze", new Color3(0.37,0.29,0.16), 0.58);
   armorMat.metallic = 0.22;
-  function part(name:string, mesh:Mesh, pos:Vector3, mat:Material):Mesh {
+  function part(name:string, mesh:Mesh, pos:Vector3, mat:Material, parent:TransformNode=player):Mesh {
     mesh.name = name;
-    mesh.parent = player;
+    mesh.parent = parent;
     mesh.position.copyFrom(pos);
     mesh.material = mat;
     shadows.addShadowCaster(mesh);
@@ -399,18 +401,30 @@ async function boot(): Promise<void> {
   const pack = part("traveler pack",
     MeshBuilder.CreateBox("pack", {width:0.48,height:0.58,depth:0.24},scene),
     new Vector3(0,1.35,-0.3),clothMat);
+  const leftArmPivot=new TransformNode("left arm joint",scene);
+  leftArmPivot.parent=player;
+  leftArmPivot.position.set(-0.42,1.55,0);
+  const rightArmPivot=new TransformNode("right arm joint",scene);
+  rightArmPivot.parent=player;
+  rightArmPivot.position.set(0.42,1.55,0);
+  const leftLegPivot=new TransformNode("left leg joint",scene);
+  leftLegPivot.parent=player;
+  leftLegPivot.position.set(-0.19,0.82,0);
+  const rightLegPivot=new TransformNode("right leg joint",scene);
+  rightLegPivot.parent=player;
+  rightLegPivot.position.set(0.19,0.82,0);
   const leftArm = part("left arm",
     MeshBuilder.CreateCapsule("left arm", {height:0.78,radius:0.13},scene),
-    new Vector3(-0.42,1.28,0),tunicMat);
+    new Vector3(0,-0.28,0),tunicMat,leftArmPivot);
   const rightArm = part("right arm",
     MeshBuilder.CreateCapsule("right arm", {height:0.78,radius:0.13},scene),
-    new Vector3(0.42,1.28,0),tunicMat);
+    new Vector3(0,-0.28,0),tunicMat,rightArmPivot);
   const leftLeg = part("left leg",
     MeshBuilder.CreateCapsule("left leg", {height:0.72,radius:0.15},scene),
-    new Vector3(-0.19,0.52,0),trousersMat);
+    new Vector3(0,-0.30,0),trousersMat,leftLegPivot);
   const rightLeg = part("right leg",
     MeshBuilder.CreateCapsule("right leg", {height:0.72,radius:0.15},scene),
-    new Vector3(0.19,0.52,0),trousersMat);
+    new Vector3(0,-0.30,0),trousersMat,rightLegPivot);
   const cloak = part("traveler weather cloak",
     MeshBuilder.CreateCylinder("weather cloak", {height:1.34,diameterTop:0.42,diameterBottom:0.96,tessellation:10},scene),
     new Vector3(0,0.96,-0.20),clothMat);
@@ -550,7 +564,18 @@ async function boot(): Promise<void> {
       leafMats[0].albedoColor = new Color3(0.23,0.40,0.23);
       leafMats[1].albedoColor = new Color3(0.16,0.32,0.20);
       leafMats[2].albedoColor = new Color3(0.34,0.48,0.27);
+      fernMat.albedoColor = new Color3(0.34,0.52,0.29);
+      mossMat.albedoColor = new Color3(0.20,0.34,0.19);
+      pathMat.albedoColor = new Color3(0.34,0.39,0.27);
+      runeLight.intensity = 1.25;
+      spiritLight.intensity = 0.62;
+      scene.fogColor = new Color3(0.20,0.29,0.22);
+      scene.fogDensity = 0.008;
+      sun.intensity = 1.28;
       fireflies.forEach(mote => mote.mesh.isVisible = true);
+      canopyInstances.forEach((canopy,index)=>{
+        canopy.scaling.y *= index%2===0 ? 1.025 : 1.01;
+      });
     }
     ui.puzzle.hidden = game._wr_puzzle_started()!==1 || solved || paused;
   }
@@ -728,10 +753,10 @@ async function boot(): Promise<void> {
       const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
       player.position.set(x,floorY+jumpHeight+bodyBob,z);
       const swing=moving?Math.sin(now*0.012*(sprinting?1.45:1))*0.48:0;
-      leftLeg.rotation.x=swing;
-      rightLeg.rotation.x=-swing;
-      leftArm.rotation.x=-swing*0.65;
-      rightArm.rotation.x=swing*0.65;
+      leftLegPivot.rotation.x=swing;
+      rightLegPivot.rotation.x=-swing;
+      leftArmPivot.rotation.x=-swing*0.65;
+      rightArmPivot.rotation.x=swing*0.65;
       spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y+=dt*0.7;
