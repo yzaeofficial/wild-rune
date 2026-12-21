@@ -10,13 +10,14 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [x] Inspect repository, branches, C++ core, Babylon.js runtime and CI workflow. **DONE**
 - [x] Preserve the existing C++20 gameplay core and WebAssembly interface. **DONE**
 - [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
-- [ ] Add runtime error capture and structured diagnostics. **NOT STARTED**
+- [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE IN CODE; CI pending**
 - [ ] Establish an asset manifest and automated license/provenance checks. **NOT STARTED**
 
 ## Gate 1 — Player character
 - [ ] Approve original traveler design and silhouette. **NOT STARTED**
 - [ ] Produce final detailed character mesh. **BLOCKED — no production model asset in repository**
 - [ ] Produce skeleton, skin weights and rig. **BLOCKED — no rigged asset in repository**
+- [x] Add temporary limb pivot nodes so prototype arms/legs rotate at joints. **DONE IN CODE; not a substitute for a rigged production model**
 - [ ] Produce idle, walk, run, sprint, jump, land, gather, inspect and activate clips. **BLOCKED — no animation asset source**
 - [ ] Integrate imported asset and animation state machine. **NOT STARTED**
 - [ ] Verify animation, foot contact, collision and camera-distance readability. **NOT STARTED**
