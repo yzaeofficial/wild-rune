@@ -212,7 +212,6 @@ async function boot(): Promise<void> {
   branchBase.position.y = -30;
 
   const obstacles: Array<{x:number; z:number; radius:number}> = [];
-  const canopyInstances:Mesh[] = [];
   const treeSpots = [
     [-10,-8],[-8,-3],[-10,1],[-7,10],[-4,9],[-1,10],[2,9],[5,9],[9,8],
     [10,4],[9,1],[10,-7],[6,-9],[2,-8],[-3,-7],[-9,-10],[-5,-2],[7,5],
@@ -235,7 +234,6 @@ async function boot(): Promise<void> {
         crownHeight + (cluster % 3) * 0.24,
         z + Math.sin(angle) * radius
       );
-      canopyInstances.push(canopy);
       canopy.scaling.set(
         0.72 + (cluster % 2) * 0.08,
         0.82 + (cluster % 3) * 0.08,
@@ -451,10 +449,10 @@ async function boot(): Promise<void> {
   rightShoulder.scaling.set(1.05,0.62,0.92);
   const leftBoot = part("left leather boot",
     MeshBuilder.CreateCapsule("left boot", {height:0.42,radius:0.16},scene),
-    new Vector3(-0.19,0.2,0.08),bootMat);
+    new Vector3(0,-0.62,0.08),bootMat,leftLegPivot);
   const rightBoot = part("right leather boot",
     MeshBuilder.CreateCapsule("right boot", {height:0.42,radius:0.16},scene),
-    new Vector3(0.19,0.2,0.08),bootMat);
+    new Vector3(0,-0.62,0.08),bootMat,rightLegPivot);
   const lanternMat = new StandardMaterial("traveler lantern light",scene);
   lanternMat.emissiveColor = new Color3(0.78,0.48,0.20);
   const lantern = part("traveler belt lantern",
@@ -573,9 +571,6 @@ async function boot(): Promise<void> {
       scene.fogDensity = 0.008;
       sun.intensity = 1.28;
       fireflies.forEach(mote => mote.mesh.isVisible = true);
-      canopyInstances.forEach((canopy,index)=>{
-        canopy.scaling.y *= index%2===0 ? 1.025 : 1.01;
-      });
     }
     ui.puzzle.hidden = game._wr_puzzle_started()!==1 || solved || paused;
   }
