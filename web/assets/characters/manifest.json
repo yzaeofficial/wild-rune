@@ -82,5 +82,15 @@
       }
     ],
     "notes": "All separate meshes are rebound to the same 53-bone runtime skeleton after CI verifies bone order and inverse-bind matrices. Jump vertical translation remains controlled by the game's existing physics; matching GLB root-position tracks are removed to prevent double motion. Provisional mobile budgets are not device-performance claims."
-  }
+  },
+  "optionalHairStyles": [
+    {
+      "id": "short04",
+      "path": "traveler_hair_short04.glb",
+      "bytes": 1132824,
+      "license": "CC0-1.0",
+      "source": "https://github.com/kblood/CharacterCreator/blob/e41b9b4368fe923ea2d83e4e635b898ce233d815/output/hair_short04.glb",
+      "upstreamGitBlobSha1": "2be20f473553de135a73c04bcfaaa4b66ccca674"
+    }
+  ]
 }
