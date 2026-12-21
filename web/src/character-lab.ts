@@ -22,7 +22,7 @@ rim.position=new Vector3(-4,4,5);rim.intensity=1.15;rim.diffuse=new Color3(.63,.
 
 const camera=new (await import("@babylonjs/core")).ArcRotateCamera("inspection camera",Math.PI,Math.PI/2,1.15,new Vector3(0,1.58,0),scene);
 camera.lowerRadiusLimit=.48;camera.upperRadiusLimit=8;camera.wheelPrecision=35;camera.pinchPrecision=55;
-camera.panningSensibility=0;camera.inertia=.78;camera.attachControl(canvas,false);scene.activeCamera=camera;
+camera.panningSensibility=0;camera.inertia=.78;camera.inputs.clear();scene.activeCamera=camera;
 let groups:AnimationGroup[]=[];let active:AnimationGroup|null=null;
 let currentView="face";
 function play(name:string):void{
@@ -34,7 +34,7 @@ function play(name:string):void{
 function setView(view:string):void{
  currentView=view;
  viewButtons.forEach(button=>button.classList.toggle("selected",button.dataset.view===view));
- camera.alpha=view==="profile"?Math.PI/2:Math.PI;
+ camera.alpha=view==="profile"?Math.PI/2:0;
  camera.beta=view==="body"?Math.PI/2.08:Math.PI/2.02;
  camera.radius=view==="face"?1.12:view==="profile"?3.8:4.25;
  camera.target=new Vector3(0,view==="face"?1.59:.92,0);
@@ -76,7 +76,7 @@ canvas.addEventListener("pointermove",event=>{
  if(pointers.size>=2){const points=[...pointers.values()];const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);if(pinch>0)camera.radius=Math.max(camera.lowerRadiusLimit??.48,Math.min(camera.upperRadiusLimit??8,camera.radius-(distance-pinch)*.018));pinch=distance;}
  else {camera.alpha-=dx*.006;camera.beta=Math.max(.12,Math.min(Math.PI-.12,camera.beta+dy*.004));}
 });
-const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);pinch=0;};canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",release);
+const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);pinch=0;};canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",release);\ncanvas.addEventListener("wheel",event=>{event.preventDefault();camera.radius=Math.max(camera.lowerRadiusLimit??.48,Math.min(camera.upperRadiusLimit??8,camera.radius+event.deltaY*.008));},{passive:false});
 window.addEventListener("resize",()=>engine.resize());
 boot().catch(reason=>{const message=reason instanceof Error?reason.message:String(reason);state.textContent="Model failed to load";errorBox.textContent=message;errorBox.hidden=false;});
 engine.runRenderLoop(()=>scene.render());
