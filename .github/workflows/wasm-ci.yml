@@ -69,7 +69,7 @@ jobs:
 
       - name: Bundle Babylon.js browser game
         run: |
-          npx esbuild web/src/main3d.ts --bundle --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
+          npx esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
           cp web/index.html web/styles.css build/site/
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
