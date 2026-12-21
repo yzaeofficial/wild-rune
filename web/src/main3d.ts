@@ -692,7 +692,8 @@ async function boot(): Promise<void> {
     const dy=event.clientY-lastPointerY;
     lastPointerX=event.clientX;
     lastPointerY=event.clientY;
-    cameraYaw+=dx*0.006;
+    // Match common third-person touch orbit: drag right to orbit the camera right.
+    cameraYaw-=dx*0.006;
     cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
   });
   const releaseCamera=()=>{cameraPointer=-1;};
