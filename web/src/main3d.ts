@@ -505,7 +505,11 @@ async function boot(): Promise<void> {
 
   let cameraYaw = 0;
   let cameraPitch = 0.18;
-  const cameraDistance = 6.4;
+  let cameraDistance = 6.4;
+  const minCameraDistance = 0.38;
+  const maxCameraDistance = 8.2;
+  const firstPersonThreshold = 0.72;
+  let firstPersonActive = false;
   let stickX = 0;
   let stickY = 0;
   let sprinting = false;
@@ -693,30 +697,72 @@ async function boot(): Promise<void> {
   ui.joystick.addEventListener("pointercancel",releaseStick);
   ui.joystick.addEventListener("lostpointercapture",releaseStick);
 
+  const cameraPointers = new Map<number,{x:number;y:number}>();
+  let lastPinchDistance = 0;
+  const clampCameraDistance = (value:number):number =>
+    Math.max(minCameraDistance,Math.min(maxCameraDistance,value));
+  const getPinchDistance = ():number => {
+    const points=[...cameraPointers.values()];
+    if(points.length<2)return 0;
+    return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+  };
   canvas.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
     if(paused)return;
     event.preventDefault();
-    if(cameraPointer!==-1)return;
-    cameraPointer=event.pointerId;
-    lastPointerX=event.clientX;
-    lastPointerY=event.clientY;
+    cameraPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     canvas.setPointerCapture(event.pointerId);
+    if(cameraPointers.size===1){
+      cameraPointer=event.pointerId;
+      lastPointerX=event.clientX;
+      lastPointerY=event.clientY;
+    }else if(cameraPointers.size===2){
+      lastPinchDistance=getPinchDistance();
+      cameraPointer=-1;
+    }
   });
   canvas.addEventListener("pointermove",event=>{
-    if(event.pointerId!==cameraPointer || paused)return;
-    const dx=event.clientX-lastPointerX;
-    const dy=event.clientY-lastPointerY;
+    if(paused || !cameraPointers.has(event.pointerId))return;
+    const previous=cameraPointers.get(event.pointerId)!;
+    const dx=event.clientX-previous.x;
+    const dy=event.clientY-previous.y;
+    cameraPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(cameraPointers.size>=2){
+      const pinchDistance=getPinchDistance();
+      if(lastPinchDistance>0 && pinchDistance>0){
+        // Pinch out zooms in; pinch in zooms out.
+        cameraDistance=clampCameraDistance(cameraDistance-(pinchDistance-lastPinchDistance)*0.018);
+      }
+      lastPinchDistance=pinchDistance;
+      return;
+    }
+    if(event.pointerId!==cameraPointer)return;
     lastPointerX=event.clientX;
     lastPointerY=event.clientY;
     // Match common third-person touch orbit: drag right to orbit the camera right.
     cameraYaw-=dx*0.006;
     cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
   });
-  const releaseCamera=()=>{cameraPointer=-1;};
+  const releaseCamera=(event:PointerEvent)=>{
+    cameraPointers.delete(event.pointerId);
+    if(cameraPointers.size===1){
+      const remaining=[...cameraPointers.entries()][0];
+      cameraPointer=remaining[0];
+      lastPointerX=remaining[1].x;
+      lastPointerY=remaining[1].y;
+    }else{
+      cameraPointer=-1;
+    }
+    lastPinchDistance=0;
+  };
   canvas.addEventListener("pointerup",releaseCamera);
   canvas.addEventListener("pointercancel",releaseCamera);
   canvas.addEventListener("lostpointercapture",releaseCamera);
+  canvas.addEventListener("wheel",event=>{
+    if(paused)return;
+    event.preventDefault();
+    cameraDistance=clampCameraDistance(cameraDistance+event.deltaY*0.008);
+  },{passive:false});
 
   ui.sprint.setAttribute("aria-label","Sprint");
   ui.jump.setAttribute("aria-label","Jump");
@@ -815,10 +861,29 @@ async function boot(): Promise<void> {
       if(hudElapsed>=0.15){updateHud();hudElapsed=0;}
     }
     const target=new Vector3(player.position.x,player.position.y+1.15,player.position.z);
-    const offset=new Vector3(-Math.sin(cameraYaw)*cameraDistance,2.6+cameraPitch*3,-Math.cos(cameraYaw)*cameraDistance);
-    const desiredCamera=target.add(offset);
-    camera.position=Vector3.Lerp(camera.position,desiredCamera,Math.min(1,dt*5.5));
-    camera.setTarget(target);
+    const enteringFirstPerson=cameraDistance<=firstPersonThreshold;
+    if(enteringFirstPerson!==firstPersonActive){
+      firstPersonActive=enteringFirstPerson;
+      // Hide the complete skinned traveler in first person to prevent head/body clipping.
+      player.setEnabled(!firstPersonActive);
+    }
+    let desiredCamera:Vector3;
+    let cameraTarget:Vector3;
+    if(firstPersonActive){
+      desiredCamera=new Vector3(player.position.x,player.position.y+1.58,player.position.z);
+      const lookDirection=new Vector3(
+        Math.sin(cameraYaw)*Math.cos(cameraPitch),
+        -Math.sin(cameraPitch),
+        Math.cos(cameraYaw)*Math.cos(cameraPitch)
+      );
+      cameraTarget=desiredCamera.add(lookDirection.scale(5));
+    }else{
+      const offset=new Vector3(-Math.sin(cameraYaw)*cameraDistance,2.6+cameraPitch*3,-Math.cos(cameraYaw)*cameraDistance);
+      desiredCamera=target.add(offset);
+      cameraTarget=target;
+    }
+    camera.position=Vector3.Lerp(camera.position,desiredCamera,Math.min(1,dt*8));
+    camera.setTarget(cameraTarget);
     frameCount++;
     fpsTimer+=dt;
     if(fpsTimer>=1){ui.fps.textContent=String(Math.round(frameCount/fpsTimer))+" FPS";frameCount=0;fpsTimer=0;}
