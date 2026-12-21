@@ -7,6 +7,8 @@ const errorBox=document.getElementById("error") as HTMLElement;
 const animationSelect=document.getElementById("animation") as HTMLSelectElement;
 const skinSelect=document.getElementById("skin-tone") as HTMLSelectElement;
 const hairSelect=document.getElementById("hair-color") as HTMLSelectElement;
+const hairStyleSelect=document.getElementById("hair-style") as HTMLSelectElement;
+const morphControls=[...document.querySelectorAll<HTMLInputElement>("[data-morph]")];
 const heightInput=document.getElementById("height-scale") as HTMLInputElement;
 const heightValue=document.getElementById("height-value") as HTMLOutputElement;
 const viewButtons=[...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
@@ -28,7 +30,7 @@ camera.lowerRadiusLimit=.48;camera.upperRadiusLimit=8;camera.wheelPrecision=35;c
 camera.panningSensibility=0;camera.inertia=.78;camera.inputs.clear();scene.activeCamera=camera;
 
 let groups:AnimationGroup[]=[];let active:AnimationGroup|null=null;let modelRoot:TransformNode|null=null;
-let bodyMeshes:any[]=[];let hairMeshes:any[]=[];let currentView="face";
+let bodyMeshes:any[]=[];let hairMeshes:any[]=[];let hairRoots:any[]=[];let activeSkeleton:any=null;let currentView="face";
 const originalMaterials=new Map<any,any>();
 function play(name:string):void{
  const next=groups.find(group=>group.name.toLowerCase()===name);
@@ -43,6 +45,19 @@ function setView(view:string):void{
  camera.beta=view==="body"?Math.PI/2.08:Math.PI/2.02;
  camera.radius=view==="face"?1.12:view==="profile"?3.8:4.25;
  camera.target=new Vector3(0,view==="face"?1.59:.92,0);
+}
+async function changeHairStyle(file:string):Promise<void>{
+ if(!modelRoot||!activeSkeleton)return;
+ const imported=await SceneLoader.ImportMeshAsync("",new URL("./assets/characters/",import.meta.url).href,file,scene);
+ const rig=imported.skeletons.find(item=>item.bones.length===activeSkeleton.bones.length);
+ if(!rig||rig.bones.some((bone:any,index:number)=>bone.name!==activeSkeleton.bones[index].name))throw new Error("Selected hairstyle is incompatible with the character rig.");
+ const nextMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+ if(!nextMeshes.length)throw new Error("Selected hairstyle contains no render mesh.");
+ for(const mesh of nextMeshes){if(!mesh.skeleton)throw new Error("Selected hairstyle is not skinned.");mesh.skeleton=activeSkeleton;}
+ const nextRoots=[...imported.meshes,...imported.transformNodes].filter(node=>!node.parent);
+ for(const root of nextRoots)root.parent=modelRoot;
+ for(const root of hairRoots)root.dispose(false,true);
+ hairRoots=nextRoots;hairMeshes=nextMeshes;applyAppearance();
 }
 function attachRoots(result:{meshes:any[];transformNodes:any[]},parent:TransformNode):void{
  const roots=[...result.meshes,...result.transformNodes].filter(node=>!node.parent);
@@ -70,9 +85,24 @@ function recolor(meshes:any[],hex:string,kind:"skin"|"hair"):void{
   else if(material instanceof StandardMaterial)material.diffuseColor=color;
  }
 }
+function applyMorphs():void{
+ const targets=morphControls.map(control=>({name:control.dataset.morph??"",value:Number(control.value)}));
+ for(const mesh of [...bodyMeshes,...hairMeshes]){
+  const manager=mesh.morphTargetManager;
+  if(!manager)continue;
+  const byName=new Map<string,any>();
+  for(let i=0;i<manager.numTargets;i++){const target=manager.getTarget(i);byName.set(String(target.name),target);}
+  for(const item of targets){
+   const neg=byName.get(item.name+"_decr"),pos=byName.get(item.name+"_incr");
+   if(neg)neg.influence=item.value<0?-item.value:0;
+   if(pos)pos.influence=item.value>0?item.value:0;
+  }
+ }
+}
 function applyAppearance():void{
  recolor(bodyMeshes,skinSelect.value,"skin");
  recolor(hairMeshes,hairSelect.value,"hair");
+ applyMorphs();
  const scale=Number(heightInput.value)/100;
  if(modelRoot)modelRoot.scaling.set(scale,scale,scale);
  heightValue.value=heightInput.value+"%";
@@ -85,6 +115,7 @@ async function boot():Promise<void>{
  const body=await SceneLoader.ImportMeshAsync("",root,"traveler_body.glb",scene);
  const skeleton=body.skeletons.find(item=>item.bones.length===53);
  if(!skeleton)throw new Error("Traveler body does not contain the expected 53-bone rig.");
+ activeSkeleton=skeleton;
  const boneNames=skeleton.bones.map(bone=>bone.name);
  attachRoots(body,rootNode);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);
  groups=body.animationGroups;
@@ -100,14 +131,16 @@ async function boot():Promise<void>{
   for(const mesh of imported.meshes){if(mesh.getTotalVertices()===0)continue;if(!mesh.skeleton)throw new Error("Unskinned "+label+" mesh: "+mesh.name);mesh.skeleton=skeleton;count++;}
   if(!count)throw new Error("No render meshes found for "+label+".");
   attachRoots(imported,rootNode);
-  if(label==="hair")hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+  if(label==="hair"){hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);hairRoots=[...imported.meshes,...imported.transformNodes].filter(node=>!node.parent);}
  }
  applyAppearance();play("idle");setView("face");state.textContent="Model ready · appearance controls active";
 }
 viewButtons.forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view??"face")));
 animationSelect.addEventListener("change",()=>play(animationSelect.value));
 skinSelect.addEventListener("change",applyAppearance);hairSelect.addEventListener("change",applyAppearance);heightInput.addEventListener("input",applyAppearance);
-document.getElementById("reset-view")?.addEventListener("click",()=>{skinSelect.selectedIndex=2;hairSelect.selectedIndex=1;heightInput.value="100";applyAppearance();setView("face");});
+morphControls.forEach(control=>control.addEventListener("input",applyMorphs));
+hairStyleSelect.addEventListener("change",()=>{const file=hairStyleSelect.value==="short04"?"traveler_hair_short04.glb":"traveler_hair.glb";changeHairStyle(file).catch(reason=>{errorBox.textContent=reason instanceof Error?reason.message:String(reason);errorBox.hidden=false;});});
+document.getElementById("reset-view")?.addEventListener("click",()=>{skinSelect.selectedIndex=2;hairSelect.selectedIndex=1;hairStyleSelect.value="short02";morphControls.forEach(control=>control.value="0");heightInput.value="100";applyAppearance();setView("face");if(hairMeshes.length&&hairStyleSelect.value==="short02")changeHairStyle("traveler_hair.glb").catch(()=>{});});
 let pointers=new Map<number,{x:number;y:number}>();let pinch=0;
 canvas.addEventListener("pointerdown",event=>{canvas.setPointerCapture(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.size===2)pinch=Math.hypot([...pointers.values()][0].x-[...pointers.values()][1].x,[...pointers.values()][0].y-[...pointers.values()][1].y);});
 canvas.addEventListener("pointermove",event=>{
