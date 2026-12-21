@@ -12,7 +12,8 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [x] Preserve the existing C++20 gameplay core and WebAssembly interface. **DONE**
 - [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
 - [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE; latest CI passed**
-- [ ] Establish an asset manifest and automated license/provenance checks. **NOT STARTED**
+- [x] Establish the initial GLB asset manifest and browser asset-copy path. **DONE IN CODE; no production asset is approved or included yet**
+- [ ] Add automated asset integrity, license/provenance and size-budget checks. **NOT STARTED**
 
 ## Gate 1 — Player character
 - [ ] Approve original traveler design and silhouette. **NOT STARTED**
@@ -20,7 +21,7 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [ ] Produce skeleton, skin weights and rig. **BLOCKED — no rigged asset in repository**
 - [x] Add temporary limb pivot nodes so prototype arms/legs rotate at joints. **DONE IN CODE; not a substitute for a rigged production model**
 - [ ] Produce idle, walk, run, sprint, jump, land, gather, inspect and activate clips. **BLOCKED — no animation asset source**
-- [ ] Integrate imported asset and animation state machine. **NOT STARTED**
+- [x] Add Babylon.js glTF/GLB loading and idle/walk/run/jump animation-group selection. **DONE IN CODE; integration awaits an approved traveler asset**
 - [ ] Verify animation, foot contact, collision and camera-distance readability. **NOT STARTED**
 
 ## Gate 2 — World and environment
@@ -79,6 +80,6 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 ## Current implementation notes
 - The current player is assembled from procedural primitive meshes. This is a temporary placeholder and fails the character acceptance gate.
 - The forest still relies on repeated procedural instances. Irregular canopy deformation is an interim improvement, not final art.
-- No assets directory or production GLB model kit was present during inspection.
+- A web/assets/characters/manifest.json and GLB loader path now exist, but no production GLB is shipped yet. The temporary fallback remains active.
 - Do not mark art gates complete because procedural geometry exists.
 - Keep the preview branch separate from production.

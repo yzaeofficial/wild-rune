@@ -41,6 +41,7 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - No production deployment without explicit approval.
 
 ### Gate 4 implementation branch
+- **DONE — code change, CI pending:** Babylon.js glTF loader dependency, GLB traveler import path, animation-group selection, and asset manifest added. No character asset is shipped yet; the temporary fallback remains active.
 - **DONE — code change, not device verified:** landscape-first HUD with portrait rotate-device overlay and fullscreen/orientation-lock request after first pointer gesture.
 - **DONE — code change, not device verified:** visible action buttons use icons with accessible labels.
 - **DONE — code change, not device verified:** horizontal camera drag direction changed from the previous implementation; must be checked on the target phone before acceptance.
@@ -50,7 +51,7 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - **DONE:** WILDRUNE art-direction and visual acceptance contract added at [ART-DIRECTION.md](ART-DIRECTION.md).
 
 ### Current blockers
-- No production character model, skeleton, or imported animation assets exist in the repository.
+- GLB loading and animation-group selection are wired into the Babylon.js runtime, but no production character model, skeleton, or imported animation assets are included yet.
 - No authored external environment asset kit or texture library exists in the repository.
 - Current procedural traveler remains a temporary placeholder and is NOT accepted.
 - Current procedural vegetation remains prototype geometry and is NOT accepted as final environment art.

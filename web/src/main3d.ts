@@ -1,6 +1,7 @@
 import {
   Color3,
   Color4,
+  AnimationGroup,
   DirectionalLight,
   Engine,
   FreeCamera,
@@ -18,6 +19,8 @@ import {
   VertexData,
   Vector3
 } from "@babylonjs/core";
+import "@babylonjs/loaders/glTF";
+import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -388,8 +391,55 @@ async function boot(): Promise<void> {
     fireflies.push({mesh:mote,x,y:0.8+(i%4)*0.32,z,phase:i*0.83});
   }
 
-  // A small procedural traveler keeps the first build independent of unlicensed external models.
+  // Prefer the production glTF traveler when a reviewed asset is present.
+  // The procedural traveler remains a temporary development fallback only.
   const player = new TransformNode("traveler root", scene);
+  let travelerImported = false;
+  let importedAnimationGroups: AnimationGroup[] = [];
+  let activeImportedAnimation: AnimationGroup | null = null;
+  let leftArmPivot: TransformNode | null = null;
+  let rightArmPivot: TransformNode | null = null;
+  let leftLegPivot: TransformNode | null = null;
+  let rightLegPivot: TransformNode | null = null;
+
+  try {
+    const assetRoot = new URL("./assets/characters/", import.meta.url).href;
+    const imported = await SceneLoader.ImportMeshAsync("", assetRoot, "traveler.glb", scene);
+    const hasRenderableMesh = imported.meshes.some(mesh => mesh.getTotalVertices() > 0);
+    if (!hasRenderableMesh) throw new Error("Traveler GLB contains no renderable mesh.");
+    const roots = [...imported.meshes, ...imported.transformNodes].filter(node => !node.parent);
+    roots.forEach(root => { root.parent = player; });
+    imported.meshes.forEach(mesh => {
+      if (mesh.getTotalVertices() > 0) {
+        mesh.receiveShadows = true;
+        shadows.addShadowCaster(mesh);
+      }
+    });
+    importedAnimationGroups = imported.animationGroups;
+    travelerImported = true;
+  } catch (error) {
+    console.info("Reviewed traveler GLB is not installed; using temporary placeholder.", error);
+  }
+
+  function playImportedAnimation(kind: string): void {
+    if (!travelerImported || importedAnimationGroups.length === 0) return;
+    const aliases: Record<string, string[]> = {
+      idle: ["idle", "stand"],
+      walk: ["walk", "walking"],
+      run: ["run", "running", "sprint"],
+      jump: ["jump", "leap"]
+    };
+    const names = aliases[kind] ?? [kind];
+    const next = importedAnimationGroups.find(group => names.some(name => group.name.toLowerCase().includes(name)))
+      ?? importedAnimationGroups.find(group => group.name.toLowerCase().includes("idle"))
+      ?? importedAnimationGroups[0];
+    if (next === activeImportedAnimation) return;
+    activeImportedAnimation?.stop();
+    next.start(true);
+    activeImportedAnimation = next;
+  }
+
+  if (!travelerImported) {
   const tunicMat = material("traveler forest tunic", new Color3(0.25,0.32,0.24));
   const clothMat = material("traveler leather and cloak", new Color3(0.20,0.15,0.11));
   const skinMat = material("traveler skin", new Color3(0.69,0.48,0.34));
@@ -418,16 +468,16 @@ async function boot(): Promise<void> {
   const pack = part("traveler pack",
     MeshBuilder.CreateBox("pack", {width:0.48,height:0.58,depth:0.24},scene),
     new Vector3(0,1.35,-0.3),clothMat);
-  const leftArmPivot=new TransformNode("left arm joint",scene);
+  leftArmPivot=new TransformNode("left arm joint",scene);
   leftArmPivot.parent=player;
   leftArmPivot.position.set(-0.42,1.55,0);
-  const rightArmPivot=new TransformNode("right arm joint",scene);
+  rightArmPivot=new TransformNode("right arm joint",scene);
   rightArmPivot.parent=player;
   rightArmPivot.position.set(0.42,1.55,0);
-  const leftLegPivot=new TransformNode("left leg joint",scene);
+  leftLegPivot=new TransformNode("left leg joint",scene);
   leftLegPivot.parent=player;
   leftLegPivot.position.set(-0.19,0.82,0);
-  const rightLegPivot=new TransformNode("right leg joint",scene);
+  rightLegPivot=new TransformNode("right leg joint",scene);
   rightLegPivot.parent=player;
   rightLegPivot.position.set(0.19,0.82,0);
   const leftArm = part("left arm",
@@ -478,6 +528,7 @@ async function boot(): Promise<void> {
     MeshBuilder.CreateSphere("belt lantern", {diameter:0.14,segments:8},scene),
     new Vector3(-0.34,0.82,0.13),lanternMat);
   void torso; void head; void pack; void leftBoot; void rightBoot; void buckle; void leftShoulder; void rightShoulder; void lantern;
+  }
 
   const camera = new FreeCamera("third person follow camera", new Vector3(0,4,-7), scene);
   camera.fov = 0.82;
@@ -775,10 +826,14 @@ async function boot(): Promise<void> {
       const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
       player.position.set(x,floorY+jumpHeight+bodyBob,z);
       const swing=moving?Math.sin(now*0.012*(sprinting?1.45:1))*0.48:0;
-      leftLegPivot.rotation.x=swing;
-      rightLegPivot.rotation.x=-swing;
-      leftArmPivot.rotation.x=-swing*0.65;
-      rightArmPivot.rotation.x=swing*0.65;
+      if (travelerImported) {
+        playImportedAnimation(jumpHeight > 0.12 ? "jump" : moving ? (sprinting ? "run" : "walk") : "idle");
+      } else if (leftLegPivot && rightLegPivot && leftArmPivot && rightArmPivot) {
+        leftLegPivot.rotation.x=swing;
+        rightLegPivot.rotation.x=-swing;
+        leftArmPivot.rotation.x=-swing*0.65;
+        rightArmPivot.rotation.x=swing*0.65;
+      }
       spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y+=dt*0.7;

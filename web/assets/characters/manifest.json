@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runtimeFormat": "glTF 2.0 binary (GLB)",
+  "character": {
+    "id": "traveler",
+    "path": "characters/traveler.glb",
+    "status": "blocked",
+    "required": true,
+    "targetHeightMeters": 1.8,
+    "license": null,
+    "source": null,
+    "sha256": null,
+    "maxDownloadBytes": 12582912,
+    "maxTriangleCount": 50000,
+    "requiredAnimationGroups": [
+      "idle",
+      "walk",
+      "run"
+    ],
+    "optionalAnimationGroups": [
+      "sprint",
+      "jump",
+      "land",
+      "gather",
+      "inspect",
+      "activate"
+    ],
+    "notes": "Do not add an asset until its exact source, license, file size, triangle count, skeleton, animation clips, and normal-camera readability are reviewed. The 12 MiB and 50k-triangle limits are provisional mobile budgets, not measured device limits."
+  }
+}

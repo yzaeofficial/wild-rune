@@ -58,7 +58,7 @@ jobs:
 
       - name: Install pinned browser dependencies
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund @babylonjs/core@9.40.0 esbuild@0.28.2
+          npm install --no-save --no-package-lock --no-audit --no-fund @babylonjs/core@9.40.0 @babylonjs/loaders@9.40.0 esbuild@0.28.2
           npm install --global --no-audit --no-fund typescript@7.1.2
 
       - name: Compile legacy gameplay harness and type-check 3D runtime
@@ -71,6 +71,7 @@ jobs:
         run: |
           npx esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
           cp web/index.html web/styles.css build/site/
+          cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
       - name: Test generated WebAssembly module with Node
