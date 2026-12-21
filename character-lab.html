@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+  <meta name="theme-color" content="#171d1b">
+  <meta name="description" content="WILDRUNE Character Lab: inspect the traveler model, face, materials and animation.">
+  <title>WILDRUNE | Character Lab</title>
+  <link rel="stylesheet" href="./character-lab.css">
+</head>
+<body>
+  <main class="lab">
+    <canvas id="lab-canvas" aria-label="Interactive 3D traveler character viewer"></canvas>
+    <header class="topbar">
+      <a href="./index.html" class="back" aria-label="Back to WILDRUNE game">←</a>
+      <div><span class="eyebrow">WILDRUNE / ART QUALITY</span><h1>Character Lab</h1></div>
+      <span id="load-state" class="state">Loading model…</span>
+    </header>
+    <section class="inspector" aria-label="Character inspection controls">
+      <div class="view-tabs" role="group" aria-label="Camera view">
+        <button type="button" data-view="face" class="selected">Face</button>
+        <button type="button" data-view="body">Full body</button>
+        <button type="button" data-view="profile">Profile</button>
+      </div>
+      <div class="animation-row">
+        <label for="animation">Animation</label>
+        <select id="animation">
+          <option value="idle">Idle</option><option value="walk">Walk</option>
+          <option value="run">Run</option><option value="jump">Jump</option>
+          <option value="fall">Fall</option><option value="land">Land</option>
+        </select>
+      </div>
+      <button id="reset-view" class="reset" type="button">Reset camera</button>
+    </section>
+    <footer class="hint"><span>DRAG TO ROTATE</span><span>PINCH TO ZOOM</span><span>FACE VIEW TO INSPECT FEATURES</span></footer>
+    <div id="error" class="error" role="alert" hidden></div>
+  </main>
+  <script type="module" src="./character-lab.js"></script>
+</body>
+</html>
