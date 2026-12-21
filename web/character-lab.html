@@ -34,6 +34,9 @@
               <option value="#57392f">Deep brown</option>
             </select>
           </label>
+          <label class="field"><span>Hairstyle</span>
+            <select id="hair-style" aria-label="Hairstyle"><option value="short02">Short classic</option><option value="short04">Short textured</option></select>
+          </label>
           <label class="field"><span>Hair color</span>
             <select id="hair-color" aria-label="Hair color">
               <option value="#211914">Natural black</option>
@@ -50,6 +53,13 @@
           </label>
         </section>
         <section class="custom-section">
+          <h2>Face structure</h2>
+          <label class="field range-field"><span>Jaw width</span><input type="range" min="-1" max="1" step="0.05" value="0" data-morph="face_jaw_width"></label>
+          <label class="field range-field"><span>Chin shape</span><input type="range" min="-1" max="1" step="0.05" value="0" data-morph="face_chin"></label>
+          <label class="field range-field"><span>Cheekbones</span><input type="range" min="-1" max="1" step="0.05" value="0" data-morph="face_cheekbones"></label>
+          <label class="field range-field"><span>Nose width</span><input type="range" min="-1" max="1" step="0.05" value="0" data-morph="face_nose_width"></label>
+        </section>
+        <section class="custom-section">
           <h2>Animation preview</h2>
           <label class="field"><span>Movement</span>
             <select id="animation">
@@ -59,7 +69,7 @@
             </select>
           </label>
         </section>
-        <p class="scope-note">This first build tests live skin, hair-color and overall-height controls. Face shape, hairstyle selection and clothing variants require additional compatible character assets.</p>
+        <p class="scope-note">Face sliders use the character mesh morph targets. Body-shape morphs and clothing-fit controls are being added in a separate verified step.</p>
         <button id="reset-view" class="reset" type="button">Reset preview</button>
       </div>
     </section>
