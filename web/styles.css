@@ -1,8 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
   color-scheme: dark;
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #101a18;
   color: #e9e5d6;
   font-synthesis: none;
@@ -13,7 +11,7 @@
   --muted: #a4afa0;
   --gold: #d0ad68;
   --green: #9aaa81;
-  --mono: "DM Mono", monospace;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
