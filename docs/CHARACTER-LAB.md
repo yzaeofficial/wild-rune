@@ -1,25 +1,24 @@
-# WILDRUNE Character Lab
+# WILDRUNE Character Creator Foundation
 
-**Branch:** `feature/character-lab`  
-**Purpose:** Isolated inspection surface for the imported traveler before visual acceptance.
+**Branch:** `feature/character-creator-foundation`  
+**Purpose:** First implementation batch for live appearance customization, built on the isolated Character Lab.
 
-## Views and controls
+## Implemented in this batch
 
-- Face view frames the head and face at close range.
-- Full-body view fits the complete traveler.
-- Profile view provides a side silhouette.
-- One-finger drag orbits the camera; two-finger pinch adjusts camera distance.
-- Desktop wheel zoom is supported.
-- Animation selector exposes the available idle, walk, run, jump, fall, and land clips.
+- Live skin-tone tint controls for body materials whose names identify skin, body, face or head.
+- Live hair-color tint controls for hair/brow materials.
+- A restrained overall scale control, presented as a provisional height control.
+- Existing face, full-body and profile inspection views.
+- Existing animation preview, orbit and pinch/wheel camera controls.
 
-## Asset handling
+## Known limitations
 
-The lab reuses the pinned CC0-1.0 generated GLB assets and their shared 53-bone humanoid rig. CI downloads the assets from the pinned upstream commit, verifies byte sizes and Git blob hashes, and checks the rig and animation requirements before bundling.
+- Overall scale is proportional scaling, not anatomically independent height adjustment.
+- The current GLB set contains one face, one hairstyle, one coat, one trouser set and one pair of boots.
+- Face morphs, face presets, additional hairstyles, a default T-shirt/shorts set and modular wardrobe items are not implemented in this batch.
+- Material recoloring only affects meshes whose material names match the relevant skin/hair terms. If source material naming differs, a control may not affect the expected surface; this must be checked in the preview.
+- This is a customization foundation, not an accepted final character model. Visual approval remains blocked until the model itself is improved and reviewed.
 
-The Character Lab is a separate inspection page. It does not replace the game's entry point or modify the gameplay camera.
+## Validation and release
 
-## Preview and acceptance
-
-The branch is eligible for the protected Vercel Preview pipeline after CI succeeds. Production deployment and merging into `main` are out of scope.
-
-Visual acceptance still requires review on the target Android device. In particular, confirm that facial features are legible in Face view, the full body is not clipped, and touch rotation/zoom behave correctly.
+The build script downloads pinned CC0-1.0 GLBs and checks byte sizes and Git blob hashes. The branch should receive a dedicated Vercel Preview only after its CI checks pass. No production deployment, real-money purchase path, or merge to main is in scope.
