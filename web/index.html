@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a18">
+  <meta name="description" content="WILDRUNE gameplay-core test build.">
+  <title>WILDRUNE | The Veiled Grove</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <div>
+          <p class="eyebrow">A FIELD JOURNAL FROM THE OLD WORLD</p>
+          <h1>WILDRUNE</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="build-tag">CORE TEST BUILD</span>
+        <button class="quiet-button" id="pause-button" type="button">Pause</button>
+      </div>
+    </header>
+
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">ZONE 01 / THE VEILED GROVE</p>
+        <h2 id="objective-title">A quiet light waits beyond the trees.</h2>
+        <p class="intro-copy" id="objective-copy">Gather one piece of wood and two stones. Find the old glyph console, then restore the runestone.</p>
+      </div>
+      <div class="session-state" aria-live="polite">
+        <span class="state-dot"></span>
+        <span id="runtime-state">Starting the world core…</span>
+      </div>
+    </section>
+
+    <section class="game-layout" aria-label="WILDRUNE gameplay test">
+      <div class="world-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">FIELD MAP</p>
+            <h3>The Veiled Grove</h3>
+          </div>
+          <span class="map-coordinates" id="coordinates">X 0.0 / Z 0.0</span>
+        </div>
+
+        <div class="map-surface" id="map-surface" role="img" aria-label="A schematic map of the Veiled Grove showing resource sites, the glyph console, and the runestone.">
+          <div class="map-grid"></div>
+          <svg class="map-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            <path class="trail-shadow" d="M105 430 C205 380 210 325 330 310 S465 290 520 250 S700 210 850 95"></path>
+            <path class="trail" d="M105 430 C205 380 210 325 330 310 S465 290 520 250 S700 210 850 95"></path>
+            <path class="stream" d="M60 90 C190 130 250 65 360 115 S570 150 655 85"></path>
+            <path class="stream-highlight" d="M60 90 C190 130 250 65 360 115 S570 150 655 85"></path>
+          </svg>
+          <div class="map-region region-west">MOSSWOOD</div>
+          <div class="map-region region-east">THE OLD ALTAR</div>
+          <div class="map-landmark landmark-ruin">✧</div>
+          <div class="map-marker resource wood-marker" id="pin-wood"><span>W</span></div>
+          <div class="map-marker resource stone-marker stone-one" id="pin-stone-one"><span>S</span></div>
+          <div class="map-marker resource stone-marker stone-two" id="pin-stone-two"><span>S</span></div>
+          <div class="map-marker puzzle-marker" id="pin-puzzle"><span>✧</span></div>
+          <div class="map-marker rune-marker" id="pin-runestone"><span>ᚱ</span></div>
+          <div class="map-marker wisp-marker" id="pin-wisp"><span>✦</span></div>
+          <div class="player-marker" id="player-marker"><span></span></div>
+          <div class="map-caption">SCHEMATIC CORE VIEW · NOT FINAL 3D ART</div>
+        </div>
+
+        <div class="map-legend">
+          <span><i class="legend-dot player-legend"></i>You</span>
+          <span><i class="legend-dot wood-legend"></i>Wood</span>
+          <span><i class="legend-dot stone-legend"></i>Stone</span>
+          <span><i class="legend-dot rune-legend"></i>Runestone</span>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="inventory-card">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">YOUR PACK</p>
+              <h3>Gathered materials</h3>
+            </div>
+            <span class="inventory-count" id="inventory-total">0</span>
+          </div>
+          <div class="inventory-grid">
+            <div class="inventory-item">
+              <span class="item-icon wood-icon">W</span>
+              <span class="item-name">Wood</span>
+              <strong id="wood-count">0</strong>
+            </div>
+            <div class="inventory-item">
+              <span class="item-icon stone-icon">S</span>
+              <span class="item-name">Stone</span>
+              <strong id="stone-count">0</strong>
+            </div>
+          </div>
+          <p class="small-note">The runestone needs 1 wood and 2 stones.</p>
+        </section>
+
+        <section class="journal-card">
+          <p class="eyebrow">GROVE JOURNAL</p>
+          <h3>What remains</h3>
+          <ul class="objective-list">
+            <li id="task-wood"><span class="task-check"></span><span>Gather wood</span></li>
+            <li id="task-stone"><span class="task-check"></span><span>Gather two stones</span></li>
+            <li id="task-puzzle"><span class="task-check"></span><span>Read the glyph sequence</span></li>
+            <li id="task-rune"><span class="task-check"></span><span>Restore the runestone</span></li>
+          </ul>
+        </section>
+
+        <section class="wildlife-card">
+          <div class="wisp-symbol" aria-hidden="true">✦</div>
+          <div>
+            <p class="eyebrow">WOODLAND SPIRIT</p>
+            <strong id="wisp-state">Resting nearby</strong>
+            <p class="small-note">It watches from a distance and moves away gently.</p>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="controls-panel">
+      <div class="control-copy">
+        <p class="eyebrow">TRAVELER'S TOOLS</p>
+        <h3>Move through the grove</h3>
+        <p>Hold a direction to walk. Approach a marked place to interact.</p>
+      </div>
+      <div class="control-row">
+        <div class="direction-pad" aria-label="Movement controls">
+          <span class="pad-spacer"></span>
+          <button class="direction-button" data-x="0" data-z="1" type="button" aria-label="Move north">↑</button>
+          <span class="pad-spacer"></span>
+          <button class="direction-button" data-x="-1" data-z="0" type="button" aria-label="Move west">←</button>
+          <button class="direction-button center-button" data-x="0" data-z="-1" type="button" aria-label="Move south">↓</button>
+          <button class="direction-button" data-x="1" data-z="0" type="button" aria-label="Move east">→</button>
+        </div>
+        <div class="action-stack">
+          <button class="primary-button" id="interact-button" type="button" hidden>Interact</button>
+          <div class="glyph-controls" id="glyph-controls" hidden>
+            <p class="eyebrow">CHOOSE THE GLYPHS IN ORDER</p>
+            <div class="glyph-buttons">
+              <button type="button" data-glyph="0" aria-label="Select glyph zero">☼</button>
+              <button type="button" data-glyph="1" aria-label="Select glyph one">⌁</button>
+              <button type="button" data-glyph="2" aria-label="Select glyph two">◇</button>
+            </div>
+            <span class="small-note" id="glyph-progress">The console is waiting.</span>
+          </div>
+          <button class="quiet-button reset-button" id="reset-button" type="button">Restart grove</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="status-footer">
+      <p id="status-message" role="status" aria-live="polite">Preparing the C++ world core…</p>
+      <span>Progress saves on this device.</span>
+    </footer>
+    <div class="error-banner" id="error-banner" hidden></div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

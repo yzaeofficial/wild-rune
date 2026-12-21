@@ -1,0 +1,6 @@
+build/
+dist/
+node_modules/
+*.wasm.map
+*.tsbuildinfo
+.DS_Store
