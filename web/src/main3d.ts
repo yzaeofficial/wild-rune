@@ -792,8 +792,9 @@ async function boot(): Promise<void> {
       const x=game._wr_player_x(),z=game._wr_player_z();
       const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
-      const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
-      player.position.set(x,floorY+jumpHeight+bodyBob,z);
+      // The imported rig owns its own pelvis bob and breathing; do not layer the old
+      // procedural placeholder bob on top of the authored animation.
+      player.position.set(x,floorY+jumpHeight,z);
       const animationKind = airborne ? (jumpVelocity < -2.0 ? "fall" : "jump") :
         now < landingAnimationUntil ? "land" :
         moving ? (sprinting ? "run" : "walk") : "idle";
