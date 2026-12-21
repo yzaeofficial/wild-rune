@@ -71,3 +71,24 @@ button { font:inherit; color:inherit; }
   .action-button.jump { width:62px; height:62px; }
   .action-button.interact { min-width:112px; }
 }
+
+
+.orientation-overlay {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgba(10, 17, 13, .96);
+  color: #f0eddf;
+  text-align: center;
+}
+.orientation-overlay strong { font: 700 20px Georgia, serif; letter-spacing: .04em; }
+.orientation-overlay span:last-child { max-width: 260px; color: #c2c9b9; font-size: 13px; line-height: 1.5; }
+.rotate-symbol { color: var(--gold); font-size: 48px; line-height: 1; }
+@media (orientation: portrait) {
+  .orientation-overlay { display: grid; }
+}
