@@ -1,4 +1,4 @@
-interface WildRuneModule {
+export interface WildRuneModule {
   _wr_reset(): void;
   _wr_update(deltaSeconds: number): void;
   _wr_move(axisX: number, axisZ: number, deltaSeconds: number): void;
@@ -30,9 +30,8 @@ interface WildRuneModule {
   _wr_wisp_z(): number;
 }
 
-declare module "*.js" {
-  const createModule: (options?: {
-    locateFile?: (path: string, prefix: string) => string;
-  }) => Promise<WildRuneModule>;
-  export default createModule;
-}
+declare const createWildRuneModule: (options?: {
+  locateFile?: (path: string, prefix: string) => string;
+}) => Promise<WildRuneModule>;
+
+export default createWildRuneModule;
