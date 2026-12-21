@@ -1,0 +1,4 @@
+{
+  "buildCommand": "bash scripts/build-character-lab.sh",
+  "outputDirectory": "web/lab-dist"
+}
