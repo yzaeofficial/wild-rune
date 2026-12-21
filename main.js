@@ -369798,20 +369798,25 @@ async function boot() {
   });
   engine.setHardwareScalingLevel(Math.max(1, window.devicePixelRatio / 1.35));
   const scene = new Scene(engine);
-  scene.clearColor = new Color4(0.56, 0.69, 0.65, 1);
+  scene.clearColor = new Color4(0.12, 0.18, 0.15, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
-  scene.fogColor = new Color3(0.56, 0.69, 0.65);
-  scene.fogDensity = 0.012;
+  scene.fogColor = new Color3(0.17, 0.23, 0.19);
+  scene.fogDensity = 0.0105;
   scene.collisionsEnabled = false;
+  scene.imageProcessingConfiguration.toneMappingEnabled = true;
+  scene.imageProcessingConfiguration.exposure = 1.12;
+  scene.imageProcessingConfiguration.contrast = 1.12;
   const hemi = new HemisphericLight("forest ambient", new Vector3(0, 1, 0), scene);
-  hemi.intensity = 0.88;
-  hemi.groundColor = new Color3(0.22, 0.28, 0.22);
+  hemi.intensity = 0.76;
+  hemi.groundColor = new Color3(0.15, 0.2, 0.15);
   const sun = new DirectionalLight("late afternoon sun", new Vector3(-0.55, -1, 0.35), scene);
   sun.position = new Vector3(10, 18, -8);
-  sun.intensity = 1.05;
-  const shadows = new ShadowGenerator(768, sun);
+  sun.intensity = 1.2;
+  sun.diffuse = new Color3(1, 0.88, 0.72);
+  sun.specular = new Color3(0.8, 0.73, 0.58);
+  const shadows = new ShadowGenerator(1024, sun);
   shadows.useBlurExponentialShadowMap = true;
-  shadows.blurKernel = 12;
+  shadows.blurKernel = 16;
   function material(name674, color, roughness = 0.92) {
     const mat = new PBRMaterial(name674, scene);
     mat.albedoColor = color;
@@ -369819,8 +369824,8 @@ async function boot() {
     mat.metallic = 0;
     return mat;
   }
-  const groundMat = material("deep moss earth", new Color3(0.2, 0.29, 0.22));
-  const pathMat = material("worn forest path", new Color3(0.43, 0.38, 0.27));
+  const groundMat = material("deep moss earth", new Color3(0.24, 0.32, 0.24));
+  const pathMat = material("worn forest path", new Color3(0.39, 0.33, 0.24));
   const barkMat = material("warm tree bark", new Color3(0.25, 0.16, 0.1));
   const leafMats = [
     material("fern canopy", new Color3(0.16, 0.31, 0.19)),
@@ -369839,6 +369844,25 @@ async function boot() {
   }, scene);
   ground.material = groundMat;
   ground.receiveShadows = true;
+  const terrainPositions = ground.getVerticesData(VertexBuffer.PositionKind);
+  const terrainIndices = ground.getIndices();
+  if (terrainPositions && terrainIndices) {
+    const terrainNormals = [];
+    const terrainColors = [];
+    for (let i = 0; i < terrainPositions.length; i += 3) {
+      const x = terrainPositions[i];
+      const z = terrainPositions[i + 2];
+      const broad = Math.sin(x * 0.48 + z * 0.17) * Math.cos(z * 0.42) * 0.055;
+      const detail = Math.sin((x + z) * 1.35) * 0.018;
+      terrainPositions[i + 1] = broad + detail;
+      const grain = 0.88 + Math.sin(x * 2.1 + z * 1.7) * Math.cos(z * 2.6) * 0.035;
+      terrainColors.push(grain * 0.86, grain * 0.96, grain * 0.78, 1);
+    }
+    ground.updateVerticesData(VertexBuffer.PositionKind, terrainPositions);
+    VertexData.ComputeNormals(terrainPositions, terrainIndices, terrainNormals);
+    ground.setVerticesData(VertexBuffer.NormalKind, terrainNormals, false);
+    ground.setVerticesData(VertexBuffer.ColorKind, terrainColors, false, 4);
+  }
   const pathPoints = [
     new Vector3(-8, 0.025, 6),
     new Vector3(-6, 0.025, 5),
@@ -369868,13 +369892,21 @@ async function boot() {
   trunkBase.position.y = -30;
   const canopyBases = leafMats.map((mat, index) => {
     const mesh = MeshBuilder.CreateSphere("canopy source " + index, {
-      diameter: 2.5 + index * 0.15,
-      segments: 7
+      diameter: 1.95 + index * 0.1,
+      segments: 10
     }, scene);
     mesh.material = mat;
     mesh.position.y = -30;
     return mesh;
   });
+  const branchBase = MeshBuilder.CreateCylinder("tree branch source", {
+    height: 1.55,
+    diameterTop: 0.075,
+    diameterBottom: 0.18,
+    tessellation: 7
+  }, scene);
+  branchBase.material = barkMat;
+  branchBase.position.y = -30;
   const obstacles = [];
   const treeSpots = [
     [-10, -8],
@@ -369908,41 +369940,74 @@ async function boot() {
     const trunk = trunkBase.createInstance("tree trunk " + index);
     trunk.position.set(x, 1.1, z);
     trunk.scaling.set(0.82 + index % 3 * 0.12, 0.85 + index % 4 * 0.12, 0.82 + index % 2 * 0.16);
-    const canopy = canopyBases[index % canopyBases.length].createInstance("tree crown " + index);
-    canopy.position.set(x, 2.65 + index % 3 * 0.16, z);
-    canopy.scaling.set(1.05 + index % 2 * 0.18, 0.95 + index % 3 * 0.12, 1.05);
+    shadows.addShadowCaster(trunk);
+    const crownHeight = 2.58 + index % 3 * 0.16;
+    for (let cluster = 0; cluster < 6; cluster++) {
+      const angle = cluster * Math.PI * 2 / 6 + index * 0.31;
+      const radius = cluster === 0 ? 0 : 0.72 + cluster % 2 * 0.12;
+      const canopy = canopyBases[(index + cluster) % canopyBases.length].createInstance(
+        "tree crown " + index + " cluster " + cluster
+      );
+      canopy.position.set(
+        x + Math.cos(angle) * radius,
+        crownHeight + cluster % 3 * 0.24,
+        z + Math.sin(angle) * radius
+      );
+      canopy.scaling.set(
+        0.72 + cluster % 2 * 0.08,
+        0.82 + cluster % 3 * 0.08,
+        0.74 + cluster % 2 * 0.06
+      );
+    }
+    for (let branchIndex = 0; branchIndex < 3; branchIndex++) {
+      const branch = branchBase.createInstance("tree branch " + index + " " + branchIndex);
+      branch.position.set(x, 1.58 + branchIndex * 0.17, z);
+      branch.rotation.z = branchIndex === 0 ? -0.72 : branchIndex === 1 ? 0.72 : 0.32;
+      branch.rotation.x = branchIndex === 2 ? -0.54 : 0.24;
+      branch.scaling.y = 0.78 + index % 3 * 0.08;
+    }
     obstacles.push({ x, z, radius: 0.58 });
   });
-  const rockBase = MeshBuilder.CreateIcoSphere("rock source", { radius: 0.55, subdivisions: 1 }, scene);
+  const rockBase = MeshBuilder.CreateIcoSphere("rock source", { radius: 0.55, subdivisions: 2 }, scene);
   rockBase.material = stoneMat;
   rockBase.position.y = -30;
+  const mossMat = material("deep moss on stone", new Color3(0.12, 0.22, 0.13));
+  const mossBase = MeshBuilder.CreateSphere("moss patch source", { diameter: 0.8, segments: 8 }, scene);
+  mossBase.material = mossMat;
+  mossBase.position.y = -30;
   const rockSpots = [[-6, 3], [-2, 7], [2, 7], [6, 3], [-9, -5], [8, 6], [4, -8], [-5, -9], [9, -2]];
   rockSpots.forEach(([x, z], index) => {
     const rock = rockBase.createInstance("mossy rock " + index);
     rock.position.set(x, 0.24, z);
     rock.scaling.set(1.1 + index % 3 * 0.25, 0.55 + index % 2 * 0.2, 0.85);
     rock.rotation.y = index * 0.73;
+    const moss = mossBase.createInstance("stone moss " + index);
+    moss.position.set(x + 0.12, 0.46, z + 0.07);
+    moss.scaling.set(0.54, 0.12, 0.38);
+    moss.rotation.y = index * 0.61;
     obstacles.push({ x, z, radius: 0.62 });
   });
-  const fernMat = material("fern green", new Color3(0.3, 0.43, 0.25));
-  const fernBase = MeshBuilder.CreateCylinder("fern blade source", {
-    height: 0.72,
-    diameterTop: 0.015,
-    diameterBottom: 0.1,
-    tessellation: 5
+  const fernMat = material("fern green", new Color3(0.25, 0.39, 0.23));
+  const fernBase = MeshBuilder.CreateSphere("fern frond source", {
+    diameter: 1,
+    segments: 8
   }, scene);
   fernBase.material = fernMat;
   fernBase.position.y = -30;
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 48; i++) {
     const angle = i * 2.399;
-    const radius = 3.5 + i % 7 * 0.85;
+    const radius = 3.1 + i % 8 * 0.82;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     if (Math.abs(x) < 2.2 && z > -4 && z < 6) continue;
-    const fern = fernBase.createInstance("fern " + i);
-    fern.position.set(x, 0.34, z);
-    fern.rotation.z = i % 5 * 0.13;
-    fern.rotation.y = angle;
+    for (let blade = 0; blade < 5; blade++) {
+      const direction = angle + blade * Math.PI * 2 / 5;
+      const fern = fernBase.createInstance("fern " + i + " frond " + blade);
+      fern.position.set(x + Math.cos(direction) * 0.16, 0.18, z + Math.sin(direction) * 0.16);
+      fern.scaling.set(0.13, 0.055, 0.48 + blade % 2 * 0.08);
+      fern.rotation.y = direction;
+      fern.rotation.x = blade % 2 === 0 ? -0.13 : 0.13;
+    }
   }
   function box(name674, size, position, mat) {
     const mesh = MeshBuilder.CreateBox(name674, { width: size.x, height: size.y, depth: size.z }, scene);
@@ -370002,11 +370067,28 @@ async function boot() {
   spiritLight.diffuse = new Color3(0.32, 0.85, 0.65);
   spiritLight.intensity = 0.35;
   spiritLight.range = 3;
+  const moteMaterial = new StandardMaterial("restoration firefly glow", scene);
+  moteMaterial.diffuseColor = new Color3(0.38, 0.72, 0.52);
+  moteMaterial.emissiveColor = new Color3(0.16, 0.56, 0.34);
+  const fireflies = [];
+  for (let i = 0; i < 14; i++) {
+    const angle = i * 2.399;
+    const radius = 2.3 + i % 5 * 0.68;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius + 0.4;
+    const mote = MeshBuilder.CreateSphere("restoration firefly " + i, { diameter: 0.055, segments: 6 }, scene);
+    mote.material = moteMaterial;
+    mote.isVisible = false;
+    fireflies.push({ mesh: mote, x, y: 0.8 + i % 4 * 0.32, z, phase: i * 0.83 });
+  }
   const player = new TransformNode("traveler root", scene);
-  const tunicMat = material("traveler forest tunic", new Color3(0.31, 0.36, 0.27));
-  const clothMat = material("traveler leather", new Color3(0.25, 0.17, 0.11));
+  const tunicMat = material("traveler forest tunic", new Color3(0.25, 0.32, 0.24));
+  const clothMat = material("traveler leather and cloak", new Color3(0.2, 0.15, 0.11));
   const skinMat = material("traveler skin", new Color3(0.69, 0.48, 0.34));
-  const bootMat = material("traveler boots", new Color3(0.16, 0.13, 0.1));
+  const trousersMat = material("traveler trousers", new Color3(0.22, 0.23, 0.18));
+  const bootMat = material("traveler boots", new Color3(0.13, 0.1, 0.075));
+  const armorMat = material("traveler aged bronze", new Color3(0.37, 0.29, 0.16), 0.58);
+  armorMat.metallic = 0.22;
   function part(name674, mesh, pos, mat) {
     mesh.name = name674;
     mesh.parent = player;
@@ -370056,17 +370138,85 @@ async function boot() {
     "left leg",
     MeshBuilder.CreateCapsule("left leg", { height: 0.72, radius: 0.15 }, scene),
     new Vector3(-0.19, 0.52, 0),
-    bootMat
+    trousersMat
   );
   const rightLeg = part(
     "right leg",
     MeshBuilder.CreateCapsule("right leg", { height: 0.72, radius: 0.15 }, scene),
     new Vector3(0.19, 0.52, 0),
+    trousersMat
+  );
+  const cloak = part(
+    "traveler weather cloak",
+    MeshBuilder.CreateCylinder("weather cloak", { height: 1.34, diameterTop: 0.42, diameterBottom: 0.96, tessellation: 10 }, scene),
+    new Vector3(0, 0.96, -0.2),
+    clothMat
+  );
+  cloak.scaling.z = 0.72;
+  cloak.rotation.x = -0.08;
+  const hood = part(
+    "traveler hood",
+    MeshBuilder.CreateSphere("traveler hood", { diameter: 0.64, segments: 10 }, scene),
+    new Vector3(0, 1.98, -0.12),
+    clothMat
+  );
+  hood.scaling.set(1.1, 0.88, 0.78);
+  const belt = part(
+    "traveler belt",
+    MeshBuilder.CreateCylinder("traveler belt", { height: 0.13, diameter: 0.72, tessellation: 12 }, scene),
+    new Vector3(0, 0.88, 0.02),
+    armorMat
+  );
+  belt.scaling.z = 0.78;
+  const buckle = part(
+    "traveler belt clasp",
+    MeshBuilder.CreateBox("belt clasp", { width: 0.15, height: 0.15, depth: 0.05 }, scene),
+    new Vector3(0, 0.88, 0.3),
+    goldMat
+  );
+  const leftShoulder = part(
+    "left shoulder guard",
+    MeshBuilder.CreateSphere("left shoulder guard", { diameter: 0.42, segments: 9 }, scene),
+    new Vector3(-0.36, 1.55, 0),
+    armorMat
+  );
+  leftShoulder.scaling.set(1.05, 0.62, 0.92);
+  const rightShoulder = part(
+    "right shoulder guard",
+    MeshBuilder.CreateSphere("right shoulder guard", { diameter: 0.42, segments: 9 }, scene),
+    new Vector3(0.36, 1.55, 0),
+    armorMat
+  );
+  rightShoulder.scaling.set(1.05, 0.62, 0.92);
+  const leftBoot = part(
+    "left leather boot",
+    MeshBuilder.CreateCapsule("left boot", { height: 0.42, radius: 0.16 }, scene),
+    new Vector3(-0.19, 0.2, 0.08),
     bootMat
+  );
+  const rightBoot = part(
+    "right leather boot",
+    MeshBuilder.CreateCapsule("right boot", { height: 0.42, radius: 0.16 }, scene),
+    new Vector3(0.19, 0.2, 0.08),
+    bootMat
+  );
+  const lanternMat = new StandardMaterial("traveler lantern light", scene);
+  lanternMat.emissiveColor = new Color3(0.78, 0.48, 0.2);
+  const lantern = part(
+    "traveler belt lantern",
+    MeshBuilder.CreateSphere("belt lantern", { diameter: 0.14, segments: 8 }, scene),
+    new Vector3(-0.34, 0.82, 0.13),
+    lanternMat
   );
   void torso;
   void head;
   void pack;
+  void leftBoot;
+  void rightBoot;
+  void buckle;
+  void leftShoulder;
+  void rightShoulder;
+  void lantern;
   const camera = new FreeCamera("third person follow camera", new Vector3(0, 4, -7), scene);
   camera.fov = 0.82;
   camera.minZ = 0.1;
@@ -370152,6 +370302,11 @@ async function boot() {
     if (restored) {
       runeGlow.emissiveColor = new Color3(0.25, 0.95, 0.72);
       runeLight.intensity = 1.2;
+      groundMat.albedoColor = new Color3(0.29, 0.37, 0.26);
+      leafMats[0].albedoColor = new Color3(0.23, 0.4, 0.23);
+      leafMats[1].albedoColor = new Color3(0.16, 0.32, 0.2);
+      leafMats[2].albedoColor = new Color3(0.34, 0.48, 0.27);
+      fireflies.forEach((mote) => mote.mesh.isVisible = true);
     }
     ui.puzzle.hidden = game._wr_puzzle_started() !== 1 || solved || paused;
   }
@@ -370262,7 +370417,7 @@ async function boot() {
     const dy = event.clientY - lastPointerY;
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
-    cameraYaw -= dx * 6e-3;
+    cameraYaw += dx * 6e-3;
     cameraPitch = Math.max(-0.05, Math.min(0.55, cameraPitch + dy * 3e-3));
   });
   const releaseCamera = () => {
@@ -370323,8 +370478,9 @@ async function boot() {
         if (jumpHeight === 0) jumpVelocity = 0;
       }
       const x = game._wr_player_x(), z = game._wr_player_z();
-      player.position.set(x, jumpHeight, z);
       const moving = desired.lengthSquared() > 0.015;
+      const bodyBob = moving ? Math.abs(Math.sin(now * 0.014 * (sprinting ? 1.45 : 1))) * 0.045 : Math.sin(now * 18e-4) * 0.012;
+      player.position.set(x, jumpHeight + bodyBob, z);
       const swing = moving ? Math.sin(now * 0.012 * (sprinting ? 1.45 : 1)) * 0.48 : 0;
       leftLeg.rotation.x = swing;
       rightLeg.rotation.x = -swing;
@@ -370333,6 +370489,14 @@ async function boot() {
       spirit.position.set(game._wr_wisp_x(), 1.35 + Math.sin(now * 18e-4) * 0.16, game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y += dt * 0.7;
+      for (const mote of fireflies) {
+        const phase = now * 75e-5 + mote.phase;
+        mote.mesh.position.set(
+          mote.x + Math.sin(phase) * 0.2,
+          mote.y + Math.sin(phase * 1.7) * 0.16,
+          mote.z + Math.cos(phase * 0.8) * 0.18
+        );
+      }
       runeLight.intensity = 0.7 + Math.sin(now * 2e-3) * 0.12 + (game._wr_runestone_restored() ? 0.35 : 0);
       hudElapsed += dt;
       if (hudElapsed >= 0.15) {
