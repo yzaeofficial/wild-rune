@@ -1,78 +1,86 @@
 # WILDRUNE Spike Plan
 
-**Status:** Proposed only. No spike is authorized or started.  
-**Date:** 2026-12-21
+**Updated:** 2026-12-21  
+**Status:** Gate 1 Spike 1 implementation committed; first CI result pending.
 
 ## Gate 1 — Toolchain and phone runtime
 
 ### Spike 1: C++20 to WebAssembly to TypeScript shell
 
-**Purpose:** Prove the fixed C++20 core can be built in cloud CI from a clean clone and loaded by the target Android browser before evaluating rendering engines.
+**Purpose:** Prove the fixed C++20 core can build in cloud CI from a clean checkout, run native tests, load as a modularized WebAssembly module, and be called from the browser layer.
 
-**Minimal scope:**
-- One C++20 module with a deterministic function and a tiny state update.
-- Export a narrow C-compatible API.
-- TypeScript shell loads the generated module asynchronously, calls the exported API, and displays returned state.
-- Build with pinned Emscripten, CMake, and Node versions.
-- Separate native and WASM build directories.
-- CI runs a clean checkout, configures, builds, runs native CTest, and uploads the WASM/JS artifacts.
+**Implemented in the current branch:**
+- C++20 gameplay core with deterministic movement, resource gathering, puzzle progression, runestone restoration, and save-state validation.
+- Narrow C-compatible API exported for WebAssembly.
+- TypeScript browser shell that imports the generated module.
+- Temporary schematic test interface with directional touch controls, inventory, objective state, puzzle input, pause/resume, and local save.
+- Native CTest progression tests.
+- Node-based WebAssembly smoke test that performs the core loop and save/load.
+- GitHub Actions workflow for clean checkout, native CMake/CTest, Emscripten build, TypeScript compile, WASM smoke test, and artifact upload.
 
-**Record:**
-- CI run URL and commit SHA.
-- Exact SDK/tool versions.
-- Clean build success/failure and elapsed build time.
-- WASM, generated JS, and total transfer sizes.
-- Phone cold load and warm load time.
-- Browser and version.
-- Console errors and network/MIME failures.
-- Whether the module can be initialized repeatedly without leaking state.
+**Toolchain pins currently configured:**
+- Emscripten SDK: 7.0.5.
+- Node.js: 26.13.0.
+- TypeScript: 7.1.2.
+- GitHub Actions: checkout@v6, setup-node@v6, upload-artifact@v4.
+- CMake: runner-provided version is recorded in CI; not yet pinned independently.
 
-**Pass:** clean CI build and tests pass; generated artifacts load on the actual phone; TypeScript calls the C++ API; no blocking console/network errors; all measurements and evidence are saved.
+**Pass criteria:**
+1. Clean CI build succeeds.
+2. Native CTest passes.
+3. WebAssembly module compiles and Node smoke test passes.
+4. TypeScript compiles in strict mode.
+5. Browser build artifact contains the HTML, CSS, JavaScript, and WASM files.
+6. Build logs and artifact sizes are captured.
+7. Actual Android browser loads and initializes the module, confirmed by a phone screenshot or log.
 
-**Fail:** stop Gate 1. Do not start engine comparison. Preserve logs and report the first failing boundary.
+**Current state:** CI was queued after the latest implementation commit. No pass is claimed until its completed result and logs are inspected. Phone loading remains untested.
+
+**Fail handling:** Preserve the failing CI lines and fix the first failing boundary. After two failed fixes on one issue, stop and re-plan. Do not start engine comparison after a failed Gate 1 build.
 
 ### Spike 2: Android browser capability and lifecycle
 
-Run only after Spike 1 passes.
+Run after Spike 1 CI passes and an Android preview/test URL is safely available.
 
-Record from the reference phone:
+Record:
 - Browser name/version, OS version, screen size, and device pixel ratio.
+- WebAssembly initialization and network/MIME errors.
 - WebGL2 context creation and relevant extensions.
-- Compressed texture extensions actually exposed by the browser/GPU.
-- Touch movement and camera drag responsiveness.
+- WebGPU availability only as a recorded capability, not an assumed requirement.
+- Touch movement, camera drag feasibility, and safe-area layout.
 - App switch and return; visibility pause/resume.
-- Save, kill the browser, relaunch, and reload.
-- Portrait/landscape behavior and safe-area measurements.
+- Save, close/terminate browser, relaunch, and reload.
+- Portrait/landscape behavior.
 - Audio initialization after the first user gesture.
-- Console errors, frame-time samples, memory observations where exposed.
+- Console errors, frame-time samples, and exposed memory observations.
 
-**Pass:** each requested behavior works or has a documented, approved fallback; screenshots/logs accompany each result. A capability that cannot be measured is marked UNVERIFIED, not assumed.
+**Pass:** each behavior works or has a documented fallback; screenshots/logs accompany each result. Unmeasurable capabilities remain UNVERIFIED.
 
-## Gate 2 — Engine and asset spikes
+## Gate 2 — Renderer and asset spikes
 
-Start only after Gate 1 passes and the user approves Gate 2.
+Start only after Gate 1 phone runtime checks pass and the user approves Gate 2.
 
 ### Spike 3: Same scene across viable candidates
 
-Candidates: raylib + Emscripten, Babylon.js, Three.js, PlayCanvas. Magnum and bgfx remain research-only unless the user explicitly promotes them. SDL3 is a low-level platform candidate, not a full engine competitor.
+Candidates: raylib + Emscripten, Babylon.js, Three.js, PlayCanvas.
 
-Build the same scene:
+Build the same small scene:
 - Lit third-person character with skeletal animation.
-- Compact terrain area.
+- Compact woodland terrain.
 - Approximately 100 instanced props.
 - One particle effect.
 - Touch movement and camera drag.
 - Save/reload.
 - One JS-to-WASM call per frame where that architecture uses the bridge.
 
-**Hard pass/fail gates (not weighted):**
+**Hard pass/fail gates:**
 1. Builds from a clean CI clone.
 2. Runs on the actual phone.
 3. Requires no desktop-only step.
-4. Uses a license compatible with the intended distribution.
+4. Uses a license compatible with intended distribution.
 5. Requires no unapproved paid service.
 
-A candidate failing any gate is excluded from weighted scoring.
+Candidates failing a hard gate are excluded from weighted scoring.
 
 ### Proposed scoring weights — approval required before Spike 3
 
@@ -88,24 +96,24 @@ A candidate failing any gate is excluded from weighted scoring.
 | Maintenance and version stability | 5% |
 | **Total** | **100%** |
 
-Measure the same scene and test conditions for every candidate. Repeat phone runs and record browser, build, commit, device temperature/battery where available, and p50/p95 frame time. Do not score with CI software-rendering performance.
+Measure with identical scene, device, browser, and test duration. Do not use CI software-rendering performance as phone performance evidence.
 
 ### Spike 4: GLB asset path
 
 - Create/export one simple original GLB.
-- Compress in CI using meshopt first; compare Draco only if useful.
+- Compress with meshopt first; compare Draco only if measured results justify it.
 - Load on the phone.
-- Record source and compressed file sizes, decode time, load time, and visual correctness.
-- Test KTX2 only if the chosen renderer and phone capability test show a clear need.
+- Record original/compressed size, decode time, load time, and visual correctness.
+- Test KTX2 only if renderer and phone capability evidence justify it.
 - Record exact tool versions and license notices.
 
 ## Final Gate 2 decision
 
-Recommend one stack with a confidence level, measured results, unresolved risks, and the evidence that would change the recommendation. User approves or rejects the stack before Gate 3 architecture work.
+Recommend one renderer with confidence level, phone measurements, unresolved risks, and evidence that could change the recommendation. The user approves or rejects the stack before full third-person implementation.
 
 ## Stop conditions
 
-- Spike 1 failure: stop before engine comparison.
-- A candidate fails a hard gate: do not compensate with a high weighted score.
-- Two failed fixes on one issue: stop and re-plan instead of trying speculative edits.
-- Any new paid service, scope change, engine/language boundary change, or deployment: stop and request approval.
+- Spike 1 CI failure: stop before renderer comparison.
+- Candidate fails a hard gate: do not compensate with weighted scoring.
+- Two failed fixes on one issue: stop and re-plan.
+- Any paid service, scope change, engine/language-boundary change, or deployment: stop and request approval.
