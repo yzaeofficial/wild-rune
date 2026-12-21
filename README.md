@@ -4,7 +4,7 @@ A compact fantasy exploration game for Android browsers.
 
 ## Current milestone
 
-**Gate 1 — C++20 gameplay core and browser harness.** The current build proves the gameplay rules and C++/WebAssembly boundary before a rendering engine is selected.
+**Gate 1 CI sub-gate — passed.** Native tests, Emscripten build, TypeScript compilation, and the Node WebAssembly smoke test pass. The Android phone test and 3D renderer selection remain open. See the [successful GitHub Actions run](https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880).
 
 Implemented in this milestone:
 - C++20 player movement and world bounds.
