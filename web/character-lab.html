@@ -4,35 +4,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
   <meta name="theme-color" content="#171d1b">
-  <meta name="description" content="WILDRUNE Character Lab: inspect the traveler model, face, materials and animation.">
-  <title>WILDRUNE | Character Lab</title>
+  <meta name="description" content="WILDRUNE character creator foundation and 3D appearance preview.">
+  <title>WILDRUNE | Character Creator</title>
   <link rel="stylesheet" href="./character-lab.css">
 </head>
 <body>
   <main class="lab">
-    <canvas id="lab-canvas" aria-label="Interactive 3D traveler character viewer"></canvas>
+    <canvas id="lab-canvas" aria-label="Interactive 3D character preview"></canvas>
     <header class="topbar">
       <a href="./index.html" class="back" aria-label="Back to WILDRUNE game">←</a>
-      <div><span class="eyebrow">WILDRUNE / ART QUALITY</span><h1>Character Lab</h1></div>
+      <div><span class="eyebrow">WILDRUNE / CHARACTER DESIGN</span><h1>Character Creator</h1></div>
       <span id="load-state" class="state">Loading model…</span>
     </header>
-    <section class="inspector" aria-label="Character inspection controls">
+    <section class="creator" aria-label="Character customization">
       <div class="view-tabs" role="group" aria-label="Camera view">
         <button type="button" data-view="face" class="selected">Face</button>
         <button type="button" data-view="body">Full body</button>
         <button type="button" data-view="profile">Profile</button>
       </div>
-      <div class="animation-row">
-        <label for="animation">Animation</label>
-        <select id="animation">
-          <option value="idle">Idle</option><option value="walk">Walk</option>
-          <option value="run">Run</option><option value="jump">Jump</option>
-          <option value="fall">Fall</option><option value="land">Land</option>
-        </select>
+      <div class="creator-scroll">
+        <section class="custom-section">
+          <h2>Appearance</h2>
+          <label class="field"><span>Skin tone</span>
+            <select id="skin-tone" aria-label="Skin tone">
+              <option value="#f0c7a4">Light warm</option>
+              <option value="#dca77f">Warm beige</option>
+              <option value="#bd805b" selected>Medium warm</option>
+              <option value="#89563e">Deep warm</option>
+              <option value="#57392f">Deep brown</option>
+            </select>
+          </label>
+          <label class="field"><span>Hair color</span>
+            <select id="hair-color" aria-label="Hair color">
+              <option value="#211914">Natural black</option>
+              <option value="#493020" selected>Dark brown</option>
+              <option value="#80512e">Chestnut</option>
+              <option value="#b28a55">Light brown</option>
+              <option value="#77736b">Ash</option>
+              <option value="#eee0c5">Silver</option>
+            </select>
+          </label>
+          <label class="field range-field"><span>Height <output id="height-value">100%</output></span>
+            <input id="height-scale" type="range" min="94" max="106" step="1" value="100">
+            <span class="range-ends"><small>Shorter</small><small>Taller</small></span>
+          </label>
+        </section>
+        <section class="custom-section">
+          <h2>Animation preview</h2>
+          <label class="field"><span>Movement</span>
+            <select id="animation">
+              <option value="idle">Idle</option><option value="walk">Walk</option>
+              <option value="run">Run</option><option value="jump">Jump</option>
+              <option value="fall">Fall</option><option value="land">Land</option>
+            </select>
+          </label>
+        </section>
+        <p class="scope-note">This first build tests live skin, hair-color and overall-height controls. Face shape, hairstyle selection and clothing variants require additional compatible character assets.</p>
+        <button id="reset-view" class="reset" type="button">Reset preview</button>
       </div>
-      <button id="reset-view" class="reset" type="button">Reset camera</button>
     </section>
-    <footer class="hint"><span>DRAG TO ROTATE</span><span>PINCH TO ZOOM</span><span>FACE VIEW TO INSPECT FEATURES</span></footer>
+    <footer class="hint"><span>DRAG TO ROTATE</span><span>PINCH TO ZOOM</span><span>CHANGES APPLY LIVE</span></footer>
     <div id="error" class="error" role="alert" hidden></div>
   </main>
   <script type="module" src="./character-lab.js"></script>
