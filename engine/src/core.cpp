@@ -160,6 +160,7 @@ PuzzleResult GameCore::activate_glyph(int glyph) {
     ++puzzle_step_;
     if (puzzle_step_ == static_cast<int>(sequence.size())) {
         puzzle_solved_ = true;
+        puzzle_step_ = 0;
         return PuzzleResult::Solved;
     }
     return PuzzleResult::Progress;
