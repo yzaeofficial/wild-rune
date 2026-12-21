@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const assetDir = process.argv[2];
@@ -13,7 +14,7 @@ assert.equal(character.license, "CC0-1.0", "Character license must be explicitly
 assert.equal(character.parts.length, 5, "The shipped traveler uses five reviewed GLB parts");
 
 function readGlb(filePath) {
-  const bytes = requireBuffer(filePath);
+  const bytes = readFileSync(filePath);
   assert.equal(bytes.readUInt32LE(0), 0x46546c67, filePath + " is not a GLB file");
   assert.equal(bytes.readUInt32LE(4), 2, filePath + " has an unsupported GLB version");
   const jsonLength = bytes.readUInt32LE(12);
@@ -26,9 +27,6 @@ function readGlb(filePath) {
   assert.equal(bytes.readUInt32LE(binHeader + 4), 0x004e4942, filePath + " is missing its BIN chunk type");
   const bin = bytes.subarray(binHeader + 8, binHeader + 8 + binLength);
   return { bytes, gltf, bin };
-}
-function requireBuffer(filePath) {
-  return require("node:fs").readFileSync(filePath);
 }
 function jointNames(gltf) {
   const skin = gltf.skins?.[0];
