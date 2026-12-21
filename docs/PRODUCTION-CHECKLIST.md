@@ -1,0 +1,82 @@
+# WILDRUNE Production Checklist
+
+**Branch:** `feature/gate-4-art-quality`
+**Updated:** 2026-12-22
+**Rule:** DONE requires implementation plus the relevant verification evidence. A source-code change alone is not a device or visual acceptance pass.
+
+Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
+
+## Gate 0 — Production foundation
+- [x] Inspect repository, branches, C++ core, Babylon.js runtime and CI workflow. **DONE**
+- [x] Preserve the existing C++20 gameplay core and WebAssembly interface. **DONE**
+- [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
+- [ ] Add runtime error capture and structured diagnostics. **NOT STARTED**
+- [ ] Establish an asset manifest and automated license/provenance checks. **NOT STARTED**
+
+## Gate 1 — Player character
+- [ ] Approve original traveler design and silhouette. **NOT STARTED**
+- [ ] Produce final detailed character mesh. **BLOCKED — no production model asset in repository**
+- [ ] Produce skeleton, skin weights and rig. **BLOCKED — no rigged asset in repository**
+- [ ] Produce idle, walk, run, sprint, jump, land, gather, inspect and activate clips. **BLOCKED — no animation asset source**
+- [ ] Integrate imported asset and animation state machine. **NOT STARTED**
+- [ ] Verify animation, foot contact, collision and camera-distance readability. **NOT STARTED**
+
+## Gate 2 — World and environment
+- [x] Replace raised tube trail with terrain-integrated ribbon path. **DONE IN CODE; CI pending**
+- [x] Use one shared terrain-height function for terrain mesh and player floor height. **DONE IN CODE; CI pending**
+- [x] Add irregular deformation to canopy source geometry. **DONE IN CODE; CI pending**
+- [ ] Create final authored terrain and blended ground materials. **IN PROGRESS — current terrain is procedural prototype**
+- [ ] Create multiple production tree/vegetation families. **BLOCKED — current foliage is procedural prototype geometry**
+- [ ] Create final rocks, roots, logs, ground cover and ruin kit. **NOT STARTED**
+- [ ] Create final runestone and woodland spirit assets. **NOT STARTED**
+- [ ] Implement restoration changes across the grove, not only material color/emissive. **NOT STARTED**
+- [ ] Verify all environment assets have licenses and source files. **NOT STARTED**
+
+## Gate 3 — Controls and camera
+- [x] Camera-relative joystick movement exists. **IMPLEMENTED; physical touch test pending**
+- [x] Change horizontal camera drag sign. **IMPLEMENTED; direction test pending**
+- [x] Switch visible gameplay action buttons to icon-only glyphs with accessible labels. **DONE IN CODE**
+- [x] Add landscape request and portrait fallback overlay. **DONE IN CODE; Android browser verification pending**
+- [x] Clear active touch state on pause, page hide and visibility change. **DONE IN CODE; CI pending**
+- [ ] Verify two-thumb joystick plus camera drag on target phone. **BLOCKED — device test evidence required**
+- [ ] Verify camera collision, sensitivity, follow smoothing and pitch limits. **NOT STARTED**
+- [ ] Verify orientation lock behavior and fallback on target browser. **BLOCKED — device test evidence required**
+
+## Gate 4 — Gameplay
+- [x] C++ gameplay loop, resource gathering, glyph puzzle and restoration baseline exist. **DONE — vertical-slice baseline**
+- [ ] Add production collision and terrain navigation. **IN PROGRESS — simple blocker checks only**
+- [ ] Add robust jump physics and landing feedback. **IN PROGRESS — presentation-level jump**
+- [ ] Add inventory UI and resource feedback. **NOT STARTED**
+- [ ] Add contextual interaction targeting and feedback polish. **IN PROGRESS**
+- [ ] Add multi-zone world transitions. **NOT STARTED**
+- [ ] Add progression and persistence regression tests. **IN PROGRESS — basic local save exists**
+
+## Gate 5 — Audio and atmosphere
+- [ ] Ambient soundscape and music. **NOT STARTED**
+- [ ] Footsteps and surface-dependent movement audio. **NOT STARTED**
+- [ ] Interaction, gathering, puzzle and restoration audio. **NOT STARTED**
+- [ ] Audio settings and mobile lifecycle handling. **NOT STARTED**
+
+## Gate 6 — Mobile performance
+- [ ] Capture baseline on target Android phone. **BLOCKED — no device profile**
+- [ ] Measure frame time, long frames, memory, loading and sustained behavior. **BLOCKED — no device profile**
+- [ ] Optimize assets, draw calls, shadows, LOD and texture memory from measurements. **NOT STARTED**
+- [ ] Test reload, app switching, resource disposal and memory recovery. **NOT STARTED**
+
+## Gate 7 — Release verification
+- [ ] Native C++ build and tests pass on latest commit. **IN PROGRESS**
+- [ ] WebAssembly build and smoke test pass on latest commit. **IN PROGRESS**
+- [ ] TypeScript compile and browser bundle pass on latest commit. **IN PROGRESS**
+- [ ] Runtime browser smoke and gameplay regression pass. **NOT STARTED**
+- [ ] Capture runtime screenshots at fixed camera positions. **BLOCKED — runtime screenshot evidence required**
+- [ ] Test on Android landscape with touch controls. **BLOCKED — physical-device test required**
+- [ ] Resolve all release-blocking defects. **NOT STARTED**
+- [ ] Publish preview for user testing. **NOT STARTED — after checks pass**
+- [ ] Production release. **NOT AUTHORIZED — preview/testing only**
+
+## Current implementation notes
+- The current player is assembled from procedural primitive meshes. This is a temporary placeholder and fails the character acceptance gate.
+- The forest still relies on repeated procedural instances. Irregular canopy deformation is an interim improvement, not final art.
+- No assets directory or production GLB model kit was present during inspection.
+- Do not mark art gates complete because procedural geometry exists.
+- Keep the preview branch separate from production.
