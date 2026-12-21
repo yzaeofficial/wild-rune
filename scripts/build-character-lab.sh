@@ -30,7 +30,7 @@ fetch_asset() {
 
 fetch_asset traveler_body.glb output/base_body_anim.glb 8212156 bdbdab04eb85903e46c56ff56c7a1ea0cbe9c78b
 fetch_asset traveler_hair.glb output/hair_short02.glb 1103288 55243e1eb018ca44bd890f9acacb8c874eeb96f8
-fetch_asset traveler_hair_short04.glb output/hair_short04.glb 1134872 2be20f473553de135a73c04bcfaaa4b66ccca674
+fetch_asset traveler_hair_short04.glb output/hair_short04.glb 1132824 2be20f473553de135a73c04bcfaaa4b66ccca674
 fetch_asset traveler_coat.glb output/clothing_trenchcoat.glb 1006900 ea73729ee8d6215147231d900a2224399e6ca5fc
 fetch_asset traveler_pants.glb output/clothing_jeans.glb 428704 10b38785efef7196bc9903c9d8cdf236d28dc584
 fetch_asset traveler_boots.glb output/clothing_boots.glb 696608 7fea477d6496c9ccbfc4694a06ecebe9ed80abec
