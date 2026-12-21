@@ -34,7 +34,6 @@ const ui = {
   pauseLayer: required<HTMLElement>("pause-layer"),
   resume: required<HTMLButtonElement>("resume-button"),
   restart: required<HTMLButtonElement>("restart-button"),
-  reset: required<HTMLButtonElement>("reset-button"),
   jump: required<HTMLButtonElement>("jump-button"),
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
@@ -434,7 +433,6 @@ async function boot(): Promise<void> {
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
   ui.restart.addEventListener("click",()=>{game._wr_reset();localStorage.removeItem(SAVE_KEY);setPaused(false);ui.puzzle.hidden=true;updateHud();showMessage("The grove has been reset.");});
-  ui.reset.addEventListener("click",()=>{game._wr_reset();localStorage.removeItem(SAVE_KEY);setPaused(false);ui.puzzle.hidden=true;updateHud();showMessage("A new journey begins.");});
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
   });
