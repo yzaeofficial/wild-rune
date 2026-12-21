@@ -1,5 +1,9 @@
 name: WILDRUNE Build and Test
 
+concurrency:
+  group: wildrune-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -10,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-and-test:
@@ -52,11 +56,20 @@ jobs:
       - name: Build WebAssembly module
         run: cmake --build build/wasm --parallel 2
 
-      - name: Compile TypeScript browser shell
+      - name: Install pinned browser dependencies
         run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @babylonjs/core@9.40.0 esbuild@0.28.2
           npm install --global --no-audit --no-fund typescript@7.1.2
-          mkdir -p build/site
-          tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/site web/src/main.ts web/src/wildrune.d.ts
+
+      - name: Compile legacy gameplay harness and type-check 3D runtime
+        run: |
+          mkdir -p build/site build/legacy
+          tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
+          tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/wildrune.d.ts
+
+      - name: Bundle Babylon.js browser game
+        run: |
+          npx esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
           cp web/index.html web/styles.css build/site/
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
@@ -71,8 +84,21 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+
+  publish-preview:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download browser build
+        uses: actions/download-artifact@v4
+        with:
+          name: wildrune-browser-build
+          path: build/site
+
       - name: Publish static preview branch
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

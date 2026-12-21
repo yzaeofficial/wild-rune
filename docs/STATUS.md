@@ -1,62 +1,82 @@
 # WILDRUNE Project Status
 
-**Updated:** 2026-12-21  
-**Phase:** Gate 1 — gameplay core and toolchain validation  
-**Gate:** CI sub-gate passed; Android device validation pending  
-**Branch:** `planning/gate-0-docs`
+**Updated:** 2026-12-22  
+**Phase:** Gate 3 — Babylon.js 3D vertical slice  
+**Branch:** `feature/gate-3-babylon-vertical-slice`  
+**Main branch:** `193731404314e7d354e6fda7fd85bee43c6de2da`
 
-## Repository and implementation state
+## Current implementation
 
-- **Reviewed:** The repository is public and its default branch is `main`.
-- **Implemented:** Renderer-independent C++20 gameplay core in `engine/`.
-- **Implemented:** Narrow C-compatible WebAssembly API.
-- **Implemented:** TypeScript browser harness for the first-zone loop: movement, gathering, glyph puzzle, runestone restoration, pause/resume, and local versioned save.
-- **Implemented:** Native CTest progression/edge-case coverage and Node-based WASM smoke test.
-- **Implemented:** GitHub Actions pipeline for native build/tests, Emscripten build, TypeScript compilation, WASM smoke test, and browser artifact upload.
-- **Not implemented:** Final third-person renderer, character model/animation, production art/audio, or additional zones.
-- **Not configured:** Vercel project, preview deployment, or production deployment.
+### Main branch
+- Renderer-independent C++20 gameplay core.
+- C-compatible WebAssembly interface.
+- Temporary schematic browser prototype with gathering, glyph puzzle, runestone restoration, pause/resume, and local save.
+- Native CTest and Node WebAssembly smoke test.
+- CI build pipeline and static preview-branch publishing.
 
-## Verified CI evidence
+### Gate 3 feature branch
+- **Implemented, CI pending:** Babylon.js 9.40.0 browser-rendering candidate, bundled with esbuild 0.28.2.
+- **Implemented, CI pending:** Procedural stylized forest scene with terrain, trees, rocks, path, ruins, glyph console, runestone, and woodland spirit.
+- **Implemented, CI pending:** Procedural placeholder traveler model with basic walk/run limb animation.
+- **Implemented, CI pending:** Third-person follow/orbit camera, camera-relative virtual joystick, sprint, jump presentation, contextual interaction, and pause.
+- **Implemented, CI pending:** Existing C++ gameplay loop connected through WebAssembly for movement, gathering, puzzle, restoration, and save/load.
+- **Implemented, CI pending:** Local browser save, basic environment collision blockers, and an FPS readout.
+- **Not implemented:** Final production character/animation assets, audio, second/third zones, advanced terrain, full environment restoration effects, or final art polish.
 
-- **Verified:** GitHub Actions run #21 completed successfully on commit `3efe2d9823dc3fb0ebdcc664fb828d8cc8582544`.
-- **Verified:** Native C++20 core compiled.
-- **Verified:** CTest completed with 1/1 tests passing.
-- **Verified:** Emscripten SDK 7.0.5 compiled the WebAssembly module.
-- **Verified:** TypeScript 7.1.2 compiled in strict mode.
-- **Verified:** Node-based WebAssembly smoke test completed the gather → puzzle → restore → save/load flow.
-- **Verified:** Browser build artifact `wildrune-browser-build` uploaded successfully; reported archive size 20,169 bytes.
-- **Recorded tool versions:** CMake 3.31.6, Emscripten 7.0.5, Node.js 26.13.0. The TypeScript compiler is pinned to 7.1.2 in the workflow.
+The Babylon.js runtime is a **prototype candidate**, not yet a final renderer decision. Its actual performance and behavior on the reference Android phone remain UNVERIFIED.
 
-The first automated attempts exposed two defects, both corrected before the successful run:
-1. A solved puzzle retained step value 3, which made a valid save fail validation. The solved state now resets its partial-step counter to 0.
-2. The TypeScript declaration did not resolve the generated WASM module import. It is now a direct module declaration.
+## Confirmed design and control decisions
 
-Workflow run: https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880
+- Small world with 2–3 interconnected zones.
+- Stylized characters with detailed environments.
+- Short sessions with pause/resume.
+- Third-person camera with smooth follow.
+- Left virtual joystick; movement is camera-relative.
+- Right-side drag rotates the camera.
+- Jump, sprint, and contextual interaction controls.
+- Balanced graphics quality and performance.
+- C++20 gameplay core; TypeScript/JavaScript browser layer.
+- Android mobile browser target.
+- No Godot.
+- No production deployment without explicit approval.
 
-## Current implementation boundary
+## CI evidence
 
-The browser map is a temporary schematic test interface used to exercise the gameplay core. It is not the planned third-person 3D game. The rendering engine remains unselected because the target phone's browser graphics capabilities and sustained runtime performance have not been measured.
+- Previous main-branch CI run #29 passed: https://github.com/yzaeofficial/wild-rune/actions/runs/50838066451
+- Gate 3 feature-branch CI run #40: https://github.com/yzaeofficial/wild-rune/actions/runs/50841680968
+- Gate 3 run #40 was **in progress** when this status was written. Do not treat the 3D build as verified until its TypeScript check, bundle, native tests, WASM build, and smoke test finish successfully.
 
-The C++ core currently contains bounded movement, three resource nodes, a three-step glyph sequence, runestone restoration requirements, a calm avoidable spirit behavior, and validated save-state loading.
+## Hosting state
+
+- Vercel project `wildrune` exists with SSO protection enabled.
+- A separate preview deployment exists for the previous schematic build.
+- An earlier first deployment was unexpectedly classified as production; SSO protection remains enabled.
+- No new deployment has been made for this Gate 3 branch.
+- Do not promote or deploy to production without explicit user approval.
 
 ## Not yet verified
 
-- **UNVERIFIED:** Actual WebAssembly loading in Android Chrome on the Infinix SMART 20.
-- **UNVERIFIED:** Touch movement and eventual third-person camera feel on the target phone.
-- **UNVERIFIED:** Browser termination/relaunch persistence on the physical device.
-- **UNVERIFIED:** WebGL2/WebGPU capability, memory, frame time, and thermal behavior.
-- **UNVERIFIED:** Final renderer and asset pipeline.
-- **UNVERIFIED:** Commercial asset/license audit.
+- Babylon.js runtime startup and rendering on the actual Infinix SMART 20.
+- WebGL version and available GPU extensions on the target browser.
+- Touch joystick and camera feel.
+- Jump and sprint responsiveness.
+- Collision around the forest props.
+- FPS/frame-time stability during a 10-minute session.
+- Memory growth, thermal behavior, app switching, and save persistence after browser termination.
+- Final 3D asset pipeline and licenses.
 
-## Next step
+## Next steps
 
-Provide a safe preview URL for the browser artifact and perform the Gate 1 phone checklist with screenshot/log evidence. The current host plan is Vercel, but the first-deployment production risk means no project has been initialized. Choose an approved preview-hosting route before creating any deployment. After phone runtime checks pass, prepare the renderer comparison for approval; do not select a 3D engine silently.
+1. Finish and inspect Gate 3 CI run #40.
+2. Fix any build or test failures using the project's evidence-driven debugging loop.
+3. Publish a protected preview build only after CI passes; do not promote production.
+4. Ask the user to test the actual 3D build on Android and provide a screenshot or diagnostic log.
+5. Use measured phone results to tune the scene and decide whether Babylon.js remains the renderer.
 
-## Evidence links
+## Sources and references
 
 - Repository: https://github.com/yzaeofficial/wild-rune
-- Draft PR: https://github.com/yzaeofficial/wild-rune/pull/1
-- Successful CI run: https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880
-- Planning process reference: https://github.com/yzaeofficial/AI-Game-Dev-Skill
-- Emscripten CMake support: https://emscripten.org/docs/compiling/CMake.html
-- Emscripten modularized output: https://emscripten.org/docs/compiling/Modularized-Output.html
+- Planning process: https://github.com/yzaeofficial/AI-Game-Dev-Skill
+- Babylon.js specifications: https://www.babylonjs.com/specifications/
+- Babylon.js WebGL2 support: https://doc.babylonjs.com/setup/support/webGL2/
+- Babylon.js npm package: https://www.npmjs.com/package/@babylonjs/core
