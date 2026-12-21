@@ -165,6 +165,19 @@ The vertical slice is accepted only when:
 - Performance meets the approved, measured device budget.
 - The complete phone checklist in the Test Plan passes with screenshots or logs.
 
+## 13. Confirmed mobile control layout
+
+- Left thumb: virtual joystick.
+- Joystick movement is camera-relative, using the camera's horizontal forward/right basis.
+- Right-side drag: orbit the third-person follow camera.
+- Contextual interaction button: appears near a valid target.
+- Sprint: hold action button.
+- Jump: tap action button.
+- Pause: top-corner menu control.
+
+The camera uses smooth follow behavior. Camera sensitivity, pitch limits, joystick dead zone, and touch target tuning remain playtest parameters.
+
+
 ## 12. Proposed non-goals
 
 Multiplayer, accounts, cloud saves, ads, analytics, purchases, procedural worlds, controller support, and network calls beyond the static site and its assets are excluded from v1. No feature in this list may be added without a scope review.
