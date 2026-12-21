@@ -743,8 +743,9 @@ async function boot(): Promise<void> {
     cameraYaw-=dx*0.006;
     cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
   });
-  const releaseCamera=(event:PointerEvent)=>{
-    cameraPointers.delete(event.pointerId);
+  const releaseCamera=(event?:PointerEvent)=>{
+    if(event) cameraPointers.delete(event.pointerId);
+    else cameraPointers.clear();
     if(cameraPointers.size===1){
       const remaining=[...cameraPointers.entries()][0];
       cameraPointer=remaining[0];
