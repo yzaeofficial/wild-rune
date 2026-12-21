@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "runtimeFormat": "glTF 2.0 binary (GLB)",
+  "character": {
+    "id": "traveler",
+    "status": "integrated-pending-visual-and-device-acceptance",
+    "required": true,
+    "targetHeightMeters": 1.8,
+    "license": "CC0-1.0",
+    "source": "https://github.com/kblood/CharacterCreator",
+    "sourceCommit": "e41b9b4368fe923ea2d83e4e635b898ce233d815",
+    "sourceLicenseNote": "Only generated GLB outputs licensed CC0-1.0 are copied. CharacterCreator generator source code is GPL-3.0-or-later and is not included in WILDRUNE.",
+    "maxDownloadBytes": 12582912,
+    "maxTriangleCount": 50000,
+    "totalBytes": 11447656,
+    "totalTriangleCount": 49664,
+    "skeleton": {
+      "name": "MakeHuman game_engine",
+      "boneCount": 53
+    },
+    "requiredAnimationGroups": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "fall",
+      "land"
+    ],
+    "optionalAnimationGroups": [
+      "idle_breathe",
+      "idle_fidget",
+      "idle_look",
+      "walk_back",
+      "strafe_left",
+      "strafe_right"
+    ],
+    "parts": [
+      {
+        "id": "body",
+        "path": "traveler_body.glb",
+        "bytes": 8212156,
+        "triangles": 36924,
+        "license": "CC0-1.0",
+        "upstreamPath": "output/base_body_anim.glb",
+        "upstreamGitBlobSha1": "bdbdab04eb85903e46c56ff56c7a1ea0cbe9c78b"
+      },
+      {
+        "id": "hair",
+        "path": "traveler_hair.glb",
+        "bytes": 1103288,
+        "triangles": 3344,
+        "license": "CC0-1.0",
+        "upstreamPath": "output/hair_short02.glb",
+        "upstreamGitBlobSha1": "55243e1eb018ca44bd890f9acacb8c874eeb96f8"
+      },
+      {
+        "id": "coat",
+        "path": "traveler_coat.glb",
+        "bytes": 1006900,
+        "triangles": 4480,
+        "license": "CC0-1.0",
+        "upstreamPath": "output/clothing_trenchcoat.glb",
+        "upstreamGitBlobSha1": "ea73729ee8d6215147231d900a2224399e6ca5fc"
+      },
+      {
+        "id": "trousers",
+        "path": "traveler_pants.glb",
+        "bytes": 428704,
+        "triangles": 1712,
+        "license": "CC0-1.0",
+        "upstreamPath": "output/clothing_jeans.glb",
+        "upstreamGitBlobSha1": "10b38785efef7196bc9903c9d8cdf236d28dc584"
+      },
+      {
+        "id": "boots",
+        "path": "traveler_boots.glb",
+        "bytes": 696608,
+        "triangles": 3204,
+        "license": "CC0-1.0",
+        "upstreamPath": "output/clothing_boots.glb",
+        "upstreamGitBlobSha1": "7fea477d6496c9ccbfc4694a06ecebe9ed80abec"
+      }
+    ],
+    "notes": "All separate meshes are rebound to the same 53-bone runtime skeleton after CI verifies bone order and inverse-bind matrices. Jump vertical translation remains controlled by the game's existing physics; matching GLB root-position tracks are removed to prevent double motion. Provisional mobile budgets are not device-performance claims."
+  }
+}

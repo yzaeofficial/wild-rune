@@ -41,10 +41,10 @@
         <span class="control-label">MOVE</span>
       </div>
       <div class="action-controls">
-        <button class="action-button interact" id="interact-button" type="button" hidden>Interact</button>
+        <button class="action-button interact" id="interact-button" type="button" aria-label="Interact" hidden>✧</button>
         <div class="action-row">
-          <button class="action-button" id="sprint-button" type="button">SPRINT</button>
-          <button class="action-button jump" id="jump-button" type="button">JUMP</button>
+          <button class="action-button" id="sprint-button" type="button" aria-label="Sprint">ϟ</button>
+          <button class="action-button jump" id="jump-button" type="button" aria-label="Jump">↑</button>
         </div>
       </div>
     </div>
@@ -71,6 +71,13 @@
       </div>
     </section>
   </main>
+  <div class="orientation-overlay" id="orientation-overlay" role="status" aria-live="polite"><span class="rotate-symbol" aria-hidden="true">↻</span><strong>Rotate your device</strong><span>WILDRUNE is designed for landscape play.</span></div>
+  <script>
+    document.addEventListener("pointerdown", async function requestLandscape() {
+      try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch {}
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); } catch {}
+    }, { once: true, capture: true });
+  </script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

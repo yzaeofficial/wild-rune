@@ -1,6 +1,7 @@
 import {
   Color3,
   Color4,
+  AnimationGroup,
   DirectionalLight,
   Engine,
   FreeCamera,
@@ -18,6 +19,8 @@ import {
   VertexData,
   Vector3
 } from "@babylonjs/core";
+import "@babylonjs/loaders/glTF";
+import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -57,6 +60,25 @@ function showMessage(message: string): void {
   ui.message.classList.add("visible");
   window.setTimeout(() => ui.message.classList.remove("visible"), 2400);
 }
+
+window.addEventListener("error",event=>{
+  ui.state.textContent="Runtime error";
+  showMessage(event.message || "A runtime error occurred.");
+});
+window.addEventListener("unhandledrejection",event=>{
+  ui.state.textContent="Runtime error";
+  const reason=event.reason;
+  showMessage(reason instanceof Error ? reason.message : "An asynchronous runtime error occurred.");
+});
+canvas.addEventListener("webglcontextlost",event=>{
+  event.preventDefault();
+  ui.state.textContent="Graphics context lost";
+  showMessage("Graphics paused. Return to the page to attempt recovery.");
+});
+canvas.addEventListener("webglcontextrestored",()=>{
+  ui.state.textContent="Graphics context restored";
+  showMessage("Graphics context restored. Check the scene before continuing.");
+});
 
 async function boot(): Promise<void> {
   ui.state.textContent = "Loading 3D world…";
@@ -118,6 +140,13 @@ async function boot(): Promise<void> {
   runeGlow.diffuseColor = new Color3(0.20, 0.68, 0.58);
   runeGlow.emissiveColor = new Color3(0.12, 0.65, 0.52);
 
+  function terrainHeight(x:number,z:number):number {
+    const broad = Math.sin(x * 0.34 + z * 0.16) * Math.cos(z * 0.31) * 0.14;
+    const ridge = Math.sin((x - z) * 0.22) * 0.055;
+    const detail = Math.sin((x + z) * 1.12) * Math.cos(z * 1.47) * 0.026;
+    return broad + ridge + detail;
+  }
+
   const ground = MeshBuilder.CreateGround("grove terrain", {
     width: 24,
     height: 24,
@@ -133,9 +162,7 @@ async function boot(): Promise<void> {
     for (let i = 0; i < terrainPositions.length; i += 3) {
       const x = terrainPositions[i];
       const z = terrainPositions[i + 2];
-      const broad = Math.sin(x * 0.48 + z * 0.17) * Math.cos(z * 0.42) * 0.055;
-      const detail = Math.sin((x + z) * 1.35) * 0.018;
-      terrainPositions[i + 1] = broad + detail;
+      terrainPositions[i + 1] = terrainHeight(x,z);
       const grain = 0.88 + Math.sin(x * 2.1 + z * 1.7) * Math.cos(z * 2.6) * 0.035;
       terrainColors.push(grain * 0.86, grain * 0.96, grain * 0.78, 1);
     }
@@ -152,14 +179,24 @@ async function boot(): Promise<void> {
     new Vector3(4.5, 0.025, -0.5), new Vector3(6.2, 0.025, -1.7),
     new Vector3(8, 0.025, -3)
   ];
-  const path = MeshBuilder.CreateTube("winding trail", {
-    path: pathPoints,
-    radius: 0.72,
-    tessellation: 8,
-    cap: Mesh.CAP_ALL
+  const pathLeft:Vector3[] = [];
+  const pathRight:Vector3[] = [];
+  pathPoints.forEach((point,index)=>{
+    const previous=pathPoints[Math.max(0,index-1)];
+    const next=pathPoints[Math.min(pathPoints.length-1,index+1)];
+    const tangent=next.subtract(previous).normalize();
+    const side=new Vector3(-tangent.z,0,tangent.x);
+    const width=0.58 + Math.sin(index*1.7)*0.07;
+    const y=terrainHeight(point.x,point.z)+0.035;
+    pathLeft.push(new Vector3(point.x+side.x*width,y,point.z+side.z*width));
+    pathRight.push(new Vector3(point.x-side.x*width,y,point.z-side.z*width));
+  });
+  const path = MeshBuilder.CreateRibbon("integrated winding trail", {
+    pathArray:[pathLeft,pathRight], closeArray:false, closePath:false,
+    sideOrientation:Mesh.DOUBLESIDE
   }, scene);
-  path.scaling.y = 0.025;
   path.material = pathMat;
+  path.receiveShadows = true;
 
   const trunkBase = MeshBuilder.CreateCylinder("tree trunk source", {
     height: 2.2, diameterTop: 0.22, diameterBottom: 0.58, tessellation: 7
@@ -172,6 +209,22 @@ async function boot(): Promise<void> {
     }, scene);
     mesh.material = mat;
     mesh.position.y = -30;
+    const positions=mesh.getVerticesData(VertexBuffer.PositionKind);
+    const indices=mesh.getIndices();
+    if(positions && indices){
+      const normals:number[]=[];
+      for(let v=0;v<positions.length;v+=3){
+        const x=positions[v], y=positions[v+1], z=positions[v+2];
+        const ripple=Math.sin(x*4.1+index*1.7)*Math.cos(z*3.4-index)*0.10;
+        const shoulder=Math.sin((x+z)*2.3+index)*0.055;
+        positions[v]=x*(1+ripple);
+        positions[v+1]=y*(1+shoulder)+(Math.sin(x*5+z*3+index)*0.035);
+        positions[v+2]=z*(1+ripple*0.7);
+      }
+      mesh.updateVerticesData(VertexBuffer.PositionKind,positions);
+      VertexData.ComputeNormals(positions,indices,normals);
+      mesh.setVerticesData(VertexBuffer.NormalKind,normals,false);
+    }
     return mesh;
   });
   const branchBase = MeshBuilder.CreateCylinder("tree branch source", {
@@ -338,84 +391,109 @@ async function boot(): Promise<void> {
     fireflies.push({mesh:mote,x,y:0.8+(i%4)*0.32,z,phase:i*0.83});
   }
 
-  // A small procedural traveler keeps the first build independent of unlicensed external models.
+  // Load a reviewed, rigged human traveler. The separate garment and hair GLBs
+  // share the body's exact 53-bone bind pose and are rebound to one runtime skeleton.
   const player = new TransformNode("traveler root", scene);
-  const tunicMat = material("traveler forest tunic", new Color3(0.25,0.32,0.24));
-  const clothMat = material("traveler leather and cloak", new Color3(0.20,0.15,0.11));
-  const skinMat = material("traveler skin", new Color3(0.69,0.48,0.34));
-  const trousersMat = material("traveler trousers", new Color3(0.22,0.23,0.18));
-  const bootMat = material("traveler boots", new Color3(0.13,0.10,0.075));
-  const armorMat = material("traveler aged bronze", new Color3(0.37,0.29,0.16), 0.58);
-  armorMat.metallic = 0.22;
-  function part(name:string, mesh:Mesh, pos:Vector3, mat:Material):Mesh {
-    mesh.name = name;
-    mesh.parent = player;
-    mesh.position.copyFrom(pos);
-    mesh.material = mat;
-    shadows.addShadowCaster(mesh);
-    return mesh;
+  let importedAnimationGroups: AnimationGroup[] = [];
+  let activeImportedAnimation: AnimationGroup | null = null;
+
+  const assetRoot = new URL("./assets/characters/", import.meta.url).href;
+  const bodyImport = await SceneLoader.ImportMeshAsync("", assetRoot, "traveler_body.glb", scene);
+  const bodySkeleton = bodyImport.skeletons.find(skeleton => skeleton.bones.length === 53);
+  if (!bodySkeleton) {
+    throw new Error("Traveler body is missing the expected 53-bone humanoid rig.");
   }
-  const torso = part("traveler torso",
-    MeshBuilder.CreateCapsule("torso", {height:1.15,radius:0.34},scene),
-    new Vector3(0,1.15,0),tunicMat);
-  const head = part("traveler head",
-    MeshBuilder.CreateSphere("head", {diameter:0.48,segments:10},scene),
-    new Vector3(0,1.95,0.02),skinMat);
-  const hair = part("traveler hair",
-    MeshBuilder.CreateSphere("hair", {diameter:0.5,segments:8},scene),
-    new Vector3(0,2.08,0.015),clothMat);
-  hair.scaling.y = 0.52;
-  const pack = part("traveler pack",
-    MeshBuilder.CreateBox("pack", {width:0.48,height:0.58,depth:0.24},scene),
-    new Vector3(0,1.35,-0.3),clothMat);
-  const leftArm = part("left arm",
-    MeshBuilder.CreateCapsule("left arm", {height:0.78,radius:0.13},scene),
-    new Vector3(-0.42,1.28,0),tunicMat);
-  const rightArm = part("right arm",
-    MeshBuilder.CreateCapsule("right arm", {height:0.78,radius:0.13},scene),
-    new Vector3(0.42,1.28,0),tunicMat);
-  const leftLeg = part("left leg",
-    MeshBuilder.CreateCapsule("left leg", {height:0.72,radius:0.15},scene),
-    new Vector3(-0.19,0.52,0),trousersMat);
-  const rightLeg = part("right leg",
-    MeshBuilder.CreateCapsule("right leg", {height:0.72,radius:0.15},scene),
-    new Vector3(0.19,0.52,0),trousersMat);
-  const cloak = part("traveler weather cloak",
-    MeshBuilder.CreateCylinder("weather cloak", {height:1.34,diameterTop:0.42,diameterBottom:0.96,tessellation:10},scene),
-    new Vector3(0,0.96,-0.20),clothMat);
-  cloak.scaling.z = 0.72;
-  cloak.rotation.x = -0.08;
-  const hood = part("traveler hood",
-    MeshBuilder.CreateSphere("traveler hood", {diameter:0.64,segments:10},scene),
-    new Vector3(0,1.98,-0.12),clothMat);
-  hood.scaling.set(1.1,0.88,0.78);
-  const belt = part("traveler belt",
-    MeshBuilder.CreateCylinder("traveler belt", {height:0.13,diameter:0.72,tessellation:12},scene),
-    new Vector3(0,0.88,0.02),armorMat);
-  belt.scaling.z = 0.78;
-  const buckle = part("traveler belt clasp",
-    MeshBuilder.CreateBox("belt clasp", {width:0.15,height:0.15,depth:0.05},scene),
-    new Vector3(0,0.88,0.30),goldMat);
-  const leftShoulder = part("left shoulder guard",
-    MeshBuilder.CreateSphere("left shoulder guard", {diameter:0.42,segments:9},scene),
-    new Vector3(-0.36,1.55,0),armorMat);
-  leftShoulder.scaling.set(1.05,0.62,0.92);
-  const rightShoulder = part("right shoulder guard",
-    MeshBuilder.CreateSphere("right shoulder guard", {diameter:0.42,segments:9},scene),
-    new Vector3(0.36,1.55,0),armorMat);
-  rightShoulder.scaling.set(1.05,0.62,0.92);
-  const leftBoot = part("left leather boot",
-    MeshBuilder.CreateCapsule("left boot", {height:0.42,radius:0.16},scene),
-    new Vector3(-0.19,0.2,0.08),bootMat);
-  const rightBoot = part("right leather boot",
-    MeshBuilder.CreateCapsule("right boot", {height:0.42,radius:0.16},scene),
-    new Vector3(0.19,0.2,0.08),bootMat);
-  const lanternMat = new StandardMaterial("traveler lantern light",scene);
-  lanternMat.emissiveColor = new Color3(0.78,0.48,0.20);
-  const lantern = part("traveler belt lantern",
-    MeshBuilder.CreateSphere("belt lantern", {diameter:0.14,segments:8},scene),
-    new Vector3(-0.34,0.82,0.13),lanternMat);
-  void torso; void head; void pack; void leftBoot; void rightBoot; void buckle; void leftShoulder; void rightShoulder; void lantern;
+  const runtimeSkeleton = bodySkeleton as NonNullable<typeof bodySkeleton>;
+  const bodyBoneNames = runtimeSkeleton.bones.map(bone => bone.name);
+  if (bodyBoneNames[0]?.toLowerCase() !== "root") {
+    throw new Error("Traveler rig has an unexpected root bone.");
+  }
+
+  function attachRiggedPart(imported: typeof bodyImport, label: string): void {
+    const partSkeleton = imported.skeletons.find(skeleton => skeleton.bones.length === bodyBoneNames.length);
+    if (!partSkeleton) {
+      throw new Error("Traveler " + label + " is missing its shared humanoid skeleton.");
+    }
+    for (let index = 0; index < bodyBoneNames.length; index++) {
+      if (partSkeleton.bones[index]?.name !== bodyBoneNames[index]) {
+        throw new Error("Traveler " + label + " uses a different skeleton at bone " + index + ".");
+      }
+    }
+
+    let skinnedMeshes = 0;
+    for (const mesh of imported.meshes) {
+      if (mesh.getTotalVertices() === 0) continue;
+      if (!mesh.skeleton) {
+        throw new Error("Traveler " + label + " contains an unskinned render mesh: " + mesh.name);
+      }
+      // All part GLBs were checked against the body's inverse-bind matrices in CI.
+      mesh.skeleton = runtimeSkeleton;
+      mesh.receiveShadows = true;
+      shadows.addShadowCaster(mesh);
+      skinnedMeshes++;
+    }
+    if (skinnedMeshes === 0) {
+      throw new Error("Traveler " + label + " contains no skinned render meshes.");
+    }
+
+    const roots = new Set([...imported.meshes, ...imported.transformNodes].filter(node => !node.parent));
+    roots.forEach(root => { root.parent = player; });
+  }
+
+  attachRiggedPart(bodyImport, "body");
+  importedAnimationGroups = bodyImport.animationGroups;
+  const requiredAnimations = ["idle", "walk", "run", "jump", "fall", "land"];
+  for (const name of requiredAnimations) {
+    if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
+      throw new Error("Traveler animation is missing the required '" + name + "' clip.");
+    }
+  }
+
+  // The controller already simulates vertical jump motion on the player root.
+  // Remove only the GLB root-translation tracks for airborne clips to avoid
+  // applying the same vertical displacement twice. Bone rotations remain intact.
+  for (const group of importedAnimationGroups) {
+    const clipName = group.name.toLowerCase();
+    if (clipName === "jump" || clipName === "fall" || clipName === "land") {
+      for (const targeted of [...group.targetedAnimations]) {
+        if (
+          targeted.target?.name?.toLowerCase() === "root" &&
+          targeted.animation.targetProperty === "position"
+        ) {
+          group.removeTargetedAnimation(targeted.animation);
+        }
+      }
+    }
+    for (const targeted of group.targetedAnimations) {
+      targeted.animation.enableBlending = true;
+      targeted.animation.blendingSpeed = 0.08;
+    }
+  }
+
+  const characterParts: Array<[string, string]> = [
+    ["traveler_hair.glb", "hair"],
+    ["traveler_coat.glb", "coat"],
+    ["traveler_pants.glb", "trousers"],
+    ["traveler_boots.glb", "boots"]
+  ];
+  // Load sequentially to avoid a large concurrent decode/texture spike on mobile.
+  for (const [file, label] of characterParts) {
+    const imported = await SceneLoader.ImportMeshAsync("", assetRoot, file, scene);
+    attachRiggedPart(imported, label);
+  }
+
+  function playImportedAnimation(kind: string): void {
+    const next = importedAnimationGroups.find(group => group.name.toLowerCase() === kind.toLowerCase());
+    if (!next) {
+      throw new Error("Traveler animation '" + kind + "' is not available.");
+    }
+    if (next === activeImportedAnimation) return;
+    activeImportedAnimation?.stop();
+    const oneShot = kind === "jump" || kind === "land";
+    next.start(!oneShot, kind === "jump" ? 2.75 : 1.0);
+    activeImportedAnimation = next;
+  }
+  playImportedAnimation("idle");
 
   const camera = new FreeCamera("third person follow camera", new Vector3(0,4,-7), scene);
   camera.fov = 0.82;
@@ -427,14 +505,23 @@ async function boot(): Promise<void> {
 
   let cameraYaw = 0;
   let cameraPitch = 0.18;
-  const cameraDistance = 6.4;
+  let cameraDistance = 6.4;
+  const minCameraDistance = 0.38;
+  const maxCameraDistance = 8.2;
+  const firstPersonThreshold = 0.72;
+  let firstPersonActive = false;
   let stickX = 0;
   let stickY = 0;
   let sprinting = false;
   let paused = false;
   let jumpVelocity = 0;
   let jumpHeight = 0;
+  let landingAnimationUntil = 0;
   let activeTarget = 0;
+  let joystickPointer=-1;
+  let cameraPointer=-1;
+  let lastPointerX=0;
+  let lastPointerY=0;
   let previousTime = 0;
   let hudElapsed = 0;
   let frameCount = 0;
@@ -464,6 +551,12 @@ async function boot(): Promise<void> {
       const data = JSON.parse(raw) as Record<string, unknown>;
       const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
       if (data.version !== 1 || !nums.every(v=>typeof v==="number" && Number.isFinite(v)) ||
+          (data.playerX as number)<-10 || (data.playerX as number)>10 ||
+          (data.playerZ as number)<-10 || (data.playerZ as number)>10 ||
+          (data.wood as number)<0 || (data.wood as number)>99 ||
+          (data.stone as number)<0 || (data.stone as number)>99 ||
+          (data.collectedMask as number)<0 || (data.collectedMask as number)>7 ||
+          (data.puzzleStep as number)<0 || (data.puzzleStep as number)>3 ||
           typeof data.puzzleStarted!=="boolean" || typeof data.puzzleSolved!=="boolean" ||
           typeof data.runestoneRestored!=="boolean") return;
       game._wr_load_state(
@@ -498,7 +591,8 @@ async function boot(): Promise<void> {
     const targets = [1,2,3,4,5];
     activeTarget = targets.find(id=>game._wr_can_interact(id)===1) ?? 0;
     ui.interact.hidden = activeTarget===0 || paused;
-    ui.interact.textContent = activeTarget<=3 ? "Gather" : activeTarget===4 ? "Read glyphs" : "Restore runestone";
+    ui.interact.textContent = activeTarget<=3 ? "✚" : activeTarget===4 ? "⌖" : "✧";
+    ui.interact.setAttribute("aria-label", activeTarget<=3 ? "Gather resource" : activeTarget===4 ? "Read glyphs" : "Restore runestone");
     ui.state.textContent = paused ? "Paused" : "3D world running";
     resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
     if (restored) {
@@ -508,6 +602,14 @@ async function boot(): Promise<void> {
       leafMats[0].albedoColor = new Color3(0.23,0.40,0.23);
       leafMats[1].albedoColor = new Color3(0.16,0.32,0.20);
       leafMats[2].albedoColor = new Color3(0.34,0.48,0.27);
+      fernMat.albedoColor = new Color3(0.34,0.52,0.29);
+      mossMat.albedoColor = new Color3(0.20,0.34,0.19);
+      pathMat.albedoColor = new Color3(0.34,0.39,0.27);
+      runeLight.intensity = 1.25;
+      spiritLight.intensity = 0.62;
+      scene.fogColor = new Color3(0.20,0.29,0.22);
+      scene.fogDensity = 0.008;
+      sun.intensity = 1.28;
       fireflies.forEach(mote => mote.mesh.isVisible = true);
     }
     ui.puzzle.hidden = game._wr_puzzle_started()!==1 || solved || paused;
@@ -548,8 +650,15 @@ async function boot(): Promise<void> {
   function setPaused(value:boolean):void {
     paused=value;
     ui.pauseLayer.hidden=!paused;
-    ui.pause.textContent=paused?"Resume":"Pause";
-    if (paused) { stickX=0;stickY=0;sprinting=false;ui.knob.style.transform="translate(0,0)";save(); }
+    ui.pause.textContent=paused?"▶":"Ⅱ";
+    ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
+    if (paused) {
+      stickX=0;stickY=0;sprinting=false;
+      joystickPointer=-1;cameraPointer=-1;
+      ui.knob.style.transform="translate(0,0)";
+      ui.sprint.classList.remove("active");
+      save();
+    }
     updateHud();
   }
 
@@ -561,8 +670,8 @@ async function boot(): Promise<void> {
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
   });
 
-  let joystickPointer=-1;
   function updateStick(event:PointerEvent):void {
+    if(paused)return;
     const rect=ui.joystick.getBoundingClientRect();
     const dx=event.clientX-(rect.left+rect.width/2);
     const dy=event.clientY-(rect.top+rect.height/2);
@@ -576,7 +685,8 @@ async function boot(): Promise<void> {
     ui.knob.style.transform="translate("+x+"px,"+y+"px)";
   }
   ui.joystick.addEventListener("pointerdown",event=>{
-    if(paused)return;
+    if(paused || joystickPointer!==-1)return;
+    event.preventDefault();
     joystickPointer=event.pointerId;
     ui.joystick.setPointerCapture(event.pointerId);
     updateStick(event);
@@ -587,31 +697,76 @@ async function boot(): Promise<void> {
   ui.joystick.addEventListener("pointercancel",releaseStick);
   ui.joystick.addEventListener("lostpointercapture",releaseStick);
 
-  let cameraPointer=-1;
-  let lastPointerX=0;
-  let lastPointerY=0;
+  const cameraPointers = new Map<number,{x:number;y:number}>();
+  let lastPinchDistance = 0;
+  const clampCameraDistance = (value:number):number =>
+    Math.max(minCameraDistance,Math.min(maxCameraDistance,value));
+  const getPinchDistance = ():number => {
+    const points=[...cameraPointers.values()];
+    if(points.length<2)return 0;
+    return Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+  };
   canvas.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
-    if(cameraPointer!==-1)return;
-    cameraPointer=event.pointerId;
-    lastPointerX=event.clientX;
-    lastPointerY=event.clientY;
+    if(paused)return;
+    event.preventDefault();
+    cameraPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     canvas.setPointerCapture(event.pointerId);
+    if(cameraPointers.size===1){
+      cameraPointer=event.pointerId;
+      lastPointerX=event.clientX;
+      lastPointerY=event.clientY;
+    }else if(cameraPointers.size===2){
+      lastPinchDistance=getPinchDistance();
+      cameraPointer=-1;
+    }
   });
   canvas.addEventListener("pointermove",event=>{
-    if(event.pointerId!==cameraPointer || paused)return;
-    const dx=event.clientX-lastPointerX;
-    const dy=event.clientY-lastPointerY;
+    if(paused || !cameraPointers.has(event.pointerId))return;
+    const previous=cameraPointers.get(event.pointerId)!;
+    const dx=event.clientX-previous.x;
+    const dy=event.clientY-previous.y;
+    cameraPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(cameraPointers.size>=2){
+      const pinchDistance=getPinchDistance();
+      if(lastPinchDistance>0 && pinchDistance>0){
+        // Pinch out zooms in; pinch in zooms out.
+        cameraDistance=clampCameraDistance(cameraDistance-(pinchDistance-lastPinchDistance)*0.018);
+      }
+      lastPinchDistance=pinchDistance;
+      return;
+    }
+    if(event.pointerId!==cameraPointer)return;
     lastPointerX=event.clientX;
     lastPointerY=event.clientY;
-    cameraYaw+=dx*0.006;
+    // Match common third-person touch orbit: drag right to orbit the camera right.
+    cameraYaw-=dx*0.006;
     cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
   });
-  const releaseCamera=()=>{cameraPointer=-1;};
+  const releaseCamera=(event?:PointerEvent)=>{
+    if(event) cameraPointers.delete(event.pointerId);
+    else cameraPointers.clear();
+    if(cameraPointers.size===1){
+      const remaining=[...cameraPointers.entries()][0];
+      cameraPointer=remaining[0];
+      lastPointerX=remaining[1].x;
+      lastPointerY=remaining[1].y;
+    }else{
+      cameraPointer=-1;
+    }
+    lastPinchDistance=0;
+  };
   canvas.addEventListener("pointerup",releaseCamera);
   canvas.addEventListener("pointercancel",releaseCamera);
   canvas.addEventListener("lostpointercapture",releaseCamera);
+  canvas.addEventListener("wheel",event=>{
+    if(paused)return;
+    event.preventDefault();
+    cameraDistance=clampCameraDistance(cameraDistance+event.deltaY*0.008);
+  },{passive:false});
 
+  ui.sprint.setAttribute("aria-label","Sprint");
+  ui.jump.setAttribute("aria-label","Jump");
   ui.sprint.addEventListener("pointerdown",event=>{event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
   const stopSprint=()=>{sprinting=false;ui.sprint.classList.remove("active");};
   ui.sprint.addEventListener("pointerup",stopSprint);
@@ -619,8 +774,27 @@ async function boot(): Promise<void> {
   ui.sprint.addEventListener("lostpointercapture",stopSprint);
   ui.jump.addEventListener("click",()=>{if(!paused&&jumpHeight<=0.02)jumpVelocity=5.1;});
 
+  function syncOrientation():void {
+    if(window.matchMedia("(orientation: portrait)").matches) setPaused(true);
+  }
+  window.addEventListener("orientationchange",syncOrientation);
+  window.addEventListener("resize",syncOrientation);
+  syncOrientation();
+
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){save();setPaused(true);}
+    if(document.hidden){
+      releaseStick();
+      releaseCamera();
+      stopSprint();
+      save();
+      setPaused(true);
+    }
+  });
+  window.addEventListener("pagehide",()=>{
+    releaseStick();
+    releaseCamera();
+    stopSprint();
+    save();
   });
 
   const playerPosition=new Vector3(-8,0,6);
@@ -639,28 +813,39 @@ async function boot(): Promise<void> {
       if(desired.lengthSquared()>0.015){
         desired.normalize();
         const speedFactor=sprinting?1.45:1;
-        const nextX=game._wr_player_x()+desired.x*3.6*dt*speedFactor;
-        const nextZ=game._wr_player_z()+desired.z*3.6*dt*speedFactor;
-        if(canMoveTo(nextX,nextZ)){
-          game._wr_move(desired.x,desired.z,dt*speedFactor);
-          player.rotation.y=Math.atan2(desired.x,desired.z);
+        const currentX=game._wr_player_x(),currentZ=game._wr_player_z();
+        const nextX=currentX+desired.x*3.6*dt*speedFactor;
+        const nextZ=currentZ+desired.z*3.6*dt*speedFactor;
+        let moveX=desired.x,moveZ=desired.z;
+        if(!canMoveTo(nextX,nextZ)){
+          if(canMoveTo(nextX,currentZ)) moveZ=0;
+          else if(canMoveTo(currentX,nextZ)) moveX=0;
+          else {moveX=0;moveZ=0;}
+        }
+        if(moveX!==0 || moveZ!==0){
+          game._wr_move(moveX,moveZ,dt*speedFactor);
+          player.rotation.y=Math.atan2(moveX,moveZ);
         }
       }
       game._wr_update(dt);
+      const wasAirborne = jumpHeight > 0 || jumpVelocity > 0;
       if(jumpHeight>0 || jumpVelocity>0){
         jumpVelocity-=13.5*dt;
         jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
         if(jumpHeight===0)jumpVelocity=0;
       }
+      const airborne = jumpHeight > 0 || jumpVelocity > 0;
+      if (wasAirborne && !airborne) landingAnimationUntil = now + 1060;
       const x=game._wr_player_x(),z=game._wr_player_z();
+      const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
-      const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
-      player.position.set(x,jumpHeight+bodyBob,z);
-      const swing=moving?Math.sin(now*0.012*(sprinting?1.45:1))*0.48:0;
-      leftLeg.rotation.x=swing;
-      rightLeg.rotation.x=-swing;
-      leftArm.rotation.x=-swing*0.65;
-      rightArm.rotation.x=swing*0.65;
+      // The imported rig owns its own pelvis bob and breathing; do not layer the old
+      // procedural placeholder bob on top of the authored animation.
+      player.position.set(x,floorY+jumpHeight,z);
+      const animationKind = airborne ? (jumpVelocity < -2.0 ? "fall" : "jump") :
+        now < landingAnimationUntil ? "land" :
+        moving ? (sprinting ? "run" : "walk") : "idle";
+      playImportedAnimation(animationKind);
       spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y+=dt*0.7;
@@ -677,10 +862,29 @@ async function boot(): Promise<void> {
       if(hudElapsed>=0.15){updateHud();hudElapsed=0;}
     }
     const target=new Vector3(player.position.x,player.position.y+1.15,player.position.z);
-    const offset=new Vector3(-Math.sin(cameraYaw)*cameraDistance,2.6+cameraPitch*3,-Math.cos(cameraYaw)*cameraDistance);
-    const desiredCamera=target.add(offset);
-    camera.position=Vector3.Lerp(camera.position,desiredCamera,Math.min(1,dt*5.5));
-    camera.setTarget(target);
+    const enteringFirstPerson=cameraDistance<=firstPersonThreshold;
+    if(enteringFirstPerson!==firstPersonActive){
+      firstPersonActive=enteringFirstPerson;
+      // Hide the complete skinned traveler in first person to prevent head/body clipping.
+      player.setEnabled(!firstPersonActive);
+    }
+    let desiredCamera:Vector3;
+    let cameraTarget:Vector3;
+    if(firstPersonActive){
+      desiredCamera=new Vector3(player.position.x,player.position.y+1.58,player.position.z);
+      const lookDirection=new Vector3(
+        Math.sin(cameraYaw)*Math.cos(cameraPitch),
+        -Math.sin(cameraPitch),
+        Math.cos(cameraYaw)*Math.cos(cameraPitch)
+      );
+      cameraTarget=desiredCamera.add(lookDirection.scale(5));
+    }else{
+      const offset=new Vector3(-Math.sin(cameraYaw)*cameraDistance,2.6+cameraPitch*3,-Math.cos(cameraYaw)*cameraDistance);
+      desiredCamera=target.add(offset);
+      cameraTarget=target;
+    }
+    camera.position=Vector3.Lerp(camera.position,desiredCamera,Math.min(1,dt*8));
+    camera.setTarget(cameraTarget);
     frameCount++;
     fpsTimer+=dt;
     if(fpsTimer>=1){ui.fps.textContent=String(Math.round(frameCount/fpsTimer))+" FPS";frameCount=0;fpsTimer=0;}
@@ -690,7 +894,6 @@ async function boot(): Promise<void> {
   ui.state.textContent="3D world ready";
   engine.runRenderLoop(()=>scene.render());
   window.addEventListener("resize",()=>engine.resize());
-  window.addEventListener("pagehide",save);
   showMessage("Explore the Veiled Grove. Drag the view to look around.");
 }
 
