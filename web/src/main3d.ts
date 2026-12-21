@@ -58,6 +58,25 @@ function showMessage(message: string): void {
   window.setTimeout(() => ui.message.classList.remove("visible"), 2400);
 }
 
+window.addEventListener("error",event=>{
+  ui.state.textContent="Runtime error";
+  showMessage(event.message || "A runtime error occurred.");
+});
+window.addEventListener("unhandledrejection",event=>{
+  ui.state.textContent="Runtime error";
+  const reason=event.reason;
+  showMessage(reason instanceof Error ? reason.message : "An asynchronous runtime error occurred.");
+});
+canvas.addEventListener("webglcontextlost",event=>{
+  event.preventDefault();
+  ui.state.textContent="Graphics context lost";
+  showMessage("Graphics paused. Return to the page to attempt recovery.");
+});
+canvas.addEventListener("webglcontextrestored",()=>{
+  ui.state.textContent="Graphics context restored";
+  showMessage("Graphics context restored. Check the scene before continuing.");
+});
+
 async function boot(): Promise<void> {
   ui.state.textContent = "Loading 3D world…";
   const game = await createWildRuneModule({
