@@ -17,11 +17,11 @@
 ### Gate 3 baseline
 - **Implemented, CI pending:** Babylon.js 9.40.0 browser-rendering candidate, bundled with esbuild 0.28.2.
 - **Implemented, CI pending:** Procedural stylized forest scene with terrain, trees, rocks, path, ruins, glyph console, runestone, and woodland spirit.
-- **Implemented, CI pending:** Procedural placeholder traveler model with basic walk/run limb animation.
+- **Previous Gate 3 baseline:** Procedural placeholder traveler with basic walk/run limb animation. This rejected placeholder has now been removed from Gate 4.
 - **Implemented, CI pending:** Third-person follow/orbit camera, camera-relative virtual joystick, sprint, jump presentation, contextual interaction, and pause.
 - **Implemented, CI pending:** Existing C++ gameplay loop connected through WebAssembly for movement, gathering, puzzle, restoration, and save/load.
 - **Implemented, CI pending:** Local browser save, basic environment collision blockers, and an FPS readout.
-- **Not implemented:** Final production character/animation assets, audio, second/third zones, advanced terrain, full environment restoration effects, or final art polish.
+- **Not implemented:** Final user-approved character art and interaction-specific animation clips; audio, second/third zones, advanced terrain, full environment restoration effects, and final environment art.
 
 The Babylon.js runtime is a **prototype candidate**, not yet a final renderer decision. Its actual performance and behavior on the reference Android phone remain UNVERIFIED.
 
@@ -41,7 +41,7 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - No production deployment without explicit approval.
 
 ### Gate 4 implementation branch
-- **DONE — code change, CI pending:** Babylon.js glTF loader dependency, GLB traveler import path, animation-group selection, and asset manifest added. No character asset is shipped yet; the temporary fallback remains active.
+- **INTEGRATED IN CODE — CI pending:** rigged CC0 human body, face, skin, hair, long coat, trousers and boots; shared 53-bone skeleton; idle/walk/run/jump/fall/land clips; primitive fallback removed. CI downloads pinned assets and verifies source blob hashes, shared bind matrices, animation names and budgets.
 - **DONE — code change, not device verified:** landscape-first HUD with portrait rotate-device overlay and fullscreen/orientation-lock request after first pointer gesture.
 - **DONE — code change, not device verified:** visible action buttons use icons with accessible labels.
 - **DONE — code change, not device verified:** horizontal camera drag direction changed from the previous implementation; must be checked on the target phone before acceptance.
@@ -62,14 +62,14 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 
 - Previous main-branch CI run #29 passed: https://github.com/yzaeofficial/wild-rune/actions/runs/50838066451
 - Gate 3 feature-branch CI run #40: https://github.com/yzaeofficial/wild-rune/actions/runs/50841680968
-- Gate 3 run #40 was **in progress** when this status was written. Do not treat the 3D build as verified until its TypeScript check, bundle, native tests, WASM build, and smoke test finish successfully.
+- Gate 4 character integration CI run is pending/being corrected. Do not mark this asset batch verified until native tests, WASM build/smoke test, TypeScript compile, GLB download/hash checks, rig/animation tests and browser bundle all pass.
 
 ## Hosting state
 
 - Vercel project `wildrune` exists with SSO protection enabled.
-- A separate preview deployment exists for the previous schematic build.
+- A previous preview deployment exists for the earlier schematic/prototype build.
 - An earlier first deployment was unexpectedly classified as production; SSO protection remains enabled.
-- No new deployment has been made for this Gate 3 branch.
+- Only publish the new character preview after the full CI gate passes. Production remains untouched.
 - Do not promote or deploy to production without explicit user approval.
 
 ## Not yet verified
@@ -81,7 +81,7 @@ The Babylon.js runtime is a **prototype candidate**, not yet a final renderer de
 - Collision around the forest props.
 - FPS/frame-time stability during a 10-minute session.
 - Memory growth, thermal behavior, app switching, and save persistence after browser termination.
-- Final 3D asset pipeline and licenses.
+- Visual approval of the imported traveler, interaction animation clips and device performance of the new asset set.
 
 ## Next steps
 

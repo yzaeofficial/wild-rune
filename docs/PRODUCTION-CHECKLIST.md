@@ -12,17 +12,17 @@ Status values: DONE, IN PROGRESS, BLOCKED, NOT STARTED.
 - [x] Preserve the existing C++20 gameplay core and WebAssembly interface. **DONE**
 - [x] Add WILDRUNE art-direction and visual acceptance rules. **DONE**
 - [x] Add browser runtime error, unhandled rejection, and WebGL context-loss reporting. **DONE; latest CI passed**
-- [x] Establish the initial GLB asset manifest and browser asset-copy path. **DONE IN CODE; no production asset is approved or included yet**
-- [x] Add automated asset integrity, CC0 provenance, skeleton compatibility and size-budget checks. **DONE IN CI; phone performance still unmeasured**
+- [x] Establish the GLB asset manifest and browser artifact asset-copy path. **DONE IN CODE; pinned GLBs are staged by CI, not committed as large binary files**
+- [ ] Add automated asset integrity, CC0 provenance, skeleton compatibility and size-budget checks. **IN PROGRESS — test and pinned downloads added; awaiting a clean CI pass**
 
 ## Gate 1 — Player character
-- [ ] Approve original traveler design and silhouette. **NOT STARTED**
-- [ ] Produce final detailed character mesh. **BLOCKED — no production model asset in repository**
-- [ ] Produce skeleton, skin weights and rig. **BLOCKED — no rigged asset in repository**
-- [x] Add temporary limb pivot nodes so prototype arms/legs rotate at joints. **DONE IN CODE; not a substitute for a rigged production model**
-- [ ] Produce idle, walk, run, sprint, jump, land, gather, inspect and activate clips. **BLOCKED — no animation asset source**
-- [x] Add Babylon.js glTF/GLB loading and idle/walk/run/jump animation-group selection. **DONE IN CODE; integration awaits an approved traveler asset**
-- [ ] Verify animation, foot contact, collision and camera-distance readability. **NOT STARTED**
+- [ ] Approve traveler silhouette and costume. **IN REVIEW — imported base needs actual gameplay-camera review**
+- [x] Integrate detailed human body, face, skin and layered travel clothing from pinned CC0 GLBs. **DONE IN CODE; CI pending**
+- [x] Integrate shared 53-bone rig and skinning for body, hair, coat, trousers and boots. **DONE IN CODE; CI compatibility test pending**
+- [x] Integrate idle, walk, run, jump, fall and land clips. **DONE IN CODE; animation feel and foot contact pending review**
+- [x] Remove the primitive humanoid fallback. **DONE IN CODE; a failed asset load now reports a startup error**
+- [ ] Add dedicated sprint, start/stop/turn and gather/inspect/activate clips. **NOT STARTED — sprint currently reuses run**
+- [ ] Verify animation, clothing intersections, collision and camera-distance readability on Android. **BLOCKED — device screenshots/test evidence required**
 
 ## Gate 2 — World and environment
 - [x] Replace raised tube trail with terrain-integrated ribbon path. **DONE; latest CI passed**

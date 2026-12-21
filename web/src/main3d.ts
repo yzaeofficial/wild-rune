@@ -403,7 +403,8 @@ async function boot(): Promise<void> {
   if (!bodySkeleton) {
     throw new Error("Traveler body is missing the expected 53-bone humanoid rig.");
   }
-  const bodyBoneNames = bodySkeleton.bones.map(bone => bone.name);
+  const runtimeSkeleton = bodySkeleton as NonNullable<typeof bodySkeleton>;
+  const bodyBoneNames = runtimeSkeleton.bones.map(bone => bone.name);
   if (bodyBoneNames[0]?.toLowerCase() !== "root") {
     throw new Error("Traveler rig has an unexpected root bone.");
   }
@@ -426,7 +427,7 @@ async function boot(): Promise<void> {
         throw new Error("Traveler " + label + " contains an unskinned render mesh: " + mesh.name);
       }
       // All part GLBs were checked against the body's inverse-bind matrices in CI.
-      mesh.skeleton = bodySkeleton;
+      mesh.skeleton = runtimeSkeleton;
       mesh.receiveShadows = true;
       shadows.addShadowCaster(mesh);
       skinnedMeshes++;
@@ -489,7 +490,7 @@ async function boot(): Promise<void> {
     if (next === activeImportedAnimation) return;
     activeImportedAnimation?.stop();
     const oneShot = kind === "jump" || kind === "land";
-    next.start(!oneShot, kind === "jump" ? 2.0 : 1.0);
+    next.start(!oneShot, kind === "jump" ? 2.75 : 1.0);
     activeImportedAnimation = next;
   }
   playImportedAnimation("idle");
@@ -780,19 +781,20 @@ async function boot(): Promise<void> {
         }
       }
       game._wr_update(dt);
-      const wasAirborne = jumpHeight > 0.02;
+      const wasAirborne = jumpHeight > 0 || jumpVelocity > 0;
       if(jumpHeight>0 || jumpVelocity>0){
         jumpVelocity-=13.5*dt;
         jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
         if(jumpHeight===0)jumpVelocity=0;
       }
-      if (wasAirborne && jumpHeight === 0) landingAnimationUntil = now + 1060;
+      const airborne = jumpHeight > 0 || jumpVelocity > 0;
+      if (wasAirborne && !airborne) landingAnimationUntil = now + 1060;
       const x=game._wr_player_x(),z=game._wr_player_z();
       const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
       const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
       player.position.set(x,floorY+jumpHeight+bodyBob,z);
-      const animationKind = jumpHeight > 0.12 ? "jump" :
+      const animationKind = airborne ? (jumpVelocity < -2.0 ? "fall" : "jump") :
         now < landingAnimationUntil ? "land" :
         moving ? (sprinting ? "run" : "walk") : "idle";
       playImportedAnimation(animationKind);
