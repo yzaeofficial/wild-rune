@@ -466,6 +466,10 @@ async function boot(): Promise<void> {
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let activeTarget = 0;
+  let joystickPointer=-1;
+  let cameraPointer=-1;
+  let lastPointerX=0;
+  let lastPointerY=0;
   let previousTime = 0;
   let hudElapsed = 0;
   let frameCount = 0;
@@ -495,6 +499,12 @@ async function boot(): Promise<void> {
       const data = JSON.parse(raw) as Record<string, unknown>;
       const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
       if (data.version !== 1 || !nums.every(v=>typeof v==="number" && Number.isFinite(v)) ||
+          (data.playerX as number)<-10 || (data.playerX as number)>10 ||
+          (data.playerZ as number)<-10 || (data.playerZ as number)>10 ||
+          (data.wood as number)<0 || (data.wood as number)>99 ||
+          (data.stone as number)<0 || (data.stone as number)>99 ||
+          (data.collectedMask as number)<0 || (data.collectedMask as number)>7 ||
+          (data.puzzleStep as number)<0 || (data.puzzleStep as number)>3 ||
           typeof data.puzzleStarted!=="boolean" || typeof data.puzzleSolved!=="boolean" ||
           typeof data.runestoneRestored!=="boolean") return;
       game._wr_load_state(
@@ -582,7 +592,13 @@ async function boot(): Promise<void> {
     ui.pauseLayer.hidden=!paused;
     ui.pause.textContent=paused?"▶":"Ⅱ";
     ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
-    if (paused) { stickX=0;stickY=0;sprinting=false;ui.knob.style.transform="translate(0,0)";save(); }
+    if (paused) {
+      stickX=0;stickY=0;sprinting=false;
+      joystickPointer=-1;cameraPointer=-1;
+      ui.knob.style.transform="translate(0,0)";
+      ui.sprint.classList.remove("active");
+      save();
+    }
     updateHud();
   }
 
@@ -594,8 +610,8 @@ async function boot(): Promise<void> {
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
   });
 
-  let joystickPointer=-1;
   function updateStick(event:PointerEvent):void {
+    if(paused)return;
     const rect=ui.joystick.getBoundingClientRect();
     const dx=event.clientX-(rect.left+rect.width/2);
     const dy=event.clientY-(rect.top+rect.height/2);
@@ -621,9 +637,6 @@ async function boot(): Promise<void> {
   ui.joystick.addEventListener("pointercancel",releaseStick);
   ui.joystick.addEventListener("lostpointercapture",releaseStick);
 
-  let cameraPointer=-1;
-  let lastPointerX=0;
-  let lastPointerY=0;
   canvas.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
     if(paused)return;
@@ -656,6 +669,13 @@ async function boot(): Promise<void> {
   ui.sprint.addEventListener("pointercancel",stopSprint);
   ui.sprint.addEventListener("lostpointercapture",stopSprint);
   ui.jump.addEventListener("click",()=>{if(!paused&&jumpHeight<=0.02)jumpVelocity=5.1;});
+
+  function syncOrientation():void {
+    if(window.matchMedia("(orientation: portrait)").matches) setPaused(true);
+  }
+  window.addEventListener("orientationchange",syncOrientation);
+  window.addEventListener("resize",syncOrientation);
+  syncOrientation();
 
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){
