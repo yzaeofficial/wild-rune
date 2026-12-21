@@ -118,6 +118,13 @@ async function boot(): Promise<void> {
   runeGlow.diffuseColor = new Color3(0.20, 0.68, 0.58);
   runeGlow.emissiveColor = new Color3(0.12, 0.65, 0.52);
 
+  function terrainHeight(x:number,z:number):number {
+    const broad = Math.sin(x * 0.34 + z * 0.16) * Math.cos(z * 0.31) * 0.14;
+    const ridge = Math.sin((x - z) * 0.22) * 0.055;
+    const detail = Math.sin((x + z) * 1.12) * Math.cos(z * 1.47) * 0.026;
+    return broad + ridge + detail;
+  }
+
   const ground = MeshBuilder.CreateGround("grove terrain", {
     width: 24,
     height: 24,
@@ -133,9 +140,7 @@ async function boot(): Promise<void> {
     for (let i = 0; i < terrainPositions.length; i += 3) {
       const x = terrainPositions[i];
       const z = terrainPositions[i + 2];
-      const broad = Math.sin(x * 0.48 + z * 0.17) * Math.cos(z * 0.42) * 0.055;
-      const detail = Math.sin((x + z) * 1.35) * 0.018;
-      terrainPositions[i + 1] = broad + detail;
+      terrainPositions[i + 1] = terrainHeight(x,z);
       const grain = 0.88 + Math.sin(x * 2.1 + z * 1.7) * Math.cos(z * 2.6) * 0.035;
       terrainColors.push(grain * 0.86, grain * 0.96, grain * 0.78, 1);
     }
@@ -152,14 +157,24 @@ async function boot(): Promise<void> {
     new Vector3(4.5, 0.025, -0.5), new Vector3(6.2, 0.025, -1.7),
     new Vector3(8, 0.025, -3)
   ];
-  const path = MeshBuilder.CreateTube("winding trail", {
-    path: pathPoints,
-    radius: 0.72,
-    tessellation: 8,
-    cap: Mesh.CAP_ALL
+  const pathLeft:Vector3[] = [];
+  const pathRight:Vector3[] = [];
+  pathPoints.forEach((point,index)=>{
+    const previous=pathPoints[Math.max(0,index-1)];
+    const next=pathPoints[Math.min(pathPoints.length-1,index+1)];
+    const tangent=next.subtract(previous).normalize();
+    const side=new Vector3(-tangent.z,0,tangent.x);
+    const width=0.58 + Math.sin(index*1.7)*0.07;
+    const y=terrainHeight(point.x,point.z)+0.035;
+    pathLeft.push(new Vector3(point.x+side.x*width,y,point.z+side.z*width));
+    pathRight.push(new Vector3(point.x-side.x*width,y,point.z-side.z*width));
+  });
+  const path = MeshBuilder.CreateRibbon("integrated winding trail", {
+    pathArray:[pathLeft,pathRight], closeArray:false, closePath:false,
+    sideOrientation:Mesh.DOUBLESIDE
   }, scene);
-  path.scaling.y = 0.025;
   path.material = pathMat;
+  path.receiveShadows = true;
 
   const trunkBase = MeshBuilder.CreateCylinder("tree trunk source", {
     height: 2.2, diameterTop: 0.22, diameterBottom: 0.58, tessellation: 7
@@ -172,6 +187,22 @@ async function boot(): Promise<void> {
     }, scene);
     mesh.material = mat;
     mesh.position.y = -30;
+    const positions=mesh.getVerticesData(VertexBuffer.PositionKind);
+    const indices=mesh.getIndices();
+    if(positions && indices){
+      const normals:number[]=[];
+      for(let v=0;v<positions.length;v+=3){
+        const x=positions[v], y=positions[v+1], z=positions[v+2];
+        const ripple=Math.sin(x*4.1+index*1.7)*Math.cos(z*3.4-index)*0.10;
+        const shoulder=Math.sin((x+z)*2.3+index)*0.055;
+        positions[v]=x*(1+ripple);
+        positions[v+1]=y*(1+shoulder)+(Math.sin(x*5+z*3+index)*0.035);
+        positions[v+2]=z*(1+ripple*0.7);
+      }
+      mesh.updateVerticesData(VertexBuffer.PositionKind,positions);
+      VertexData.ComputeNormals(positions,indices,normals);
+      mesh.setVerticesData(VertexBuffer.NormalKind,normals,false);
+    }
     return mesh;
   });
   const branchBase = MeshBuilder.CreateCylinder("tree branch source", {
@@ -578,7 +609,8 @@ async function boot(): Promise<void> {
     ui.knob.style.transform="translate("+x+"px,"+y+"px)";
   }
   ui.joystick.addEventListener("pointerdown",event=>{
-    if(paused)return;
+    if(paused || joystickPointer!==-1)return;
+    event.preventDefault();
     joystickPointer=event.pointerId;
     ui.joystick.setPointerCapture(event.pointerId);
     updateStick(event);
@@ -594,6 +626,8 @@ async function boot(): Promise<void> {
   let lastPointerY=0;
   canvas.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
+    if(paused)return;
+    event.preventDefault();
     if(cameraPointer!==-1)return;
     cameraPointer=event.pointerId;
     lastPointerX=event.clientX;
@@ -624,7 +658,19 @@ async function boot(): Promise<void> {
   ui.jump.addEventListener("click",()=>{if(!paused&&jumpHeight<=0.02)jumpVelocity=5.1;});
 
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){save();setPaused(true);}
+    if(document.hidden){
+      releaseStick();
+      releaseCamera();
+      stopSprint();
+      save();
+      setPaused(true);
+    }
+  });
+  window.addEventListener("pagehide",()=>{
+    releaseStick();
+    releaseCamera();
+    stopSprint();
+    save();
   });
 
   const playerPosition=new Vector3(-8,0,6);
@@ -657,9 +703,10 @@ async function boot(): Promise<void> {
         if(jumpHeight===0)jumpVelocity=0;
       }
       const x=game._wr_player_x(),z=game._wr_player_z();
+      const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
       const bodyBob = moving ? Math.abs(Math.sin(now*0.014*(sprinting?1.45:1))) * 0.045 : Math.sin(now*0.0018) * 0.012;
-      player.position.set(x,jumpHeight+bodyBob,z);
+      player.position.set(x,floorY+jumpHeight+bodyBob,z);
       const swing=moving?Math.sin(now*0.012*(sprinting?1.45:1))*0.48:0;
       leftLeg.rotation.x=swing;
       rightLeg.rotation.x=-swing;
@@ -694,7 +741,6 @@ async function boot(): Promise<void> {
   ui.state.textContent="3D world ready";
   engine.runRenderLoop(()=>scene.render());
   window.addEventListener("resize",()=>engine.resize());
-  window.addEventListener("pagehide",save);
   showMessage("Explore the Veiled Grove. Drag the view to look around.");
 }
 
