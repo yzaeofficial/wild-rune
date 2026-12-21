@@ -318,9 +318,9 @@ async function boot(): Promise<void> {
   let jumpHeight = 0;
   let activeTarget = 0;
   let previousTime = 0;
+  let hudElapsed = 0;
   let frameCount = 0;
   let fpsTimer = 0;
-  let lastMessage = 0;
 
   function save(): void {
     try {
@@ -490,7 +490,7 @@ async function boot(): Promise<void> {
   canvas.addEventListener("pointercancel",releaseCamera);
   canvas.addEventListener("lostpointercapture",releaseCamera);
 
-  ui.sprint.addEventListener("pointerdown",event=>{event.preventDefault();sprinting=true;ui.sprint.classList.add("active");});
+  ui.sprint.addEventListener("pointerdown",event=>{event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
   const stopSprint=()=>{sprinting=false;ui.sprint.classList.remove("active");};
   ui.sprint.addEventListener("pointerup",stopSprint);
   ui.sprint.addEventListener("pointercancel",stopSprint);
@@ -542,7 +542,8 @@ async function boot(): Promise<void> {
       spiritLight.position.copyFrom(spirit.position);
       spirit.rotation.y+=dt*0.7;
       runeLight.intensity=0.7+Math.sin(now*0.002)*0.12+(game._wr_runestone_restored()?0.35:0);
-      updateHud();
+      hudElapsed+=dt;
+      if(hudElapsed>=0.15){updateHud();hudElapsed=0;}
     }
     const target=new Vector3(player.position.x,player.position.y+1.15,player.position.z);
     const offset=new Vector3(-Math.sin(cameraYaw)*cameraDistance,2.6+cameraPitch*3,-Math.cos(cameraYaw)*cameraDistance);
