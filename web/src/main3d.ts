@@ -498,7 +498,8 @@ async function boot(): Promise<void> {
     const targets = [1,2,3,4,5];
     activeTarget = targets.find(id=>game._wr_can_interact(id)===1) ?? 0;
     ui.interact.hidden = activeTarget===0 || paused;
-    ui.interact.textContent = activeTarget<=3 ? "Gather" : activeTarget===4 ? "Read glyphs" : "Restore runestone";
+    ui.interact.textContent = activeTarget<=3 ? "✚" : activeTarget===4 ? "⌖" : "✧";
+    ui.interact.setAttribute("aria-label", activeTarget<=3 ? "Gather resource" : activeTarget===4 ? "Read glyphs" : "Restore runestone");
     ui.state.textContent = paused ? "Paused" : "3D world running";
     resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
     if (restored) {
@@ -548,7 +549,8 @@ async function boot(): Promise<void> {
   function setPaused(value:boolean):void {
     paused=value;
     ui.pauseLayer.hidden=!paused;
-    ui.pause.textContent=paused?"Resume":"Pause";
+    ui.pause.textContent=paused?"▶":"Ⅱ";
+    ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
     if (paused) { stickX=0;stickY=0;sprinting=false;ui.knob.style.transform="translate(0,0)";save(); }
     updateHud();
   }
@@ -604,7 +606,7 @@ async function boot(): Promise<void> {
     const dy=event.clientY-lastPointerY;
     lastPointerX=event.clientX;
     lastPointerY=event.clientY;
-    cameraYaw+=dx*0.006;
+    cameraYaw-=dx*0.006;
     cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
   });
   const releaseCamera=()=>{cameraPointer=-1;};
@@ -612,6 +614,8 @@ async function boot(): Promise<void> {
   canvas.addEventListener("pointercancel",releaseCamera);
   canvas.addEventListener("lostpointercapture",releaseCamera);
 
+  ui.sprint.setAttribute("aria-label","Sprint");
+  ui.jump.setAttribute("aria-label","Jump");
   ui.sprint.addEventListener("pointerdown",event=>{event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
   const stopSprint=()=>{sprinting=false;ui.sprint.classList.remove("active");};
   ui.sprint.addEventListener("pointerup",stopSprint);
