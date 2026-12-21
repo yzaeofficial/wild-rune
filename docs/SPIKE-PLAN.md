@@ -1,53 +1,56 @@
 # WILDRUNE Spike Plan
 
 **Updated:** 2026-12-21  
-**Status:** Gate 1 Spike 1 implementation committed; first CI result pending.
+**Status:** Gate 1 CI/toolchain portion passed; actual phone runtime test pending.
 
 ## Gate 1 — Toolchain and phone runtime
 
 ### Spike 1: C++20 to WebAssembly to TypeScript shell
 
-**Purpose:** Prove the fixed C++20 core can build in cloud CI from a clean checkout, run native tests, load as a modularized WebAssembly module, and be called from the browser layer.
+**Purpose:** Prove the fixed C++20 core builds in clean cloud CI, passes native tests, exports as WebAssembly, and can be called through a typed browser shell.
 
-**Implemented in the current branch:**
-- C++20 gameplay core with deterministic movement, resource gathering, puzzle progression, runestone restoration, and save-state validation.
-- Narrow C-compatible API exported for WebAssembly.
-- TypeScript browser shell that imports the generated module.
-- Temporary schematic test interface with directional touch controls, inventory, objective state, puzzle input, pause/resume, and local save.
-- Native CTest progression tests.
-- Node-based WebAssembly smoke test that performs the core loop and save/load.
-- GitHub Actions workflow for clean checkout, native CMake/CTest, Emscripten build, TypeScript compile, WASM smoke test, and artifact upload.
+**Implemented:**
+- C++20 gameplay core with bounded movement, resource gathering, puzzle progression, runestone restoration, spirit behavior, and save-state validation.
+- Narrow C-compatible API exported to WebAssembly.
+- TypeScript browser harness with temporary schematic map, touch-direction controls, inventory, objective feedback, glyph input, pause/resume, and local save.
+- Native CTest progression and edge-case tests.
+- Node WebAssembly smoke test for the complete core loop and save/load.
+- GitHub Actions build, test, and artifact-upload workflow.
 
-**Toolchain pins currently configured:**
-- Emscripten SDK: 7.0.5.
-- Node.js: 26.13.0.
-- TypeScript: 7.1.2.
-- GitHub Actions: checkout@v6, setup-node@v6, upload-artifact@v4.
-- CMake: runner-provided version is recorded in CI; not yet pinned independently.
+**Verified cloud CI evidence:**
+- Commit: `3efe2d9823dc3fb0ebdcc664fb828d8cc8582544`.
+- Successful PR workflow run #21: https://github.com/yzaeofficial/wild-rune/actions/runs/50836570880
+- CMake 3.31.6.
+- Emscripten SDK 7.0.5.
+- Node.js 26.13.0.
+- TypeScript 7.1.2.
+- Native CTest: 1/1 passed.
+- WASM build: passed.
+- Strict TypeScript compilation: passed.
+- Node WASM smoke test: passed.
+- Artifact `wildrune-browser-build` uploaded (20,169 bytes reported by Actions).
 
-**Pass criteria:**
-1. Clean CI build succeeds.
-2. Native CTest passes.
-3. WebAssembly module compiles and Node smoke test passes.
-4. TypeScript compiles in strict mode.
-5. Browser build artifact contains the HTML, CSS, JavaScript, and WASM files.
-6. Build logs and artifact sizes are captured.
-7. Actual Android browser loads and initializes the module, confirmed by a phone screenshot or log.
+**CI sub-gate:** Passed.
 
-**Current state:** CI was queued after the latest implementation commit. No pass is claimed until its completed result and logs are inspected. Phone loading remains untested.
+**Remaining device pass criteria:**
+1. Load the browser build on the actual Android phone through a safe HTTPS preview.
+2. Confirm the WASM module initializes and the status indicator shows the core is connected.
+3. Exercise touch movement, gather nodes, puzzle, and runestone restoration.
+4. Pause/resume, switch apps, reload, and test save persistence.
+5. Capture browser version, any errors, and at least one screenshot or copied log.
 
-**Fail handling:** Preserve the failing CI lines and fix the first failing boundary. After two failed fixes on one issue, stop and re-plan. Do not start engine comparison after a failed Gate 1 build.
+The overall Spike 1 is not fully passed until device evidence exists. The schematic map is not final 3D gameplay.
 
 ### Spike 2: Android browser capability and lifecycle
 
-Run after Spike 1 CI passes and an Android preview/test URL is safely available.
+Run after a preview build is reachable on the phone.
 
 Record:
 - Browser name/version, OS version, screen size, and device pixel ratio.
 - WebAssembly initialization and network/MIME errors.
 - WebGL2 context creation and relevant extensions.
 - WebGPU availability only as a recorded capability, not an assumed requirement.
-- Touch movement, camera drag feasibility, and safe-area layout.
+- Touch movement, eventual camera drag feasibility, and safe-area layout.
 - App switch and return; visibility pause/resume.
 - Save, close/terminate browser, relaunch, and reload.
 - Portrait/landscape behavior.
@@ -113,7 +116,7 @@ Recommend one renderer with confidence level, phone measurements, unresolved ris
 
 ## Stop conditions
 
-- Spike 1 CI failure: stop before renderer comparison.
+- Spike 1 device test failure: stop before renderer comparison.
 - Candidate fails a hard gate: do not compensate with weighted scoring.
 - Two failed fixes on one issue: stop and re-plan.
 - Any paid service, scope change, engine/language-boundary change, or deployment: stop and request approval.
