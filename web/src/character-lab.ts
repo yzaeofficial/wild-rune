@@ -76,7 +76,8 @@ canvas.addEventListener("pointermove",event=>{
  if(pointers.size>=2){const points=[...pointers.values()];const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);if(pinch>0)camera.radius=Math.max(camera.lowerRadiusLimit??.48,Math.min(camera.upperRadiusLimit??8,camera.radius-(distance-pinch)*.018));pinch=distance;}
  else {camera.alpha-=dx*.006;camera.beta=Math.max(.12,Math.min(Math.PI-.12,camera.beta+dy*.004));}
 });
-const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);pinch=0;};canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",release);\ncanvas.addEventListener("wheel",event=>{event.preventDefault();camera.radius=Math.max(camera.lowerRadiusLimit??.48,Math.min(camera.upperRadiusLimit??8,camera.radius+event.deltaY*.008));},{passive:false});
+const release=(event:PointerEvent)=>{pointers.delete(event.pointerId);pinch=0;};canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",release);
+canvas.addEventListener("wheel",event=>{event.preventDefault();camera.radius=Math.max(camera.lowerRadiusLimit??.48,Math.min(camera.upperRadiusLimit??8,camera.radius+event.deltaY*.008));},{passive:false});
 window.addEventListener("resize",()=>engine.resize());
 boot().catch(reason=>{const message=reason instanceof Error?reason.message:String(reason);state.textContent="Model failed to load";errorBox.textContent=message;errorBox.hidden=false;});
 engine.runRenderLoop(()=>scene.render());
