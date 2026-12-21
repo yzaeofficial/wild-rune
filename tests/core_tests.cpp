@@ -57,6 +57,7 @@ int main() {
     expect(game.activate_glyph(1) == wildrune::PuzzleResult::Progress, "first glyph advances");
     expect(game.activate_glyph(0) == wildrune::PuzzleResult::Progress, "second glyph advances");
     expect(game.activate_glyph(2) == wildrune::PuzzleResult::Solved, "final glyph solves puzzle");
+    expect(game.puzzle_step() == 0, "solved puzzle resets its partial-step counter");
 
     walk_to(game, 8.0F, -3.0F);
     expect(game.interact(5) == wildrune::InteractionResult::RunestoneRestored, "runestone restores after puzzle and materials");
