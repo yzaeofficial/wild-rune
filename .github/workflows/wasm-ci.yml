@@ -62,18 +62,8 @@ jobs:
       - name: Build WebAssembly module
         run: cmake --build build/wasm --parallel 2
 
-      - name: Generate and install pinned browser dependency lock
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Preserve generated npm lockfile for repository commit
-        uses: actions/upload-artifact@v4
-        with:
-          name: wildrune-npm-lockfile
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 7
+      - name: Install pinned browser dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
@@ -111,42 +101,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-
-  commit-generated-lockfile:
-    needs: build-and-test
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feature/v1-completion'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout lockfile branch
-        uses: actions/checkout@v6
-        with:
-          ref: feature/v1-completion
-
-      - name: Download generated npm lockfile
-        id: lockfile
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: wildrune-npm-lockfile
-          path: generated-lock
-
-      - name: Commit lockfile when changed
-        if: steps.lockfile.outcome == 'success'
-        run: |
-          set -euo pipefail
-          test -s generated-lock/package-lock.json
-          cp generated-lock/package-lock.json package-lock.json
-          if git diff --quiet -- package-lock.json; then
-            echo "Committed npm lockfile is already current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "build: commit reproducible npm dependency lock"
-          git push origin HEAD:refs/heads/feature/v1-completion
 
   publish-preview:
     needs: build-and-test

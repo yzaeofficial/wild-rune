@@ -9,14 +9,14 @@ Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, 
 - [x] **Done with evidence** — Runtime progression contract passes, run #311; `tests/runtime_progression_contract.mjs`.
 - [x] **Done with evidence** — Emscripten build and Node WASM smoke pass, run #311; `tests/wasm_smoke.mjs`.
 - [x] **Done with evidence** — Strict TypeScript check and browser bundle pass, run #311; `.github/workflows/wasm-ci.yml`.
-- [ ] **Not started** — Fully reproducible dependency pinning and committed lockfiles; `package-lock.json` absent.
+- [x] **Done with evidence** — Node 26.13.0, Babylon.js core/loaders 9.40.0, esbuild 0.28.2 and TypeScript 7.1.2 are pinned in `package.json`/`package-lock.json`; CI uses `npm ci`; run #325 passes through browser bundling: https://github.com/yzaeofficial/wild-rune/actions/runs/51109134916. Emscripten 7.0.5 is pinned in `.github/workflows/wasm-ci.yml`; Blender 4.2.3 and MPFB2 commit `30c159e4632ce72a6c0c6ec9650987cf432608cc` are pinned in `.github/workflows/character-toolchain.yml`.
 - [ ] **Not started** — CI triangle/draw-call/texture/asset/build-size budgets; PERFORMANCE-BUDGET.md absent.
 - [ ] **Not started** — Fixed-seed Playwright playthrough from New Game to credits with boundary save/reload.
 
 ## Characters
 - [x] **Done with evidence** — Blender 4.2.3 and MPFB2 headless pipeline passes and generates diagnostic inspection scenes, run #20: https://github.com/yzaeofficial/wild-rune/actions/runs/51091348991.
-- [ ] **Blocked** — Final male GLB with accepted face, hair, clothes, textures, rig and required clips; `wildrune_male.glb` absent; run #311 fails at authored asset gate.
-- [ ] **Blocked** — Final female GLB with accepted face, hair, clothes, textures, rig and required clips; `wildrune_female.glb` absent; run #311 fails at authored asset gate.
+- [ ] **Blocked** — Final male GLB with accepted face, hair, clothes, textures, rig and required clips (idle, walk, run, jump, fall, land, gather, interact, puzzle_use); `wildrune_male.glb` absent; run #311 fails at authored asset gate.
+- [ ] **Blocked** — Final female GLB with accepted face, hair, clothes, textures, rig and required clips (idle, walk, run, jump, fall, land, gather, interact, puzzle_use); `wildrune_female.glb` absent; run #311 fails at authored asset gate.
 - [ ] **Done unverified** — Existing model/skin/hair/hairstyle selection logic in `web/src/main3d.ts`; final model integration and complete options absent.
 - [ ] **Not started** — 3 face presets, 4–6 hairstyles, 2–4 clothing sets, 2 accessories, 3–4 skin tones and 4–6 hair colors fully implemented.
 - [ ] **Pending my approval** — Approve male contact sheet (front/side/three-quarter; idle/walk frames); final sheet not yet generated.

@@ -16,7 +16,10 @@
       "run",
       "jump",
       "fall",
-      "land"
+      "land",
+      "gather",
+      "interact",
+      "puzzle_use"
     ],
     "requirements": [
       "Complete textured character with face, hair, body and fitted clothing",

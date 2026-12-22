@@ -289,7 +289,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         "renderViews": renders,
         "runtimeReady": False,
         "missingRequirements": [
-            "animation clips: idle, walk, run, jump, fall, land",
+            "animation clips: idle, walk, run, jump, fall, land, gather, interact, puzzle_use",
             "visual acceptance against approved WILDRUNE concept references",
             "GLB export and runtime deformation validation",
             "mobile mesh and texture budget measurements",

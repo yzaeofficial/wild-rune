@@ -13,17 +13,25 @@
 - Created `feature/v1-completion` from the current implementation branch.
 
 ## Baseline tests
-- Build workflow #311, commit `3b0331338e1f767bacbfb3ca410b980668b79e35`: https://github.com/yzaeofficial/wild-rune/actions/runs/51092395162
+- Build workflow #325, commit `c9107a018376d41817ed41a0853324aa99f6fef3`: https://github.com/yzaeofficial/wild-rune/actions/runs/51109134916
+- Run #325 passed native configure/build/CTest, glyph and runtime contracts, Emscripten configure/build, npm install from pinned manifest, strict TypeScript checks, browser bundle and WASM smoke. It failed only at the authored male/female GLB gate; browser artifact upload and preview were skipped.
+- The reproducible dependency lock is now committed as `package-lock.json` at `6132cd5eda75a3ad24aa118cde152662a03c6013`. Exact pins: Node 26.13.0, Babylon.js core/loaders 9.40.0, esbuild 0.28.2 and TypeScript 7.1.2. CI now uses `npm ci`.
 - Passed native configure/build/CTest, glyph contract, runtime progression contract, Emscripten configure/build, strict TypeScript check, browser bundle, and WebAssembly smoke test.
 - Failed only at the intentional authored-character gate: `wildrune_male.glb` is absent (female GLB also absent). Preview publish was skipped. Do not bypass this gate.
 - Character toolchain run #20, source commit `1c79d1990ea46569f599133ea0c21a146e007973`: https://github.com/yzaeofficial/wild-rune/actions/runs/51091348991. All steps passed, including Blender 4.2.3, MPFB2, base prototypes, asset-pack downloads and dressed inspection scene generation. This proves the headless pipeline runs, not that final models are accepted.
+- MPFB2 is now pinned to source commit `30c159e4632ce72a6c0c6ec9650987cf432608cc`; the existing four asset archives are SHA-256 verified in the character workflow.
+- Character toolchain run #23, source commit `82dd1c6722bfa3c9db06a988ad7d2a77a7621853`: https://github.com/yzaeofficial/wild-rune/actions/runs/51108315774. At last check, base generation, asset download, Python compilation and the character pipeline contract passed; dressed inspection rendering was still running.
 - Run #20 artifacts: dressed inspections 34,493,251 bytes; base prototypes 25,225,631 bytes. These are diagnostics, not final runtime assets.
 
 ## Implemented foundations (acceptance still separate)
 C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/jump presentation/interactions; gathering/glyph puzzle/runestone restoration/spirit logic; pause/resume; local save validation and movement autosave; graphics/audio settings; inventory panel; character selection and appearance logic; Blender/MPFB2 diagnostic pipeline; native, WASM, glyph, runtime and character-pipeline contracts.
 
+## Visual inspection findings
+- Run #20's dressed inspection images were not acceptable as final character art: full-body views cropped the head/feet, facial detail was basic, and the hair/clothing candidates did not yet match the supplied references. No character is approved.
+- Camera framing was corrected to fit portrait orthographic height in `scripts/characters/generate_dressed_inspections.py` (commit `ef70980b1fa0c6cab445b495afb7237b8f8a45d2`) and its regression contract updated (commit `a0c894482392bc1e24c5bd0eec3f90398b874657`). Run #321 passed all checks before the required missing-GLB gate: https://github.com/yzaeofficial/wild-rune/actions/runs/51108315562. The corrected renders still need visual inspection.
+
 ## Open gates
-1. Final male and female GLBs are absent; character CI gate correctly blocks artifact publishing.
+1. Final male and female GLBs are absent; character CI gate correctly blocks artifact publishing. The required GLB animation contract now includes idle, walk, run, jump, fall, land, gather, interact and puzzle_use.
 2. Character inspection artifacts have not been approved by the owner.
 3. Complete customization option set and approved model integration are unfinished.
 4. Forgotten Hollow and Ancient Reach are not playable.

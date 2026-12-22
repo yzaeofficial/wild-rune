@@ -25,7 +25,7 @@ required = {
     "use a Principled material": 'nodes.new("ShaderNodeBsdfPrincipled")',
     "retain separate named hairstyle variants": 'f"WILDRUNE_HAIR_STYLE_{index}"',
     "keep inspection output explicitly non-runtime": '"runtimeReady": False',
-    "do not accept before animation authoring": '"animation clips: idle, walk, run, jump, fall, land"',
+    "do not accept before all required animation authoring": '"animation clips: idle, walk, run, jump, fall, land, gather, interact, puzzle_use"',
 }
 
 for description, fragment in required.items():
