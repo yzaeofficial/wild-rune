@@ -8,7 +8,8 @@ This file records candidate MakeHuman Community assets for the approved characte
 
 | Character element | Candidate asset | Pack | License | Intended use |
 |---|---|---|---|---|
-| Male hairstyle | `cortu_short_messy_hair` | Hair 01 | CC0 | Starting point for the layered tousled dark hairstyle |
+| Male hairstyle 1 | `cortu_short_messy_hair` | Hair 01 | CC0 | Primary starting point for the layered tousled dark hairstyle |
+| Male hairstyle 2 | `culturalibre_hair_02` | Hair 01 | CC0 | Short swept-back alternative; replace the earlier shaggy style, which did not match the approved direction |
 | Female hairstyle | `rehmanpolanski_hair_bun_brown` | Hair 01 | CC0 | Starting point for tied-back hair; face-framing strands still need review |
 | Male shirt | `elvs_crude_t-shirt_male` | Shirts 01 | CC0 | Starting point for fitted black crew-neck shirt |
 | Female top | `toigo_camisole_top` | Shirts 01 | CC0 | Starting point only; crop and silhouette need review |
@@ -47,7 +48,7 @@ The required idle, walk, run, jump, fall and land clips must be authored or sour
 
 - These are starting assets, not a claim that the reference has already been matched.
 - Asset-pack thumbnails are not sufficient for acceptance; inspect the actual geometry and renders.
-- The male messy-hair asset may still be shorter or differently layered than the approved reference.
+- The male messy-hair asset may still be shorter or differently layered than the approved reference. The second male option is a short swept-back style, selected as a cleaner alternate to the shaggy style that looked too far from the approved character.
 - The female bun asset may not provide the required loose face-framing strands.
 - The female camisole may not match the reference crop and neckline.
 - The footwear pack is not selected until its contents have been inspected.
