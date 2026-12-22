@@ -27,4 +27,10 @@ assert.ok(runtime.includes('localStorage.getItem(SETTINGS_KEY)') &&
   runtime.includes('localStorage.setItem(SETTINGS_KEY'),
   "Graphics preference must load and save independently.");
 
-console.log("WILDRUNE restoration and settings contract passed.");
+assert.ok(runtime.includes("autosaveElapsed>=8") &&
+  runtime.includes("unsavedX*unsavedX+unsavedZ*unsavedZ>=0.64"),
+  "Meaningful player movement must be autosaved during active play.");
+assert.ok(runtime.includes("lastSavedX=playerX") && runtime.includes("lastSavedZ=playerZ"),
+  "A successful save must update the autosave movement baseline.");
+
+console.log("WILDRUNE restoration, settings and autosave contract passed.");
