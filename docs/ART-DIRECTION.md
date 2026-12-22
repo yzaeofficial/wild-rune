@@ -14,7 +14,7 @@ Grounded atmospheric fantasy with stylized readability. The environment carries 
 - No concept-image-only delivery. The result must be a real-time controllable game.
 
 ## Shape language and composition
-- Traveler: believable proportions, layered travel clothing, readable hood/cloak silhouette, functional equipment, natural limb volume, distinct hands, boots and head.
+- Player characters: two authored young-adult adventurers matching the approved male and female concept references; credible natural anatomy, deliberate silhouettes, detailed faces and hairstyles, fitted practical clothing, distinct hands and footwear.
 - Trees: varied trunk taper, branch structure, canopy silhouette, age, lean and scale. Use multiple authored families; random scaling alone is not variation.
 - Ground: sculpted elevation, exposed soil, leaf litter, moss, roots, stones and vegetation transitions. Paths are integrated terrain/material features.
 - Ruins: readable stone masses, eroded edges, engraved motifs, moss and deliberate landmark composition.
@@ -32,7 +32,7 @@ Use PBR response with differentiated roughness and surface scale:
 Establish a warm directional key, cool/neutral ambient fill, controlled shadows, atmospheric depth and localized runestone/spirit accents. Fog must not obscure navigation. Post-processing must not disguise weak geometry or materials.
 
 ## Character production contract
-The traveler must become an imported, rigged GLB/glTF 2.0 asset before visual acceptance:
+Both player characters must be imported, complete, rigged GLB/glTF 2.0 assets before visual acceptance:
 - named meshes, skeleton, materials and animation groups;
 - documented scale, axes, ground origin and root-motion policy;
 - idle, walk, run, sprint, start/stop, turn, jump, fall, land, gather, inspect and activate clips as required;
@@ -58,7 +58,7 @@ Measure file size, decode time, mesh/vertex/material/texture/skeleton counts, GP
 Review fixed runtime camera views on the actual device. A concept image, DCC viewport, source inspection or CI pass is not runtime visual evidence.
 
 ## Gate 4 acceptance
-- Imported non-primitive traveler with working animation clips.
+- Imported male and female reference-matched characters with working animation clips.
 - Authored terrain and non-repeating environment silhouettes.
 - Coherent PBR materials and layered lighting.
 - Visible restoration transformation across the local grove.
