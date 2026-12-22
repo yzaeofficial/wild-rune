@@ -1,0 +1,35 @@
+# WILDRUNE UI Design
+
+## Direction
+A focused, readable fantasy exploration interface. The world remains the visual focus. No generic dashboard template, emoji icons, decorative fade-ins or unnecessary cards.
+
+## Layout
+- Preserve current orientation behavior: landscape gameplay with portrait guidance overlay.
+- Left joystick in lower-left thumb zone; camera drag on the right.
+- Jump, sprint and contextual interaction in lower-right with spacing.
+- Pause and inventory in upper safe-area HUD.
+- Full-screen menus/panels only when character control is suspended.
+- Respect Android safe areas and short landscape viewports.
+
+## Accessibility
+- Touch targets at least 44 px; prefer 48 px for primary actions.
+- Accessible names, visible focus, keyboard/Escape close and Android back close.
+- Opening panels suspends movement/sprint; closing returns focus to invoker.
+- High contrast and colorblind-safe status cues; never rely on color alone.
+- Readable text sizes at 720 px device width.
+
+## Visual system
+- Deep evergreen, muted stone, warm parchment, restrained rune/gold accents.
+- Use a real font and consistent icon set.
+- Motion only when it communicates world state or interaction feedback.
+
+## Required flow
+Main menu → New Game → character creation → real loading stages → gameplay.
+Main menu → Continue → last valid save/current region.
+Gameplay → objectives/inventory/pause/settings.
+Region exit → boundary save → region-name card → next region.
+Third runestone → final sequence → completion screen → credits.
+Continue must restore a completed save.
+
+## Settings
+Graphics, audio (music/effects/mute), controls and text size. Persist locally. Audio starts only after a user gesture.
