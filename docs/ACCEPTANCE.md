@@ -3,7 +3,7 @@
 Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, **Blocked**, **Not started**. A code foundation is not full feature acceptance.
 
 ## Repository and engineering
-- [x] **Done with evidence** — Current code is on `feature/v1-completion`; all branches and open PRs checked. Open PRs #2/#3 remain on older gate branches and were not merged. Last code-verified checkpoint SHA `b3fc6fcc667295444772688fddab4c7d7b9cc917`; see `docs/STATUS.md`.
+- [x] **Done with evidence** — Current code is on `feature/v1-completion`; all branches and open PRs checked. Open PRs #2/#3 remain on older gate branches and were not merged. Last code-verified checkpoint SHA `99510b846c66c9fde00e3722755d98a40651da09`; see `docs/STATUS.md`.
 - [x] **Done with evidence** — Native C++ build and both CTest suites pass, including `wildrune_world_tests`; run #362: https://github.com/yzaeofficial/wild-rune/actions/runs/51151373158.
 - [x] **Done with evidence** — Glyph puzzle contract passes, run #362; `tests/glyph_puzzle_contract.mjs`.
 - [x] **Done with evidence** — Runtime progression contract passes, run #362; `tests/runtime_progression_contract.mjs`.
@@ -11,6 +11,9 @@ Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, 
 - [x] **Done with evidence** — Strict TypeScript check and browser bundle pass, run #362; `.github/workflows/wasm-ci.yml`.
 - [x] **Done with evidence** — Node 26.13.0, Babylon.js core/loaders 9.40.0, esbuild 0.28.2 and TypeScript 7.1.2 are pinned in `package.json`/`package-lock.json`; CI uses `npm ci`; run #325 passes through browser bundling: https://github.com/yzaeofficial/wild-rune/actions/runs/51109134916. Emscripten 7.0.5 is pinned in `.github/workflows/wasm-ci.yml`; Blender 4.2.3 and MPFB2 commit `30c159e4632ce72a6c0c6ec9650987cf432608cc` are pinned in `.github/workflows/character-toolchain.yml`.
 - [ ] **Done unverified** — Three-region manifest contract checks all required data fields, unique puzzle types and declared budget ceilings; `tests/region_manifest_contract.mjs`, run #362. Actual rendered triangle/draw-call/texture/asset/build-size measurement and enforcement remain not started.
+- [x] **Done with evidence** — Main menu actions, save-gated Continue, New Game reset, Settings and Credits; `tests/main_menu_contract.mjs`, build #366: https://github.com/yzaeofficial/wild-rune/actions/runs/51153505978.
+- [x] **Done with evidence** — Character creation entry and persistent model/skin/hair/hairstyle controls; same contract and build #366. Final GLB customization still awaits authored assets.
+- [x] **Done with evidence** — Text size, high-contrast settings and color-independent resource cues; `tests/accessibility_contract.mjs`, build #366.
 - [ ] **Not started** — Fixed-seed Playwright playthrough from New Game to credits with boundary save/reload; the current WASM smoke covers core progression but not the browser UI.
 
 ## Characters
