@@ -23,6 +23,7 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 - Renderer-independent C++20 gameplay core and C-compatible WebAssembly interface.
 - Browser 3D scene using Babylon.js: terrain, winding path, trees, rocks, ruins, glyph console, runestone, and woodland spirit.
 - Optional procedural forest ambience and interaction tones, unlocked by a user gesture and controlled by a persistent pause-menu audio toggle.
+- Mobile inventory panel showing current wood/stone totals and Veiled Grove puzzle/runestone state; opening it suspends gameplay input, and it supports close button, backdrop dismissal, Escape, and focus return. Automated runtime contract added; CI verification pending.
 - Third-person follow/orbit camera and camera-relative virtual joystick.
 - Sprint, visual jump, contextual interaction, pause/resume, and local browser save.
 - Gathering, glyph puzzle, runestone progression, and save/load wired through WebAssembly.
@@ -65,6 +66,8 @@ Multiplayer, accounts, cloud saves, monetization, procedural infinite worlds, la
 - CI cannot certify real-phone performance. Physical-device evidence is required.
 - Character visual acceptance must be based on actual in-game views, not only isolated Blender renders.
 
-## Current next action
+## Current next actions
 
-Inspect workflow #19's new full-body and face-close-up renders, identify the actual source of the inconsistent framing, and replace any hairstyles or clothing that do not match the supplied board. Only after both character designs pass visual review should the pipeline move to animation-ready GLB export and runtime validation. Keep the authored-character CI gate intact and publish no preview until all required gates pass.
+1. Review the latest character toolchain renders and replace hairstyles/clothing that fail the approved reference. The current Blender pipeline remains diagnostic and does not produce runtime-ready GLBs.
+2. Verify the new inventory panel through the current build workflow, then add interaction-level browser coverage where the existing test environment supports it.
+3. Continue implementing the full three-zone progression, actual zone transitions, and the remaining game UI. Keep the authored-character CI gate intact and publish no preview until all required gates pass.
