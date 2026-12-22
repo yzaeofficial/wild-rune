@@ -9,10 +9,13 @@ script = Path("scripts/characters/generate_dressed_inspections.py").read_text(en
 
 required = {
     "camera bounds use the supplied frame meshes": "for obj in mesh_objects",
+    "refresh Blender's dependency graph before measuring bounds": "bpy.context.view_layer.update()",
+    "measure evaluated mesh bounds rather than stale source bounds": "evaluated = obj.evaluated_get(depsgraph)",
+    "use evaluated world-space bounds": "evaluated.matrix_world @ Vector(corner)",
     "full-body framing uses projected bounds": "projected_width = max(point.x for point in projected)",
     "portrait camera aspect is included in framing": "projected_width / aspect",
     "full-body framing includes a safety margin": "max(projected_height, projected_width / aspect) * 1.12",
-    "camera bounds do not depend on viewport visibility state": 'if obj.type == "MESH"\n        for corner in obj.bound_box',
+    "camera bounds skip non-mesh objects": 'if obj.type != "MESH":',
     "include a front face close-up": '"front_face":',
     "include a side face close-up": '"side_face":',
     "emit per-variant frame diagnostics": '"INSPECTION_FRAME:"',
