@@ -222,7 +222,24 @@ bool GameCore::load_state(const SaveData& data) {
     if (data.wood < 0 || data.wood > 99 || data.stone < 0 || data.stone > 99) {
         return false;
     }
+    if (data.collected_mask < 0 || data.collected_mask > 0x07) {
+        return false;
+    }
+    if (data.puzzle_started < 0 || data.puzzle_started > 1 ||
+        data.puzzle_solved < 0 || data.puzzle_solved > 1 ||
+        data.runestone_restored < 0 || data.runestone_restored > 1) {
+        return false;
+    }
     if (data.puzzle_step < 0 || data.puzzle_step > 2) {
+        return false;
+    }
+    if (data.puzzle_step != 0 && data.puzzle_started == 0) {
+        return false;
+    }
+    if (data.puzzle_solved != 0 && data.puzzle_started == 0) {
+        return false;
+    }
+    if (data.runestone_restored != 0 && data.puzzle_solved == 0) {
         return false;
     }
 
