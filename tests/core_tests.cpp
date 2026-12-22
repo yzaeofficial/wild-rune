@@ -87,6 +87,22 @@ int main() {
     invalid_step.puzzle_step = 3;
     expect(!unprepared.load_state(invalid_step), "out-of-range puzzle step is rejected");
 
+    wildrune::SaveData invalid_mask = no_materials;
+    invalid_mask.collected_mask = 8;
+    expect(!unprepared.load_state(invalid_mask), "unknown collected-resource bits are rejected");
+
+    wildrune::SaveData invalid_flag = no_materials;
+    invalid_flag.puzzle_started = 2;
+    expect(!unprepared.load_state(invalid_flag), "non-boolean puzzle flags are rejected");
+
+    wildrune::SaveData impossible_progress = no_materials;
+    impossible_progress.puzzle_started = 0;
+    expect(!unprepared.load_state(impossible_progress), "puzzle progress without a started puzzle is rejected");
+
+    wildrune::SaveData impossible_restoration = no_materials;
+    impossible_restoration.puzzle_solved = 0;
+    expect(!unprepared.load_state(impossible_restoration), "restoration without a solved puzzle is rejected");
+
     wildrune::GameCore bounds;
     bounds.reset();
     for (int step = 0; step < 100; ++step) {
