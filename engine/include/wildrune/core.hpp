@@ -74,7 +74,7 @@ private:
     bool puzzle_solved_ = false;
     bool runestone_restored_ = false;
 
-    // 0 = resting, 1 = aware, 2 = calmly retreating.
+    // 0 = idle, 1 = aware, 2 = investigate, 3 = retreat, 4 = recover.
     int wisp_state_ = 0;
     float wisp_x_ = 0.0F;
     float wisp_z_ = 7.0F;
