@@ -673,6 +673,34 @@ async function boot(): Promise<void> {
     ui.puzzle.hidden = game._wr_puzzle_started()!==1 || solved || paused;
   }
 
+  function resetRestorationVisuals(): void {
+    restorationStateInitialized=false;
+    restorationStartedAt=0;
+    runeBase.scaling.y=1;
+    runeGlow.emissiveColor=new Color3(0.12,0.65,0.52);
+    runeLight.intensity=0.75;
+    groundMat.albedoColor=new Color3(0.24,0.32,0.24);
+    leafMats[0].albedoColor=new Color3(0.16,0.31,0.19);
+    leafMats[1].albedoColor=new Color3(0.11,0.25,0.17);
+    leafMats[2].albedoColor=new Color3(0.27,0.39,0.22);
+    fernMat.albedoColor=new Color3(0.25,0.39,0.23);
+    mossMat.albedoColor=new Color3(0.12,0.22,0.13);
+    pathMat.albedoColor=new Color3(0.39,0.33,0.24);
+    spiritLight.intensity=0.35;
+    scene.fogColor=new Color3(0.17,0.23,0.19);
+    scene.fogDensity=0.0105;
+    sun.intensity=1.2;
+    restorationPlants.forEach(plant=>{
+      plant.stem.setEnabled(false);
+      plant.bloom.setEnabled(false);
+      plant.stem.scaling.setAll(1);
+      plant.bloom.scaling.setAll(1);
+      plant.stem.position.set(plant.x,plant.groundY,plant.z);
+      plant.bloom.position.set(plant.x,plant.groundY+0.48,plant.z);
+    });
+    fireflies.forEach(mote=>mote.mesh.isVisible=false);
+  }
+
   function interact():void {
     if (!activeTarget || paused) return;
     const result = game._wr_interact(activeTarget);
@@ -727,6 +755,7 @@ async function boot(): Promise<void> {
   ui.resume.addEventListener("click",()=>setPaused(false));
   ui.restart.addEventListener("click",()=>{
     game._wr_reset();
+    resetRestorationVisuals();
     const saveCleared = removeSave();
     setPaused(false);
     ui.puzzle.hidden=true;
