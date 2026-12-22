@@ -20,6 +20,8 @@ required = {
     "render uses the stable frame mesh set": "character_id, index, frame_meshes, output_dir",
     "replace source material slots": "obj.data.materials.clear()",
     "assign a deterministic material": "obj.data.materials.append(material)",
+    "use neutral near-black hair": "rename_object_materials(hair, \"WILDRUNE_HAIR\", (0.018, 0.016, 0.014))",
+    "use neutral near-black clothing": "color = (0.012, 0.012, 0.014) if \"SHOES\" not in object_name else (0.78, 0.78, 0.74)",
     "use a Principled material": 'nodes.new("ShaderNodeBsdfPrincipled")',
     "retain separate named hairstyle variants": 'f"WILDRUNE_HAIR_STYLE_{index}"',
     "keep inspection output explicitly non-runtime": '"runtimeReady": False',
