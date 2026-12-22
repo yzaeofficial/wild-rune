@@ -354,6 +354,37 @@ def scene_mesh_diagnostics():
     return objects
 
 
+def save_contact_sheet(character_id, renders, view_names, output_dir, suffix):
+    """Compose a labeled-by-order 4-style contact sheet using Blender-bundled NumPy."""
+    import numpy as np
+    columns = len(view_names)
+    rows = len(renders)
+    tile_width, tile_height = 300, 400
+    sheet = bpy.data.images.new(
+        f"WILDRUNE_{character_id}_{suffix}_CONTACT",
+        width=columns * tile_width, height=rows * tile_height, alpha=True
+    )
+    pixels = np.zeros((rows * tile_height, columns * tile_width, 4), dtype=np.float32)
+    pixels[:, :, 3] = 1.0
+    for row, style_number in enumerate(sorted(renders, key=int)):
+        for column, view_name in enumerate(view_names):
+            filename = renders[style_number][view_name]
+            source = bpy.data.images.load(os.path.join(output_dir, filename), check_existing=True)
+            source_pixels = np.asarray(source.pixels[:], dtype=np.float32).reshape(source.size[1], source.size[0], 4)
+            ys = np.linspace(0, source.size[1] - 1, tile_height).astype(np.int32)
+            xs = np.linspace(0, source.size[0] - 1, tile_width).astype(np.int32)
+            tile = source_pixels[ys[:, None], xs[None, :], :]
+            y0 = (rows - row - 1) * tile_height
+            x0 = column * tile_width
+            pixels[y0:y0 + tile_height, x0:x0 + tile_width, :] = tile
+    sheet.pixels.foreach_set(pixels.ravel())
+    filename = f"{character_id}_{suffix}_contact_sheet.png"
+    sheet.filepath_raw = os.path.join(output_dir, filename)
+    sheet.file_format = "PNG"
+    sheet.save()
+    bpy.data.images.remove(sheet)
+    return filename
+
 def build_character(character_id, gender_value, asset_root, output_dir):
     HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
     TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
@@ -450,6 +481,14 @@ def build_character(character_id, gender_value, asset_root, output_dir):
             character_id, index, frame_meshes, output_dir
         )
 
+    contact_sheets = {
+        "fullBody": save_contact_sheet(
+            character_id, renders, ("front", "side", "threequarter"), output_dir, "fullbody"
+        ),
+        "face": save_contact_sheet(
+            character_id, renders, ("front_face", "threequarter_face"), output_dir, "face"
+        ),
+    }
     blend_path = os.path.join(output_dir, f"{character_id}_dressed_inspection.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     return {
@@ -465,6 +504,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
             "skinMaterial": skin_name,
         },
         "hairStyleCount": len(hair_assets),
+        "contactSheets": contact_sheets,
         "sceneDiagnostics": {
             "afterBaseHumanAndRig": base_mesh_diagnostics,
             "afterFaceParts": face_mesh_diagnostics,

@@ -42,6 +42,8 @@ required = {
     "load lashes": 'add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")',
     "render three-quarter full body": '"threequarter":',
     "render three-quarter face": '"threequarter_face":',
+    "generate full-body contact sheet": 'save_contact_sheet(\n            character_id, renders, ("front", "side", "threequarter")',
+    "generate face contact sheet": 'character_id, renders, ("front_face", "threequarter_face")',
     "give each eye distinct sclera and iris meshes": 'sclera.name = f"WILDRUNE_EYE_{side.upper()}_SCLERA"',
     "keep the brown map on iris only": 'iris.data.materials.append(iris_material)',
     "generate four hairstyle options": '"elvs_french_braid_variation"',
