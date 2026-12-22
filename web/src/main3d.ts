@@ -552,34 +552,56 @@ async function boot(): Promise<void> {
     }
   }
 
-  function load(): void {
+  function clearInvalidSave(message: string): void {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw) as Record<string, unknown>;
-      const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
-      const valid = data.version === 1 && nums.every(v=>typeof v==="number" && Number.isFinite(v)) &&
-          (data.playerX as number)>=-10 && (data.playerX as number)<=10 &&
-          (data.playerZ as number)>=-10 && (data.playerZ as number)<=10 &&
-          Number.isInteger(data.wood) && (data.wood as number)>=0 && (data.wood as number)<=99 &&
-          Number.isInteger(data.stone) && (data.stone as number)>=0 && (data.stone as number)<=99 &&
-          Number.isInteger(data.collectedMask) && (data.collectedMask as number)>=0 && (data.collectedMask as number)<=7 &&
-          Number.isInteger(data.puzzleStep) && (data.puzzleStep as number)>=0 && (data.puzzleStep as number)<=3 &&
-          typeof data.puzzleStarted==="boolean" && typeof data.puzzleSolved==="boolean" &&
-          typeof data.runestoneRestored==="boolean";
-      if (!valid) {
-        localStorage.removeItem(SAVE_KEY);
-        showMessage("An invalid save was cleared. A fresh grove is ready.");
-        return;
-      }
-      game._wr_load_state(
-        data.playerX as number,data.playerZ as number,data.wood as number,data.stone as number,
-        data.collectedMask as number,data.puzzleStarted?1:0,data.puzzleStep as number,
-        data.puzzleSolved?1:0,data.runestoneRestored?1:0
-      );
+      localStorage.removeItem(SAVE_KEY);
     } catch {
-      try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage may be unavailable. */ }
-      showMessage("A damaged save was cleared. A fresh grove is ready.");
+      showMessage("Local storage is unavailable. The current session can continue, but the save could not be cleared.");
+      return;
+    }
+    showMessage(message);
+  }
+
+  function load(): void {
+    let raw: string | null;
+    try {
+      raw = localStorage.getItem(SAVE_KEY);
+    } catch {
+      showMessage("Local storage is unavailable. The grove will continue without a saved session.");
+      return;
+    }
+    if (!raw) return;
+
+    let data: Record<string, unknown>;
+    try {
+      data = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      clearInvalidSave("A damaged save was cleared. A fresh grove is ready.");
+      return;
+    }
+
+    const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
+    const valid = data.version === 1 && nums.every(v=>typeof v==="number" && Number.isFinite(v)) &&
+        (data.playerX as number)>=-10 && (data.playerX as number)<=10 &&
+        (data.playerZ as number)>=-10 && (data.playerZ as number)<=10 &&
+        Number.isInteger(data.wood) && (data.wood as number)>=0 && (data.wood as number)<=99 &&
+        Number.isInteger(data.stone) && (data.stone as number)>=0 && (data.stone as number)<=99 &&
+        Number.isInteger(data.collectedMask) && (data.collectedMask as number)>=0 && (data.collectedMask as number)<=7 &&
+        Number.isInteger(data.puzzleStep) && (data.puzzleStep as number)>=0 && (data.puzzleStep as number)<=2 &&
+        typeof data.puzzleStarted==="boolean" && typeof data.puzzleSolved==="boolean" &&
+        typeof data.runestoneRestored==="boolean";
+    if (!valid) {
+      clearInvalidSave("An invalid save was cleared. A fresh grove is ready.");
+      return;
+    }
+
+    const accepted = game._wr_load_state(
+      data.playerX as number,data.playerZ as number,data.wood as number,data.stone as number,
+      data.collectedMask as number,data.puzzleStarted?1:0,data.puzzleStep as number,
+      data.puzzleSolved?1:0,data.runestoneRestored?1:0
+    );
+    if (accepted !== 1) {
+      clearInvalidSave("The saved grove contains inconsistent progress and was cleared.");
     }
   }
   load();
