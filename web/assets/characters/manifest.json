@@ -10,14 +10,32 @@
   "runtimeContract": {
     "format": "glTF 2.0 binary (GLB)",
     "oneCompleteFilePerCharacter": true,
-    "requiredAnimations": ["idle", "walk", "run", "jump", "fall", "land"],
+    "requiredAnimations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "fall",
+      "land"
+    ],
     "requirements": [
       "Complete textured character with face, hair, body and fitted clothing",
       "Humanoid rig with stable skin weights and named root bone",
       "Animation clips embedded in the GLB",
       "Correct ground origin, scale and forward axis documented",
       "No missing textures, detached clothing, severe joint collapse or ground penetration",
-      "Mobile-appropriate mesh and texture budgets measured on target Android hardware"
+      "Mobile-appropriate mesh and texture budgets measured on target Android hardware",
+      "Expose WILDRUNE_SKIN and WILDRUNE_HAIR as separate named material slots for runtime appearance customization."
+    ],
+    "customizableMaterialSlots": [
+      {
+        "name": "WILDRUNE_SKIN",
+        "purpose": "Skin-tone customization"
+      },
+      {
+        "name": "WILDRUNE_HAIR",
+        "purpose": "Hair-color customization"
+      }
     ]
   },
   "characters": [
