@@ -46,7 +46,7 @@ Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, 
 - [ ] **Not started** — Main menu New Game, Continue disabled without save, Settings and Credits.
 - [ ] **Not started** — Character creation live preview, all options, confirm and persist.
 - [ ] **Not started** — Loading screen with real load stages/progress.
-- [ ] **Not started** — Objectives panel and next-objective compass/map marker.
+- [ ] **Done unverified** — Camera-relative objective compass and distance guidance in `web/index.html`, `web/styles.css`, and `web/src/main3d.ts`; static contract assertions added to `tests/runtime_progression_contract.mjs`; pending latest CI run and visual/on-device review.
 - [ ] **Not started** — Region transition card, completion screen and credits.
 - [ ] **Not started** — Settings for graphics/audio/controls/text size; music, effects and mute.
 - [ ] **Done unverified** — User-gesture audio unlock and procedural ambience/tones exist; footsteps/full environmental audio incomplete.

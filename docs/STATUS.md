@@ -27,6 +27,10 @@
 C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/jump presentation/interactions; gathering/glyph puzzle/runestone restoration/spirit logic; pause/resume; local save validation and movement autosave; graphics/audio settings; inventory panel; character selection and appearance logic; Blender/MPFB2 diagnostic pipeline; native, WASM, glyph, runtime and character-pipeline contracts.
 
 ## Visual inspection findings
+- Character toolchain run #24 completed successfully and produced dressed inspection images plus Blender scenes. Artifact `wildrune-dressed-character-inspections` is available from https://github.com/yzaeofficial/wild-rune/actions/runs/51109747809. The report correctly says `runtimeReady: false`.
+- Inspection of run #24 found hairstyle 1 rendered at tiny scale. CI diagnostics showed stale MPFB base-mesh bounds (height about 9.64) before the next variant updated them (height about 1.39). The pipeline now refreshes the dependency graph and reads evaluated mesh bounds before framing (commit `5ec71326a5e5f44b4cb7ec8138abe055030e3a96`); `tests/character_pipeline_contract.py` guards this (commit `01b3d66d9fa2ebabdf124b8a3f39809d00e7192a`). Run #26 is verifying this correction.
+- The face close-ups also show empty/dark eye sockets. CC0 MakeHuman system eye/eyebrow assets are now recorded as candidates in `docs/CHARACTER-ASSET-SOURCES.md` (commit `97ebf4ef44c6c7d99dd41f2f490a629939451b44`); they are not integrated yet.
+- Added a camera-relative objective compass and destination distance. It guides the player from remaining resources to the glyph console, runestone, and exit marker. Implementation: `web/index.html`, `web/styles.css`, `web/src/main3d.ts`; regression coverage in `tests/runtime_progression_contract.mjs`.
 - Run #20's dressed inspection images were not acceptable as final character art: full-body views cropped the head/feet, facial detail was basic, and the hair/clothing candidates did not yet match the supplied references. No character is approved.
 - Camera framing was corrected to fit portrait orthographic height in `scripts/characters/generate_dressed_inspections.py` (commit `ef70980b1fa0c6cab445b495afb7237b8f8a45d2`) and its regression contract updated (commit `a0c894482392bc1e24c5bd0eec3f90398b874657`). Run #321 passed all checks before the required missing-GLB gate: https://github.com/yzaeofficial/wild-rune/actions/runs/51108315562. The corrected renders still need visual inspection.
 
@@ -43,13 +47,15 @@ C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/ju
 
 ## Current task and next actions
 **Current task:** final character production, with Veiled Grove completion in parallel.
-1. Inspect latest character artifacts and improve Blender/MPFB2 authoring.
-2. Produce reference-matched male/female models, materials, rigs and required non-combat animations.
-3. Export optimized GLBs and validate skeleton, skinning, animation, named customization slots, budgets and licenses.
-4. Generate front/side/three-quarter contact sheets with idle/walk frames. Obtain owner approval for each; do not mark approved without reply.
-5. Keep current traveler in use until approval; continue region work independently.
-6. Complete Veiled Grove; then Forgotten Hollow and Ancient Reach, boundary saves and deterministic playthrough.
-7. Complete full save schema/migrations/checksum/backup, UI flow, credits and phone testing.
+1. Complete CI verification of evaluated-bounds framing and objective compass; inspect the new artifact for all variants.
+2. Add and validate facial assets (eyes, brows) before another character approval sheet.
+3. Inspect latest character artifacts and improve Blender/MPFB2 authoring.
+4. Produce reference-matched male/female models, materials, rigs and required animations.
+5. Export optimized GLBs and validate skeleton, skinning, animation, named customization slots, budgets and licenses.
+6. Generate front/side/three-quarter contact sheets with idle/walk frames. Obtain owner approval for each; do not mark approved without reply.
+7. Keep current traveler in use until approval; continue region work independently.
+8. Complete Veiled Grove; then Forgotten Hollow and Ancient Reach, boundary saves and deterministic playthrough.
+9. Complete full save schema/migrations/checksum/backup, UI flow, credits and phone testing.
 8. Deploy only at M1–M3 after checks pass. Reuse previews where possible; never deploy for small commits.
 
 ## Constraints
