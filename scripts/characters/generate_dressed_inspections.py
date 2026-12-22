@@ -196,7 +196,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
     rig.name = f"WILDRUNE_{character_id}_Rig"
 
     if character_id == "male":
-        hair_assets = ["cortu_short_messy_hair", "cortu_shaggy_green_hair"]
+        hair_assets = ["cortu_short_messy_hair", "culturalibre_hair_02"]
         clothing_assets = [
             ("elvs_crude_t-shirt_male", "Clothes", "WILDRUNE_MALE_TOP"),
             ("elvs_male_trouser_short_1", "Clothes", "WILDRUNE_MALE_SHORTS"),
