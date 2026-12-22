@@ -17,6 +17,16 @@ This file records candidate MakeHuman Community assets for the approved characte
 | Female shorts | `elvs_retro_girly_shorts1` | Pants 03 | CC-BY | Starting point for athletic shorts |
 | Footwear | Select after inspecting Shoes 02 | Shoes 02 | CC-BY | Candidate low shoes/sneakers; exact model must be inspected before selection |
 
+## Additional facial assets to evaluate
+
+| Character element | Candidate asset | Pack | License | Intended use |
+|---|---|---|---|---|
+| Eyeballs | `high-poly` | MakeHuman system assets | CC0 | Fit to the MPFB base mesh so both characters have complete visible eyes |
+| Eyebrow geometry | `eyebrow001` | MakeHuman system assets | CC0 | Evaluate for natural brow definition |
+| Eye material | `brown` or `lightblue` | System eye materials 01 | CC0 | Candidate eye texture; final color remains a character-design decision |
+
+The official MakeHuman Community system-assets pack lists eye meshes, eyebrow assets, eyelashes and teeth under CC0. Its system-eye-materials pack lists human eye materials under CC0. These are candidate sources only: geometry, material compatibility and fit must be verified in Blender before they are accepted. The current inspection renders visibly lack finished eyeballs, so face review is blocked until this is corrected.
+
 ## Source pages and downloads
 
 - Hair 01: https://static.makehumancommunity.org/assets/assetpacks/hair01.html
@@ -25,6 +35,9 @@ This file records candidate MakeHuman Community assets for the approved characte
   - Archive: https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip
 - Pants 03: https://static.makehumancommunity.org/assets/assetpacks/pants03.html
   - Archive: https://files.makehumancommunity.org/asset_packs/pants03/pants03_ccby.zip
+- MakeHuman system assets (CC0): https://www.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+  - Includes system eye meshes, eyebrows, eyelashes and teeth; use only the required facial assets after inspection.
+- System eye materials 01 (CC0): https://www.makehumancommunity.org/assets/assetpacks/system_eye_materials01.html
 - Shoes 02: https://static.makehumancommunity.org/assets/assetpacks/shoes02.html
   - Archive: https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip
 
