@@ -118,5 +118,5 @@ assert.ok(runtime.includes("footstepBuffer = audioContext.createBuffer") &&
   runtime.includes("ACTIVE_REGION.ambience.noiseLowpassHz") &&
   runtime.includes("ACTIVE_REGION.ambience.dripIntervalMs"),
   "Procedural footsteps and data-driven environmental ambience must be available without external audio assets.");
-assert.ok(runtime.includes("[1,2,3,4].some(style => !availableHairStyles.has(style))"),
+assert.ok(runtime.includes("[1,2,3,4].some(style=>!availableHairStyles.has(style))"),
   "The authored character runtime must validate every one of the four hairstyle slots.");
