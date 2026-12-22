@@ -40,4 +40,16 @@ const saveBlock = runtime.slice(saveStart, saveEnd);
 assert.ok(saveBlock.includes("autosaveElapsed=0") && saveBlock.includes("return false"),
   "A failed autosave must wait before retrying instead of writing every frame.");
 
-console.log("WILDRUNE restoration, settings and autosave contract passed.");
+assert.ok(html.includes('id="skin-button"') && html.includes('id="hair-button"'),
+  "The pause menu must expose skin and hair customization controls.");
+assert.ok(runtime.includes('const CHARACTER_KEY = "wildrune.character.v1"') &&
+  runtime.includes("skinPalette") && runtime.includes("hairPalette"),
+  "Character appearance preferences must use explicit skin and hair palettes.");
+assert.ok(runtime.includes("applyCharacterAppearance()") &&
+  runtime.includes('name:"wildrune_skin"') && runtime.includes('name:"wildrune_hair"'),
+  "Skin and hair choices must update the authored character material slots.");
+assert.ok(runtime.includes("skinIndex=(skinIndex+1)%skinPalette.length") &&
+  runtime.includes("hairIndex=(hairIndex+1)%hairPalette.length"),
+  "Customization controls must cycle through supported appearance options.");
+
+console.log("WILDRUNE restoration, settings, autosave and customization contract passed.");
