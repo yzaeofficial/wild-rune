@@ -619,6 +619,7 @@ async function boot(): Promise<void> {
       autosaveElapsed=0;
       storageWarningShown=false;
     } catch {
+      autosaveElapsed=0;
       if (!storageWarningShown) {
         showMessage("Local saving is unavailable in this browser session.");
         storageWarningShown=true;
