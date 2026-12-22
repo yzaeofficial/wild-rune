@@ -8,15 +8,15 @@
 
 | Area | Current check | Acceptance evidence | Current status |
 |---|---|---|---|
-| Native C++20 | CMake build and CTest | Build succeeds; all registered tests pass | Passed in workflow run #212 (tested commit `fcf80c3`) |
-| WebAssembly | Emscripten CMake build and Node smoke test | Module builds and exported gameplay behavior matches native expectations | Build passed in run #212; smoke test skipped after character gate failed |
-| TypeScript | Strict compile of legacy harness and 3D runtime | No type errors | Passed in run #212 (tested commit `fcf80c3`) |
-| Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #212 (tested commit `fcf80c3`) |
+| Native C++20 | CMake build and CTest | Build succeeds; all registered tests pass | Passed in workflow run #218 (tested commit `87bada8`) |
+| WebAssembly | Emscripten CMake build and Node smoke test | Module builds and exported gameplay behavior matches native expectations | Build passed in run #218; smoke test skipped after character gate failed |
+| TypeScript | Strict compile of legacy harness and 3D runtime | No type errors | Passed in run #218 (tested commit `87bada8`) |
+| Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #218 (tested commit `87bada8`) |
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection is covered; browser interruption and storage-denial tests remain pending |
-| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #212 |
+| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #218 |
 | Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
-| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #212 failed at character asset gate; native tests, glyph contract, WebAssembly build, TypeScript checks and browser bundle passed |
+| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at character asset gate; native tests, glyph contract, WebAssembly build, TypeScript checks and browser bundle passed |
 
 ## Manual Android validation
 
@@ -25,7 +25,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Landscape startup and orientation recovery.
 - [ ] Joystick movement, camera orbit, pinch zoom, jump, sprint, contextual interaction.
 - [ ] Multi-touch pointer cancellation and controls after app switching.
-- [ ] HUD legibility, safe areas, touch target spacing and menu navigation.
+- [ ] HUD legibility, safe areas, touch target spacing and menu navigation.\n- [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
 - [ ] Character selection/customization and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Audio unlock after user gesture; mute and volume settings.
