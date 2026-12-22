@@ -46,6 +46,7 @@ const ui = {
   character: required<HTMLButtonElement>("character-button"),
   skin: required<HTMLButtonElement>("skin-button"),
   hair: required<HTMLButtonElement>("hair-button"),
+  hairStyle: required<HTMLButtonElement>("hair-style-button"),
   jump: required<HTMLButtonElement>("jump-button"),
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
@@ -525,9 +526,10 @@ async function boot(): Promise<void> {
   ];
   let skinIndex = 1;
   let hairIndex = 0;
+  let hairStyleIndex = 0;
   try {
     const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
-      {version?:unknown;gender?:unknown;skin?:unknown;hair?:unknown} | null;
+      {version?:unknown;gender?:unknown;skin?:unknown;hair?:unknown;hairStyle?:unknown} | null;
     if (savedCharacter?.version === 1) {
       if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) {
         characterGender=savedCharacter.gender;
@@ -536,12 +538,32 @@ async function boot(): Promise<void> {
           (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
       if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 &&
           (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
+      if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 &&
+          (savedCharacter.hairStyle as number)<2) hairStyleIndex=savedCharacter.hairStyle as number;
     }
   } catch {
     // Invalid or unavailable appearance preferences use the approved defaults.
   }
   const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
   const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
+  const hairStyleMeshes = characterImport.meshes.filter(mesh =>
+    /^WILDRUNE_HAIR_STYLE_[12]$/i.test(mesh.name)
+  );
+  const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
+    Number(mesh.name.match(/_(\\d+)$/)?.[1] ?? 0)
+  ));
+  if (!availableHairStyles.has(1) || !availableHairStyles.has(2)) {
+    throw new Error("The selected WILDRUNE character must include two authored hairstyle variants.");
+  }
+  function applyHairStyle(): void {
+    hairStyleMeshes.forEach(mesh=>{
+      const styleNumber=Number(mesh.name.match(/_(\\d+)$/)?.[1] ?? 0);
+      mesh.setEnabled(styleNumber===hairStyleIndex+1);
+    });
+    ui.hairStyle.textContent="Hair style: " + (hairStyleIndex+1);
+  }
+  applyHairStyle();
+
   const runtimeSkeleton = characterImport.skeletons.find(skeleton => skeleton.bones.length >= 50);
   if (!runtimeSkeleton) {
     throw new Error("The selected WILDRUNE character is missing its humanoid rig.");
@@ -585,8 +607,9 @@ async function boot(): Promise<void> {
     ui.character.textContent = "Character: " + (characterGender === "female" ? "Female" : "Male");
     ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
     ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
+    applyHairStyle();
     try {
-      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex}));
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
     } catch {
       showMessage("Appearance changed for this session; this browser could not save it.");
     }
@@ -928,7 +951,7 @@ async function boot(): Promise<void> {
     }
     characterGender=characterGender==="male"?"female":"male";
     try {
-      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex}));
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
     } catch {
       showMessage("The character choice could not be saved in this browser.");
       return;
@@ -946,6 +969,15 @@ async function boot(): Promise<void> {
     hairIndex=(hairIndex+1)%hairPalette.length;
     applyCharacterAppearance();
     showMessage("Hair color changed to " + hairPalette[hairIndex].label + ".");
+  });
+  ui.hairStyle.addEventListener("click",()=>{
+    hairStyleIndex=(hairStyleIndex+1)%2;
+    applyHairStyle();
+    try {
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
+    } catch {
+      showMessage("Hair style changed for this session; this browser could not save it.");
+    }
   });
   ui.restart.addEventListener("click",()=>{
     game._wr_reset();
