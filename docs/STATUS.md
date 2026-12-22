@@ -27,7 +27,9 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 - Gathering, glyph puzzle, runestone progression, and save/load wired through WebAssembly.
 - Character import contract requires authored male/female GLBs with skinned meshes, humanoid skeletons, and idle/walk/run/jump/fall/land animation clips. No rejected primitive traveler fallback.
 - Blender 4.2.3 + MPFB2 headless toolchain successfully generates diagnostic male/female base meshes and front/side/rear renders.
-- Runestone restoration now includes an implementation batch for sprouting vegetation and staged growth animation (commit `42e77aa4f6ee93a565d59c6e9a68739e0683801f`); CI verification is pending.
+- Runestone restoration includes instanced sprouting vegetation and staged growth animation (commit `42e77aa4f6ee93a565d59c6e9a68739e0683801f`).
+- Restoration instance typing was corrected in commit `9c6109c146987380fdd3abd8436d0fbcd5aa7cfc`; run #184 subsequently passed strict TypeScript checks and browser bundling.
+- Local save validation now rejects fractional/out-of-range resource and puzzle values and clears malformed/invalid saves with player-facing recovery feedback (commit `b234108c6c0f3b68d8be98d1e6b036703608adc2`).
 
 ## Current verified evidence
 
@@ -35,7 +37,9 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 - The artifact contains male/female diagnostic Blender files, GLBs, and six inspection renders.
 - Visual inspection confirms the diagnostic meshes are bald, untextured base humans. They are not final characters and must not enter the runtime.
 - The separate build previously reached and failed the intentional final-character-asset gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet authored.
-- A new restoration-growth code commit is awaiting a fresh build/test result. Do not claim it passes until the corresponding workflow run is inspected.
+- Workflow run [#51028214197](https://github.com/yzaeofficial/wild-rune/actions/runs/51028214197) on commit `9c6109c146987380fdd3abd8436d0fbcd5aa7cfc` passed native build/tests, WebAssembly build, strict TypeScript checks, and browser bundling.
+- The same run failed at the required character asset gate because the final male/female GLBs are absent; WebAssembly smoke tests were skipped after that failure.
+- The save-recovery update `b234108c6c0f3b68d8be98d1e6b036703608adc2` has not yet received a fresh CI result.
 
 ## Remaining implementation work
 
@@ -65,4 +69,4 @@ Multiplayer, accounts, cloud saves, monetization, procedural infinite worlds, la
 
 ## Current next action
 
-Continue the character asset integration pipeline while progressing independent required systems. Inspect every generated artifact, run CI after each implementation batch, and keep this status synchronized with the active branch.
+Produce the two final authored character assets without bypassing the asset gate. In parallel, continue gameplay completion and add automated persistence/integration coverage. Run CI against each implementation batch and publish no preview until all required gates pass.
