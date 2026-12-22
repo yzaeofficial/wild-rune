@@ -3,7 +3,7 @@
 Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, **Blocked**, **Not started**. A code foundation is not full feature acceptance.
 
 ## Repository and engineering
-- [x] **Done with evidence** — Current code is on `feature/v1-completion`; all branches and open PRs checked. Open PRs #2/#3 remain on older gate branches and were not merged. Last code-verified checkpoint SHA `99510b846c66c9fde00e3722755d98a40651da09`; see `docs/STATUS.md`.
+- [x] **Done with evidence** — Current code is on `feature/v1-completion`; all branches and open PRs checked. Open PRs #2/#3 remain on older gate branches and were not merged. Last code-verified checkpoint SHA `9cc1a93b7c4dff66fe11d81162db551adbb9b22b`; see `docs/STATUS.md`.
 - [x] **Done with evidence** — Native C++ build and both CTest suites pass, including `wildrune_world_tests`; run #362: https://github.com/yzaeofficial/wild-rune/actions/runs/51151373158.
 - [x] **Done with evidence** — Glyph puzzle contract passes, run #362; `tests/glyph_puzzle_contract.mjs`.
 - [x] **Done with evidence** — Runtime progression contract passes, run #362; `tests/runtime_progression_contract.mjs`.
@@ -14,6 +14,7 @@ Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, 
 - [x] **Done with evidence** — Main menu actions, save-gated Continue, New Game reset, Settings and Credits; `tests/main_menu_contract.mjs`, build #366: https://github.com/yzaeofficial/wild-rune/actions/runs/51153505978.
 - [x] **Done with evidence** — Character creation entry and persistent model/skin/hair/hairstyle controls; same contract and build #366. Final GLB customization still awaits authored assets.
 - [x] **Done with evidence** — Text size, high-contrast settings and color-independent resource cues; `tests/accessibility_contract.mjs`, build #366.
+- [x] **Done with evidence** — Staged loading screen with gameplay-core, scene, traveler and ready milestones; `tests/loading_contract.mjs`, build #368: https://github.com/yzaeofficial/wild-rune/actions/runs/51154074084.
 - [ ] **Not started** — Fixed-seed Playwright playthrough from New Game to credits with boundary save/reload; the current WASM smoke covers core progression but not the browser UI.
 
 ## Characters

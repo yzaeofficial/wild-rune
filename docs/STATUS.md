@@ -2,9 +2,9 @@
 
 ## Latest verified checkpoint (2026-12-23)
 
-**Code-verified checkpoint:** 99510b846c66c9fde00e3722755d98a40651da09.
+**Code-verified checkpoint:** 9cc1a93b7c4dff66fe11d81162db551adbb9b22b.
 
-- Build #366 tested this exact commit. Native build and both CTest suites passed; glyph and runtime progression contracts passed; Emscripten build, strict TypeScript, Babylon bundle and the expanded WASM smoke test passed. The smoke test completed all three region puzzle types, restoration and transitions, round-tripped both region boundaries and the completed save, and rejected a corrupted save without changing the prior 45-word state. The build then stopped at the intentional missing authored-character gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet present. [Build #366](https://github.com/yzaeofficial/wild-rune/actions/runs/51153505978).
+- Build #368 tested this exact commit. Native build and both CTest suites passed; glyph and runtime progression contracts passed; Emscripten build, strict TypeScript, Babylon bundle and the expanded WASM smoke test passed. The smoke test completed all three region puzzle types, restoration and transitions, round-tripped both region boundaries and the completed save, and rejected a corrupted save without changing the prior 45-word state. The build then stopped at the intentional missing authored-character gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet present. [Build #368](https://github.com/yzaeofficial/wild-rune/actions/runs/51154074084).
 - Character toolchain #36 tests commit dee2dfe61d7d02a2c6dc68618a4f5f0161e9a0f7 and is still generating the final face-cycle inspection scenes and contact sheets. Blender/MPFB2 setup, asset downloads and both script contracts passed; render generation is still in progress and has not produced an artifact at this checkpoint.
 - Run #31 remains the latest completed visual evidence: [character inspection artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51139340797/artifacts/17583282845). It proves four hairstyles per character and the first eye-geometry pass, but the eyes appeared too dark; the second face cycle is not yet visually verified.
 - The C++20 WorldCore and versioned `wr2_*` WebAssembly interface are now present. The headless three-region progression test and region-manifest contract pass; main menu, character creation and accessibility contracts also pass in run #366. The browser runtime still renders only the Veiled Grove; scene switching/unload, region-specific visual puzzles and frontend full-world save integration remain unfinished.
@@ -125,8 +125,8 @@ C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/ju
 
 ## Interface evidence (2026-12-23)
 
-- Main menu has New Game, Continue (enabled only for a valid save), Settings and Credits. Character creation exposes model, skin tone, hair color and hairstyle controls using the existing persistent appearance settings.
-- Accessibility settings support Standard/Large text and persistent high-contrast mode. Resource HUD markers use distinct shapes and accessible names. The new menu and accessibility contracts pass in build #366; this does not constitute a visual phone test.
+- Main menu has New Game, Continue (enabled only for a valid save), Settings and Credits. Character creation exposes model, skin tone, hair color and hairstyle controls using the existing persistent appearance settings. A staged loading screen reports gameplay-core, scene, traveler and ready milestones.
+- Accessibility settings support Standard/Large text and persistent high-contrast mode. Resource HUD markers use distinct shapes and accessible names. The menu and accessibility contracts pass in build #366; loading-stage contract passes in build #368. These automated checks do not constitute a visual phone test.
 
 ## Current task and next actions
 **Current task:** verify the second face cycle and contact sheets, while wiring the tested multi-region core into the Babylon runtime.
