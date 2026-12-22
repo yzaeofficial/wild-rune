@@ -53,6 +53,9 @@ jobs:
       - name: Verify glyph puzzle clue and gameplay sequence
         run: node tests/glyph_puzzle_contract.mjs
 
+      - name: Verify restoration and graphics settings contracts
+        run: node tests/runtime_progression_contract.mjs
+
       - name: Configure WebAssembly build
         run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 
