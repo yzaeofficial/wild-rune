@@ -9,7 +9,7 @@ script = Path("scripts/characters/generate_dressed_inspections.py").read_text(en
 
 required = {
     "camera bounds use the supplied frame meshes": "for obj in mesh_objects",
-    "camera bounds do not depend on viewport visibility state": 'if obj.type == "MESH"\\n        for corner in obj.bound_box',
+    "camera bounds do not depend on viewport visibility state": 'if obj.type == "MESH"\n        for corner in obj.bound_box',
     "include a front face close-up": '"front_face":',
     "include a side face close-up": '"side_face":',
     "emit per-variant frame diagnostics": '"INSPECTION_FRAME:"',
