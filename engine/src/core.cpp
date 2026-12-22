@@ -243,6 +243,20 @@ bool GameCore::load_state(const SaveData& data) {
         return false;
     }
 
+    // Resource flags and inventory counts must describe the same game state.
+    // Restoration is the only valid state in which collected resources have
+    // already been consumed.
+    const int expected_wood = (data.collected_mask & 0x01) != 0 ? 1 : 0;
+    const int expected_stone = ((data.collected_mask & 0x02) != 0 ? 1 : 0) +
+                               ((data.collected_mask & 0x04) != 0 ? 1 : 0);
+    if (data.runestone_restored != 0) {
+        if (data.wood != 0 || data.stone != 0) {
+            return false;
+        }
+    } else if (data.wood != expected_wood || data.stone != expected_stone) {
+        return false;
+    }
+
     player_x_ = std::clamp(data.player_x, -kWorldLimit, kWorldLimit);
     player_z_ = std::clamp(data.player_z, -kWorldLimit, kWorldLimit);
     wood_ = data.wood;
