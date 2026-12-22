@@ -38,6 +38,10 @@ Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and I
 
 - Build #353 tested commit `3f76d983564834713b8f902628bf5e7d0ef075ad`. Native C++/WASM compilation succeeded; strict TypeScript stopped on two pre-existing integration errors exposed by the multi-region manifest: a stale `woodMesh` shadow reference after resource meshes moved to a map, and a TypeScript 7.1 unsafe `Object.fromEntries` cast for `REGION_BY_ID`. Both are corrected in the next commit; rerun the complete workflow before accepting the fixes.
 
+## Character pipeline contract correction (2026-12-23)
+
+- Character toolchain #34 (commit `3d8677ff057b454cf239dd5b4f1f926bc0365bc2`) compiled the updated Blender script but stopped on two static assertions that searched for literal left/right object names. The implementation intentionally builds those names from the side identifier; the contract now checks the actual naming expressions instead. Run #35 is still processing the earlier contact-sheet commit; the next character-toolchain run will verify the corrected contract and render script.
+
 ## Current implementation state and active queue
 
 - A local-only development character fallback was added in web/src/devCharacter.ts; it requires query DEV_CHARACTER_FALLBACK=1 on localhost/127.0.0.1/::1. Deployed hosts do not enable it, and the authored GLB release gate remains unchanged. CI #339 passes source compile/contracts and fails only on absent final GLBs.
