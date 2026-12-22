@@ -9,6 +9,7 @@ on:
       - ".github/workflows/character-toolchain.yml"
       - "scripts/characters/generate_mpfb_prototypes.py"
       - "scripts/characters/generate_dressed_inspections.py"
+      - "tests/character_pipeline_contract.py"
 
 permissions:
   contents: read
