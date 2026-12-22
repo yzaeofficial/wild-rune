@@ -155,9 +155,9 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     scene.camera = camera
     camera_data.type = "ORTHO"
     views = {
-        "front": (Vector((0.0, -1.0, 0.0)), target, height * 1.18),
-        "side": (Vector((1.0, 0.0, 0.0)), target, height * 1.18),
-        "rear": (Vector((0.0, 1.0, 0.0)), target, height * 1.18),
+        "front": (Vector((0.0, -1.0, 0.0)), target, None),
+        "side": (Vector((1.0, 0.0, 0.0)), target, None),
+        "rear": (Vector((0.0, 1.0, 0.0)), target, None),
         "front_face": (
             Vector((0.0, -1.0, 0.0)),
             Vector((target.x, target.y, maximum.z - height * 0.13)),
@@ -169,6 +169,11 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
             height * 0.38,
         ),
     }
+    # Blender's orthographic scale is the camera-frame width. Fit the actual
+    # projected mesh bounds for each full-body angle, including the portrait
+    # frame's narrower horizontal extent. This avoids relying on height alone,
+    # which can crop broad hair/clothing silhouettes or waste most of a frame.
+    aspect = scene.render.resolution_x / scene.render.resolution_y
     print(
         "INSPECTION_FRAME:",
         json.dumps({
@@ -182,9 +187,19 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     )
     outputs = {}
     for view_name, (direction, view_target, ortho_scale) in views.items():
-        camera_data.ortho_scale = ortho_scale
         camera.location = view_target + direction * (height * 3.0)
         camera.rotation_euler = (view_target - camera.location).to_track_quat("-Z", "Y").to_euler()
+        if ortho_scale is None:
+            camera_rotation = camera.rotation_euler.to_quaternion()
+            inverse_rotation = camera_rotation.inverted()
+            projected = [
+                inverse_rotation @ (point - view_target)
+                for point in corners
+            ]
+            projected_width = max(point.x for point in projected) - min(point.x for point in projected)
+            projected_height = max(point.y for point in projected) - min(point.y for point in projected)
+            ortho_scale = max(projected_width, projected_height * aspect) * 1.12
+        camera_data.ortho_scale = max(ortho_scale, 0.01)
         filename = f"{character_id}_hair{style_number}_{view_name}.png"
         scene.render.filepath = os.path.join(output_dir, filename)
         bpy.ops.render.render(write_still=True)
