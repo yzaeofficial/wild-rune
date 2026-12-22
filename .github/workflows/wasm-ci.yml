@@ -112,6 +112,42 @@ jobs:
           retention-days: 7
 
 
+  commit-generated-lockfile:
+    needs: build-and-test
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feature/v1-completion'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout lockfile branch
+        uses: actions/checkout@v6
+        with:
+          ref: feature/v1-completion
+
+      - name: Download generated npm lockfile
+        id: lockfile
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: wildrune-npm-lockfile
+          path: generated-lock
+
+      - name: Commit lockfile when changed
+        if: steps.lockfile.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test -s generated-lock/package-lock.json
+          cp generated-lock/package-lock.json package-lock.json
+          if git diff --quiet -- package-lock.json; then
+            echo "Committed npm lockfile is already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "build: commit reproducible npm dependency lock"
+          git push origin HEAD:refs/heads/feature/v1-completion
+
   publish-preview:
     needs: build-and-test
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality' || github.ref == 'refs/heads/feature/character-reference-rebuild'
