@@ -22,6 +22,9 @@ assert.ok(runtime.includes("fireflies.forEach(mote=>mote.mesh.isVisible=false)")
 assert.ok(html.includes('id="close-puzzle-button"') && runtime.includes("ui.closePuzzle.addEventListener"),
   "The glyph console must be closable and reopenable without losing puzzle progress.");
 
+assert.ok(html.includes('id="audio-button"') && runtime.includes("function startAmbientAudio()") && runtime.includes("function playTone(") && runtime.includes("audioContext.createBuffer") && runtime.includes("audioEnabled=!audioEnabled"),
+  "Ambient audio, interaction tones, and a persistent audio toggle must be available.");
+
 assert.ok(html.includes('id="graphics-button"'),
   "The pause menu must expose the graphics quality control.");
 assert.ok(runtime.includes('let graphicsQuality: GraphicsQuality = "balanced"'),
