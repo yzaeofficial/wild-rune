@@ -550,14 +550,14 @@ async function boot(): Promise<void> {
     /^WILDRUNE_HAIR_STYLE_[12]$/i.test(mesh.name)
   );
   const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
-    Number(mesh.name.match(/_(\\d+)$/)?.[1] ?? 0)
+    Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0)
   ));
   if (!availableHairStyles.has(1) || !availableHairStyles.has(2)) {
     throw new Error("The selected WILDRUNE character must include two authored hairstyle variants.");
   }
   function applyHairStyle(): void {
     hairStyleMeshes.forEach(mesh=>{
-      const styleNumber=Number(mesh.name.match(/_(\\d+)$/)?.[1] ?? 0);
+      const styleNumber=Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0);
       mesh.setEnabled(styleNumber===hairStyleIndex+1);
     });
     ui.hairStyle.textContent="Hair style: " + (hairStyleIndex+1);
