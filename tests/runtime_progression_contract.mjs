@@ -78,4 +78,16 @@ assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
   runtime.includes("ui.closeInventory.focus()") && runtime.includes("ui.inventory.focus()"),
   "Inventory must show progression state, suspend gameplay input, and support keyboard dismissal with focus return.");
 
+assert.ok(html.includes('id="objective-compass-arrow"') && html.includes('id="objective-distance"'),
+  "The objective panel must expose a compass and destination distance.");
+assert.ok(runtime.includes("const relativeBearing = Math.atan2(destinationDx,destinationDz)-cameraYaw") &&
+  runtime.includes('ui.objectiveArrow.style.transform = "rotate("') &&
+  runtime.includes('ui.objectiveDistance.textContent = destinationDistance.toFixed(1) + " m"'),
+  "The objective compass must point toward the current destination relative to the camera and show distance.");
+assert.ok(runtime.includes("const remainingStoneNodes = [") &&
+  runtime.includes("destinationX = 8.5") && runtime.includes("destinationX = 8"),
+  "Objective guidance must advance from remaining resources to the console, runestone and exit marker.");
+assert.ok(styles.includes(".objective-guidance") && styles.includes(".objective-compass i"),
+  "The objective compass must have a visible responsive presentation.");
+
 console.log("WILDRUNE restoration, settings, autosave, inventory and customization contract passed.");
