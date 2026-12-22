@@ -102,3 +102,12 @@ assert.ok(runtime.includes("createDevCharacter(scene, player)") &&
   runtime.includes("Development mannequin active. This is not release art.") &&
   runtime.includes("if (!DEV_CHARACTER_FALLBACK_ENABLED && !runtimeSkeleton)"),
   "The fallback must remain dev-only while release skeleton validation stays mandatory.");
+
+assert.ok(runtime.includes('import { REGION_BY_ID } from "./regions"') &&
+  runtime.includes('const ACTIVE_REGION = REGION_BY_ID["veiled-grove"]') &&
+  runtime.includes("ACTIVE_REGION.terrain.pathPoints") &&
+  runtime.includes("ACTIVE_REGION.vegetation.treeSpots") &&
+  runtime.includes("ACTIVE_REGION.resourceNodes") &&
+  runtime.includes("ACTIVE_REGION.runestone.position") &&
+  runtime.includes("ACTIVE_REGION.spiritSpawns[0]"),
+  "The Veiled Grove builder must consume its region manifest rather than duplicate scene coordinates.");

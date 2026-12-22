@@ -24,9 +24,11 @@ import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
 import { createDevCharacter, type DevCharacterController } from "./devCharacter";
+import { REGION_BY_ID } from "./regions";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
+const ACTIVE_REGION = REGION_BY_ID["veiled-grove"];
 const SAVE_KEY = "wildrune.grove.save.v1";
 const SETTINGS_KEY = "wildrune.settings.v1";
 const CHARACTER_KEY = "wildrune.character.v1";
@@ -272,16 +274,19 @@ async function boot(): Promise<void> {
   runeGlow.emissiveColor = new Color3(0.12, 0.65, 0.52);
 
   function terrainHeight(x:number,z:number):number {
-    const broad = Math.sin(x * 0.34 + z * 0.16) * Math.cos(z * 0.31) * 0.14;
-    const ridge = Math.sin((x - z) * 0.22) * 0.055;
-    const detail = Math.sin((x + z) * 1.12) * Math.cos(z * 1.47) * 0.026;
+    const profile = ACTIVE_REGION.terrain.height;
+    const broad = Math.sin(x * profile.broadX + z * profile.broadZ) *
+      Math.cos(z * profile.ridgeFrequency * 1.4) * profile.broadAmplitude;
+    const ridge = Math.sin((x - z) * profile.ridgeFrequency) * profile.ridgeAmplitude;
+    const detail = Math.sin((x + z) * profile.detailX) *
+      Math.cos(z * profile.detailZ) * profile.detailAmplitude;
     return broad + ridge + detail;
   }
 
-  const ground = MeshBuilder.CreateGround("grove terrain", {
-    width: 24,
-    height: 24,
-    subdivisions: 40
+  const ground = MeshBuilder.CreateGround(ACTIVE_REGION.name + " terrain", {
+    width: ACTIVE_REGION.terrain.width,
+    height: ACTIVE_REGION.terrain.depth,
+    subdivisions: ACTIVE_REGION.terrain.subdivisions
   }, scene);
   ground.material = groundMat;
   ground.receiveShadows = true;
@@ -303,13 +308,9 @@ async function boot(): Promise<void> {
     ground.setVerticesData(VertexBuffer.ColorKind, terrainColors, false, 4);
   }
 
-  const pathPoints = [
-    new Vector3(-8, 0.025, 6), new Vector3(-6, 0.025, 5),
-    new Vector3(-4, 0.025, 4), new Vector3(-2, 0.025, 2.7),
-    new Vector3(0, 0.025, 1.4), new Vector3(2, 0.025, 0.2),
-    new Vector3(4.5, 0.025, -0.5), new Vector3(6.2, 0.025, -1.7),
-    new Vector3(8, 0.025, -3)
-  ];
+  const pathPoints = ACTIVE_REGION.terrain.pathPoints.map(
+    point => new Vector3(point.x,0.025,point.z)
+  );
   const pathLeft:Vector3[] = [];
   const pathRight:Vector3[] = [];
   pathPoints.forEach((point,index)=>{
@@ -365,12 +366,8 @@ async function boot(): Promise<void> {
   branchBase.position.y = -30;
 
   const obstacles: Array<{x:number; z:number; radius:number}> = [];
-  const treeSpots = [
-    [-10,-8],[-8,-3],[-10,1],[-7,10],[-4,9],[-1,10],[2,9],[5,9],[9,8],
-    [10,4],[9,1],[10,-7],[6,-9],[2,-8],[-3,-7],[-9,-10],[-5,-2],[7,5],
-    [-1,5],[3,6],[-10,6],[10,-10],[5,-5],[-6,1],[0,-10],[8,-5]
-  ];
-  treeSpots.forEach(([x,z], index) => {
+  const treeSpots = ACTIVE_REGION.vegetation.treeSpots;
+  treeSpots.forEach(({x,z}, index) => {
     const trunk = trunkBase.createInstance("tree trunk " + index);
     trunk.position.set(x, 1.1, z);
     trunk.scaling.set(0.82 + (index % 3) * 0.12, 0.85 + (index % 4) * 0.12, 0.82 + (index % 2) * 0.16);
@@ -410,8 +407,8 @@ async function boot(): Promise<void> {
   const mossBase = MeshBuilder.CreateSphere("moss patch source", { diameter:0.8, segments:8 }, scene);
   mossBase.material = mossMat;
   mossBase.position.y = -30;
-  const rockSpots = [[-6,3],[-2,7],[2,7],[6,3],[-9,-5],[8,6],[4,-8],[-5,-9],[9,-2]];
-  rockSpots.forEach(([x,z], index) => {
+  const rockSpots = ACTIVE_REGION.vegetation.rockOutcrops;
+  rockSpots.forEach(({x,z}, index) => {
     const rock = rockBase.createInstance("mossy rock " + index);
     rock.position.set(x, 0.24, z);
     rock.scaling.set(1.1 + (index % 3) * 0.25, 0.55 + (index % 2) * 0.2, 0.85);
@@ -456,7 +453,11 @@ async function boot(): Promise<void> {
 
   // The route marker appears only after the Veiled Grove is restored.
   const routeMarkerRoot = new TransformNode("next region route marker", scene);
-  routeMarkerRoot.position.set(8.5, terrainHeight(8.5,-7.2), -7.2);
+  routeMarkerRoot.position.set(
+    ACTIVE_REGION.exitPoint.x,
+    terrainHeight(ACTIVE_REGION.exitPoint.x,ACTIVE_REGION.exitPoint.z),
+    ACTIVE_REGION.exitPoint.z
+  );
   const routePillarLeft = box("route marker left pillar", new Vector3(0.28,2.15,0.32), new Vector3(0,0,0), stoneMat);
   routePillarLeft.parent=routeMarkerRoot;
   routePillarLeft.position.set(-0.78,1.08,0);
@@ -482,10 +483,15 @@ async function boot(): Promise<void> {
   // Ruined stones frame the old altar.
   box("broken altar left", new Vector3(0.55,2.3,0.65), new Vector3(7.1,1.15,-3.5), stoneMat);
   box("broken altar right", new Vector3(0.55,1.8,0.65), new Vector3(8.9,0.9,-3.5), stoneMat);
+  const runestonePosition = ACTIVE_REGION.runestone.position;
   const runeBase = MeshBuilder.CreateCylinder("ancient runestone", {
     height:2.65, diameterTop:0.78, diameterBottom:1.0, tessellation:6
   }, scene);
-  runeBase.position.set(8,1.3,-3);
+  runeBase.position.set(
+    runestonePosition.x,
+    terrainHeight(runestonePosition.x,runestonePosition.z)+1.3,
+    runestonePosition.z
+  );
   runeBase.material = stoneMat;
   runeBase.receiveShadows = true;
   const runeFace = box("rune inscription", new Vector3(0.09,1.25,0.12), new Vector3(8,1.5,-2.48), runeGlow);
@@ -496,36 +502,41 @@ async function boot(): Promise<void> {
   runeLight.range = 7;
 
   // The glyph console is a distinct, readable landmark.
+  const puzzlePosition = ACTIVE_REGION.puzzles[0].position;
   const consoleBase = MeshBuilder.CreateBox("glyph console", {width:1.25,height:0.5,depth:0.9}, scene);
-  consoleBase.position.set(4.5,0.28,-0.5);
+  consoleBase.position.set(puzzlePosition.x,terrainHeight(puzzlePosition.x,puzzlePosition.z)+0.28,puzzlePosition.z);
   consoleBase.material = stoneMat;
   const glyphPlate = MeshBuilder.CreateBox("glyph plate", {width:0.72,height:0.06,depth:0.56}, scene);
-  glyphPlate.position.set(4.5,0.58,-0.5);
+  glyphPlate.position.set(puzzlePosition.x,terrainHeight(puzzlePosition.x,puzzlePosition.z)+0.58,puzzlePosition.z);
   glyphPlate.material = goldMat;
 
   const resourceMeshes = new Map<number, Mesh>();
-  const woodMesh = MeshBuilder.CreateCylinder("fallen wood", {
-    height:1.25, diameter:0.34, tessellation:7
-  }, scene);
-  woodMesh.rotation.z = Math.PI / 2;
-  woodMesh.position.set(-4.5,0.18,5.5);
-  woodMesh.material = barkMat;
-  resourceMeshes.set(1, woodMesh);
-
-  [[-1.5,2.5],[1.5,0.5]].forEach(([x,z], index) => {
-    const stone = MeshBuilder.CreateIcoSphere("gather stone " + index, {radius:0.42,subdivisions:1},scene);
-    stone.position.set(x,0.32,z);
+  const woodNodes = ACTIVE_REGION.resourceNodes.filter(node=>node.kind==="wood");
+  const stoneNodes = ACTIVE_REGION.resourceNodes.filter(node=>node.kind==="stone");
+  woodNodes.forEach(node=>{
+    const woodMesh = MeshBuilder.CreateCylinder(node.id, {
+      height:1.25, diameter:0.34, tessellation:7
+    }, scene);
+    woodMesh.rotation.z = Math.PI / 2;
+    woodMesh.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.18,node.position.z);
+    woodMesh.material = barkMat;
+    resourceMeshes.set(node.targetId,woodMesh);
+  });
+  stoneNodes.forEach(node=>{
+    const stone = MeshBuilder.CreateIcoSphere(node.id,{radius:0.42,subdivisions:1},scene);
+    stone.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.32,node.position.z);
     stone.scaling.set(1.2,0.8,1);
     stone.material = stoneMat;
-    resourceMeshes.set(index + 2, stone);
+    resourceMeshes.set(node.targetId,stone);
   });
 
   const spiritMat = new StandardMaterial("woodland spirit glow", scene);
   spiritMat.diffuseColor = new Color3(0.65,0.9,0.78);
   spiritMat.emissiveColor = new Color3(0.22,0.7,0.52);
   spiritMat.alpha = 0.82;
-  const spirit = MeshBuilder.CreateSphere("woodland spirit", {diameter:0.72,segments:10},scene);
-  spirit.position.set(0,1.4,7);
+  const spiritSpawn = ACTIVE_REGION.spiritSpawns[0];
+  const spirit = MeshBuilder.CreateSphere(spiritSpawn.id, {diameter:0.72,segments:10},scene);
+  spirit.position.set(spiritSpawn.position.x,spiritSpawn.height,spiritSpawn.position.z);
   spirit.material = spiritMat;
   const spiritLight = new PointLight("spirit soft light", spirit.position.clone(), scene);
   spiritLight.diffuse = new Color3(0.32,0.85,0.65);
@@ -573,12 +584,8 @@ async function boot(): Promise<void> {
   sproutBloomBase.position.y = -30;
   type RestorationInstance = ReturnType<Mesh["createInstance"]>;
   const restorationPlants: Array<{stem:RestorationInstance; bloom:RestorationInstance; x:number; z:number; groundY:number; phase:number}> = [];
-  const sproutSpots = [
-    [-5.8,3.2],[-3.4,6.3],[-1.1,5.6],[1.6,4.6],[3.2,2.4],
-    [5.3,1.8],[6.4,-0.2],[2.8,-3.5],[-2.8,-2.5],[-6.1,-1.2],
-    [-7.1,4.6],[0.2,8.0],[4.1,6.2],[7.0,-5.0]
-  ];
-  sproutSpots.forEach(([x,z],index)=>{
+  const sproutSpots = ACTIVE_REGION.restoration.sproutSpots;
+  sproutSpots.forEach(({x,z},index)=>{
     const stem=sproutStemBase.createInstance("restored sprout stem "+index);
     const bloom=sproutBloomBase.createInstance("restored sprout bloom "+index);
     const groundY=terrainHeight(x,z);
@@ -661,7 +668,7 @@ async function boot(): Promise<void> {
   const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
     Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0)
   ));
-  if (!availableHairStyles.has(1) || !availableHairStyles.has(2)) {
+  if ([1,2,3,4].some(style=>!availableHairStyles.has(style))) {
     throw new Error("The selected WILDRUNE character must include four hairstyle variants.");
   }
   function applyHairStyle(): void {
