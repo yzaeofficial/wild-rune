@@ -249,14 +249,14 @@ def build_character(character_id, gender_value, asset_root, output_dir):
     for index, asset_name in enumerate(hair_assets, start=1):
         hair = add_asset(HumanService, asset_root, asset_name, body, "Hair")
         hair.name = f"WILDRUNE_HAIR_STYLE_{index}"
-        rename_object_materials(hair, "WILDRUNE_HAIR", (0.055, 0.045, 0.04))
+        rename_object_materials(hair, "WILDRUNE_HAIR", (0.018, 0.016, 0.014))
         hair_objects.append(hair)
 
     clothing_objects = []
     for asset_name, asset_type, object_name in clothing_assets:
         clothing = add_asset(HumanService, asset_root, asset_name, body, asset_type)
         clothing.name = object_name
-        color = (0.035, 0.045, 0.042) if "SHOES" not in object_name else (0.78, 0.78, 0.74)
+        color = (0.012, 0.012, 0.014) if "SHOES" not in object_name else (0.78, 0.78, 0.74)
         rename_object_materials(clothing, object_name + "_MATERIAL", color)
         clothing_objects.append(clothing)
 
