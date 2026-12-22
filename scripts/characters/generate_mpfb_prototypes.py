@@ -13,7 +13,7 @@ import sys
 import bpy
 import addon_utils
 
-addon_utils.enable("mpfb", default_set=True, persistent=False)
+addon_utils.enable("bl_ext.user_default.mpfb", default_set=True, persistent=False)
 
 
 def dynamic_import(absolute_package_str, key):
