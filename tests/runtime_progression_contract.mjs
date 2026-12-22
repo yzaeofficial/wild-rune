@@ -42,6 +42,9 @@ assert.ok(saveBlock.includes("autosaveElapsed=0") && saveBlock.includes("return 
 
 assert.ok(html.includes('id="skin-button"') && html.includes('id="hair-button"'),
   "The pause menu must expose skin and hair customization controls.");
+const styles = readFileSync(new URL("../web/styles.css", import.meta.url), "utf8");
+assert.ok(styles.includes("max-height:calc(100% - 8px)") && styles.includes("overflow-y:auto"),
+  "The pause menu must remain scrollable on short landscape screens.");
 assert.ok(runtime.includes('const CHARACTER_KEY = "wildrune.character.v1"') &&
   runtime.includes("skinPalette") && runtime.includes("hairPalette"),
   "Character appearance preferences must use explicit skin and hair palettes.");
