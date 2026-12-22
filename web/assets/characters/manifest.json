@@ -25,7 +25,8 @@
       "Correct ground origin, scale and forward axis documented",
       "No missing textures, detached clothing, severe joint collapse or ground penetration",
       "Mobile-appropriate mesh and texture budgets measured on target Android hardware",
-      "Expose WILDRUNE_SKIN and WILDRUNE_HAIR as separate named material slots for runtime appearance customization."
+      "Expose WILDRUNE_SKIN and WILDRUNE_HAIR as separate named material slots for runtime appearance customization.",
+      "Include two named, independently toggleable hairstyle nodes per character: WILDRUNE_HAIR_STYLE_1 and WILDRUNE_HAIR_STYLE_2."
     ],
     "customizableMaterialSlots": [
       {
@@ -36,7 +37,8 @@
         "name": "WILDRUNE_HAIR",
         "purpose": "Hair-color customization"
       }
-    ]
+    ],
+    "requiredHairStyleVariants": 2
   },
   "characters": [
     {
