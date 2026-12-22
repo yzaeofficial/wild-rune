@@ -7,7 +7,7 @@ const manifestPath = process.argv[3];
 if (!assetDir || !manifestPath) {
   throw new Error("Usage: node tests/character_assets.mjs <asset-directory> <manifest-path>");
 }
-const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 assert.equal(manifest.status, "authored-assets-present", "Character manifest must declare authored assets before validation can pass.");
 assert.deepEqual(manifest.characters.map(item => item.id), ["male", "female"]);
 
@@ -40,7 +40,7 @@ for (const character of manifest.characters) {
   console.log(character.id + ": " + bytes.length + " bytes, " + animationNames.size + " animation clips");
 }
 
-const runtime = await readFile(new URL("../web/src/main3d.ts", import.meta.url), "utf8");
+const runtime = readFileSync(new URL("../web/src/main3d.ts", import.meta.url), "utf8");
 assert.ok(runtime.includes("wildrune_male.glb"));
 assert.ok(runtime.includes("wildrune_female.glb"));
 assert.ok(!runtime.includes("traveler_body.glb"));
