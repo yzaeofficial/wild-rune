@@ -380,6 +380,9 @@ async function boot(): Promise<void> {
   routeLight.diffuse=new Color3(0.30,0.82,0.68);
   routeLight.intensity=0;
   routeLight.range=5;
+  shadows.addShadowCaster(routePillarLeft);
+  shadows.addShadowCaster(routePillarRight);
+  shadows.addShadowCaster(routeLintel);
 
   // Ruined stones frame the old altar.
   box("broken altar left", new Vector3(0.55,2.3,0.65), new Vector3(7.1,1.15,-3.5), stoneMat);
