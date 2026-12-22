@@ -29,7 +29,8 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Character selection/customization and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Audio unlock after user gesture; mute and volume settings.
-- [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.\n- [ ] Restart after local storage access is denied; the session should reset without an uncaught exception.
+- [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.
+- [ ] Restart after local storage access is denied; the session should reset without an uncaught exception.
 - [ ] Sustained frame-time/FPS, memory, thermal behavior and graphics setting comparisons.
 - [ ] No blocking errors in browser console; no missing assets or failed network requests.
 
