@@ -1,6 +1,6 @@
 # WILDRUNE — Game Design
 
-**Status:** Gate 0 proposal; not yet approved for implementation  
+**Status:** Approved compact single-player scope; implementation is in progress. This document is the design baseline, not evidence that every listed feature is implemented.  
 **Date:** 2026-12-21  
 **Target:** Android mobile browser
 
@@ -130,7 +130,7 @@ The slice should implement only one type. Other puzzle types are proposals and m
 
 ## 9. Controls
 
-Proposed touch-first layout:
+Confirmed touch-first layout:
 - Left thumb: virtual movement stick.
 - Right thumb: drag to orbit the camera.
 - One primary contextual action button, shown only when a valid interaction is nearby.
@@ -139,7 +139,7 @@ Proposed touch-first layout:
 
 Touch targets should be at least 44–48 CSS pixels, with safe spacing. Avoid relying on multi-finger gestures for core actions. Prevent browser zoom and pull-to-refresh only within the game surface and without breaking accessibility or browser navigation. Use viewport dynamic-height units and safe-area insets. Start audio only after a user gesture.
 
-Exact controls remain open until the user chooses among virtual stick, tap-to-move, or hybrid movement during Gate 0 review.
+Confirmed: use the left virtual joystick for camera-relative movement, smooth third-person follow camera with right-side drag orbit, plus jump, sprint, and contextual interaction. Babylon.js remains the current runtime prototype; Android performance validation is still required.
 
 ## 10. Save points and interruption behavior
 
