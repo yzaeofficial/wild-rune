@@ -1383,7 +1383,7 @@ async function boot(): Promise<void> {
   const playerPosition=new Vector3(-8,0,6);
   player.position.copyFrom(playerPosition);
   shadows.addShadowCaster(runeBase);
-  shadows.addShadowCaster(woodMesh);
+  resourceMeshes.forEach(mesh => shadows.addShadowCaster(mesh));
   shadows.addShadowCaster(spirit);
   scene.onBeforeRenderObservable.add(()=>{
     const now=performance.now();

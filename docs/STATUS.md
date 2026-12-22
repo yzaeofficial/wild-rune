@@ -34,6 +34,10 @@ Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and I
 
 - Build #344 (commit 324a490) and #345 (commit 598de0f) both passed native CTest and glyph checks, then failed only on a whitespace-sensitive runtime contract assertion for the four hairstyle check. The implementation expression has no spaces around `=>`; the contract now matches the actual expression. Run #347 is queued against the test-only correction commit; verify before treating the workflow as green.
 
+## CI build #353 findings (2026-12-23)
+
+- Build #353 tested commit `3f76d983564834713b8f902628bf5e7d0ef075ad`. Native C++/WASM compilation succeeded; strict TypeScript stopped on two pre-existing integration errors exposed by the multi-region manifest: a stale `woodMesh` shadow reference after resource meshes moved to a map, and a TypeScript 7.1 unsafe `Object.fromEntries` cast for `REGION_BY_ID`. Both are corrected in the next commit; rerun the complete workflow before accepting the fixes.
+
 ## Current implementation state and active queue
 
 - A local-only development character fallback was added in web/src/devCharacter.ts; it requires query DEV_CHARACTER_FALLBACK=1 on localhost/127.0.0.1/::1. Deployed hosts do not enable it, and the authored GLB release gate remains unchanged. CI #339 passes source compile/contracts and fails only on absent final GLBs.

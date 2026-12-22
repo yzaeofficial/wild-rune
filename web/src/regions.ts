@@ -426,5 +426,8 @@ export function validateRegionDefinitions(
 validateRegionDefinitions();
 
 export const REGION_BY_ID: Readonly<Record<RegionId, RegionDefinition>> = Object.freeze(
-  Object.fromEntries(REGION_DEFINITIONS.map(region => [region.id, region])) as Record<RegionId, RegionDefinition>
+  REGION_DEFINITIONS.reduce((byId, region) => {
+    byId[region.id] = region;
+    return byId;
+  }, {} as Record<RegionId, RegionDefinition>)
 );
