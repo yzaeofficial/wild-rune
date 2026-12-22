@@ -391,67 +391,43 @@ async function boot(): Promise<void> {
     fireflies.push({mesh:mote,x,y:0.8+(i%4)*0.32,z,phase:i*0.83});
   }
 
-  // Load a reviewed, rigged human traveler. The separate garment and hair GLBs
-  // share the body's exact 53-bone bind pose and are rebound to one runtime skeleton.
-  const player = new TransformNode("traveler root", scene);
+  // Load one complete, authored WILDRUNE character asset. The old traveler
+  // assembly is retired; there is deliberately no primitive or legacy fallback.
+  const player = new TransformNode("wildrune player root", scene);
   let importedAnimationGroups: AnimationGroup[] = [];
   let activeImportedAnimation: AnimationGroup | null = null;
 
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
-  const bodyImport = await SceneLoader.ImportMeshAsync("", assetRoot, "traveler_body.glb", scene);
-  const bodySkeleton = bodyImport.skeletons.find(skeleton => skeleton.bones.length === 53);
-  if (!bodySkeleton) {
-    throw new Error("Traveler body is missing the expected 53-bone humanoid rig.");
+  const requestedCharacter = new URLSearchParams(window.location.search).get("character");
+  const characterFile = requestedCharacter === "female"
+    ? "wildrune_female.glb"
+    : "wildrune_male.glb";
+  const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
+  const runtimeSkeleton = characterImport.skeletons.find(skeleton => skeleton.bones.length >= 50);
+  if (!runtimeSkeleton) {
+    throw new Error("The selected WILDRUNE character is missing its humanoid rig.");
   }
-  const runtimeSkeleton = bodySkeleton as NonNullable<typeof bodySkeleton>;
-  const bodyBoneNames = runtimeSkeleton.bones.map(bone => bone.name);
-  if (bodyBoneNames[0]?.toLowerCase() !== "root") {
-    throw new Error("Traveler rig has an unexpected root bone.");
+  if (!characterImport.meshes.some(mesh => mesh.getTotalVertices() > 0 && mesh.skeleton)) {
+    throw new Error("The selected WILDRUNE character has no skinned render mesh.");
   }
+  const characterRoots = new Set(
+    [...characterImport.meshes, ...characterImport.transformNodes].filter(node => !node.parent)
+  );
+  characterRoots.forEach(root => {
+    root.parent = player;
+    if ("receiveShadows" in root) (root as Mesh).receiveShadows = true;
+    if (root instanceof Mesh) shadows.addShadowCaster(root);
+  });
 
-  function attachRiggedPart(imported: typeof bodyImport, label: string): void {
-    const partSkeleton = imported.skeletons.find(skeleton => skeleton.bones.length === bodyBoneNames.length);
-    if (!partSkeleton) {
-      throw new Error("Traveler " + label + " is missing its shared humanoid skeleton.");
-    }
-    for (let index = 0; index < bodyBoneNames.length; index++) {
-      if (partSkeleton.bones[index]?.name !== bodyBoneNames[index]) {
-        throw new Error("Traveler " + label + " uses a different skeleton at bone " + index + ".");
-      }
-    }
-
-    let skinnedMeshes = 0;
-    for (const mesh of imported.meshes) {
-      if (mesh.getTotalVertices() === 0) continue;
-      if (!mesh.skeleton) {
-        throw new Error("Traveler " + label + " contains an unskinned render mesh: " + mesh.name);
-      }
-      // All part GLBs were checked against the body's inverse-bind matrices in CI.
-      mesh.skeleton = runtimeSkeleton;
-      mesh.receiveShadows = true;
-      shadows.addShadowCaster(mesh);
-      skinnedMeshes++;
-    }
-    if (skinnedMeshes === 0) {
-      throw new Error("Traveler " + label + " contains no skinned render meshes.");
-    }
-
-    const roots = new Set([...imported.meshes, ...imported.transformNodes].filter(node => !node.parent));
-    roots.forEach(root => { root.parent = player; });
-  }
-
-  attachRiggedPart(bodyImport, "body");
-  importedAnimationGroups = bodyImport.animationGroups;
+  importedAnimationGroups = characterImport.animationGroups;
   const requiredAnimations = ["idle", "walk", "run", "jump", "fall", "land"];
   for (const name of requiredAnimations) {
     if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
-      throw new Error("Traveler animation is missing the required '" + name + "' clip.");
+      throw new Error("WILDRUNE character is missing the required '" + name + "' animation.");
     }
   }
 
-  // The controller already simulates vertical jump motion on the player root.
-  // Remove only the GLB root-translation tracks for airborne clips to avoid
-  // applying the same vertical displacement twice. Bone rotations remain intact.
+  // The controller owns vertical jump displacement; remove duplicate root tracks.
   for (const group of importedAnimationGroups) {
     const clipName = group.name.toLowerCase();
     if (clipName === "jump" || clipName === "fall" || clipName === "land") {
@@ -470,22 +446,10 @@ async function boot(): Promise<void> {
     }
   }
 
-  const characterParts: Array<[string, string]> = [
-    ["traveler_hair.glb", "hair"],
-    ["traveler_coat.glb", "coat"],
-    ["traveler_pants.glb", "trousers"],
-    ["traveler_boots.glb", "boots"]
-  ];
-  // Load sequentially to avoid a large concurrent decode/texture spike on mobile.
-  for (const [file, label] of characterParts) {
-    const imported = await SceneLoader.ImportMeshAsync("", assetRoot, file, scene);
-    attachRiggedPart(imported, label);
-  }
-
   function playImportedAnimation(kind: string): void {
     const next = importedAnimationGroups.find(group => group.name.toLowerCase() === kind.toLowerCase());
     if (!next) {
-      throw new Error("Traveler animation '" + kind + "' is not available.");
+      throw new Error("WILDRUNE character animation '" + kind + "' is not available.");
     }
     if (next === activeImportedAnimation) return;
     activeImportedAnimation?.stop();
