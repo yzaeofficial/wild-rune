@@ -8,16 +8,16 @@
 
 | Area | Current check | Acceptance evidence | Current status |
 |---|---|---|---|
-| Native C++20 | CMake build and CTest | Build succeeds; all registered tests pass | Passed in workflow run #218 (tested commit `87bada8`) |
+| Native C++20 | CMake build and CTest | Build succeeds; all registered tests pass | Passed in workflow run #284 (tested commit `87bada8`) |
 | WebAssembly | Emscripten CMake build and Node smoke test | Module builds and exported gameplay behavior matches native expectations | Build passed in run #218; smoke test skipped after character gate failed |
 | TypeScript | Strict compile of legacy harness and 3D runtime | No type errors | Passed in run #218 (tested commit `87bada8`) |
 | Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #218 (tested commit `87bada8`) |
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection and movement-autosave source contracts are covered; browser interruption, storage-denial and device persistence tests remain pending |
-| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #218 |
-| Runtime progression/settings/customization/audio | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals, graphics/audio preferences, autosave, appearance controls and audio synthesis hooks | Restoration, restart, settings, appearance and optional audio remain consistent | Passed in workflow run #277 through strict TypeScript and browser bundling; final character gate remains blocked |
+| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #284 |
+| Runtime progression/settings/customization/audio | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals, graphics/audio preferences, autosave, appearance controls and audio synthesis hooks | Restoration, restart, settings, appearance and optional audio remain consistent | Passed in workflow run #284 through strict TypeScript and browser bundling; final character gate remains blocked |
 | Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
-| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | The latest workflow run #277 passed native tests, glyph and runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It failed only at the intentional missing-character-asset gate, so no preview was published. The runtime contract now includes audio controls and synthesis checks. |
+| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | The latest workflow run #284 passed native tests, glyph and runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It failed only at the intentional missing-character-asset gate, so no preview was published. The runtime contract now includes audio controls and synthesis checks. |
 
 ## Manual Android validation
 
