@@ -1,5 +1,43 @@
 # WILDRUNE v1 Status
 
+## Latest verified checkpoint (2026-12-23)
+
+**Branch head at checkpoint:** 28eda65a019b33d7cf61c4c48dfdec2eb6835f4d.
+
+- Build #339, exact commit 28eda65a019b33d7cf61c4c48dfdec2eb6835f4d: native build/CTest, glyph contract, runtime contract, Emscripten/WASM build, npm install, strict TypeScript compile, browser bundle, and WASM smoke all passed. The release pipeline then stopped at the intentional missing-authored-character gate; browser artifact upload and preview were skipped. [Run #339](https://github.com/yzaeofficial/wild-rune/actions/runs/51135629929).
+- Build #338 on parent 2885575919d11e9cfba89ed9652329b7aca1e885 also passed through WASM smoke and stopped at the same required GLB gate. [Run #338](https://github.com/yzaeofficial/wild-rune/actions/runs/51133370509).
+- Character toolchain #28 ran on exact commit 2885575919d11e9cfba89ed9652329b7aca1e885 and completed successfully. [Run #28](https://github.com/yzaeofficial/wild-rune/actions/runs/51133370018). [Dressed inspection artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51133370018/artifacts/17579243265) (35,090,922 bytes). [Base prototype artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51133370018/artifacts/17579698790).
+- The diagnostic contact sheet contains full-body, rear, side, front-face and side-face renders for two hair candidates on both characters. The render framing fix is visually verified; no character is accepted.
+- The older build run #333 (ID 51122125835, SHA f725a458a84e70e906a85e99c6f93ed65a0ca2d9) was cancelled during Emscripten SDK installation. It is not character diagnostics evidence; use run #28 for that purpose.
+
+## Run #28 face and scene diagnosis (recorded before face changes)
+
+Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and INSPECTION_FRAME log entries.
+
+1. **No eye or facial-part geometry is authored.** The male base scene contains only WILDRUNE_male_BaseMesh (19,158 vertices) parented to WILDRUNE_male_Rig. No Eyes, Eyebrows, Eyelashes or Teeth mesh is present. The generator adds hair and clothes only; it never calls MPFB2's supported body-part asset loader for eyes/brows/lashes.
+2. **The body material is flattened after rig creation.** The body is later assigned a single WILDRUNE_SKIN material by rename_object_materials(body,...). That helper clears all original material slots and adds one flat Principled BSDF material. This removes the skin material detail needed for a finished face.
+3. **Face morphology is still default.** The generator sets gender, age, muscle, weight and height only; it does not set eye, nose, jaw, cheek, brow or other face targets. This explains the generic facial silhouette. It does not independently prove whether every dark eye pixel is a cavity versus a material issue; the missing separate eye mesh is definitive.
+4. **The female build inherits a stale male hair object.** After building male then calling clear_scene(), the female afterBaseHumanAndRig diagnostics still contain WILDRUNE_HAIR_STYLE_1 (832 vertices, parent null) from the male scene. This is a scene-cleanup defect. Female hair is also duplicated/renamed as WILDRUNE_HAIR_STYLE_1.001 in the dressed scene, so the hairstyle name contract needs exact cleanup.
+5. The body dimensions and camera frame heights are now stable (male 1.3941 m, female 1.4920 m in diagnostic coordinates), confirming the evaluated-bounds camera correction. This is a framing result only, not art acceptance.
+
+**Conclusion:** the empty-looking eyes are primarily caused by absent separate eye geometry; the flat replacement skin material and untuned default face targets further reduce face quality. These findings were recorded before changing any face or eye assets. First face-fix cycle will add MPFB2-fitted eye/brow/lash assets and restore a detailed skin material; second cycle is reserved for render-driven corrections. Do not exceed two face-fix cycles in this pass.
+
+## Current implementation state and active queue
+
+- A local-only development character fallback was added in web/src/devCharacter.ts; it requires query DEV_CHARACTER_FALLBACK=1 on localhost/127.0.0.1/::1. Deployed hosts do not enable it, and the authored GLB release gate remains unchanged. CI #339 passes source compile/contracts and fails only on absent final GLBs.
+- Character production continues with face cycle 1, hair variants, cleanup and evidence renders. Final GLBs, nine required animation clips, runtime deformation and owner visual approval remain open.
+- Region work can proceed using the explicit local-only fallback. No non-local or release build may use that mannequin.
+- docs/PERFORMANCE-BUDGET.md defines initial engineering ceilings; CI enforcement and phone measurement are still open.
+- docs/ATTRIBUTIONS.md records the presently selected candidate asset sources and attribution obligations. No NC/ND/SA term is accepted for the current selected character assets; any newly proposed asset with such terms must be parked until owner license review.
+
+### Open decisions/questions (defaults)
+
+- **Vercel hosting allowance/plan not verified.** Default: use the existing plan only; do not upgrade or incur fees. Verify the owner's current plan before M1.
+- **Face design defaults:** use natural brown eyes with visible sclera/iris/pupil and restrained clearcoat; preserve user-approved concept face silhouettes. No new facial design theme or skin-tone idealization is assumed.
+- **Character visuals:** owner contact-sheet approval is required before either character is marked accepted; development proceeds without waiting.
+- **Phone evidence:** owner tests on Infinix SMART 20 Android 16; every device/browser not reported remains untested.
+
+
 **Updated:** 2026-12-23  
 **Active work branch:** `feature/v1-completion`  
 **Base:** `feature/character-reference-rebuild` at `3b0331338e1f767bacbfb3ca410b980668b79e35`

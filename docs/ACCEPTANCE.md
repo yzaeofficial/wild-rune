@@ -10,13 +10,16 @@ Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, 
 - [x] **Done with evidence** — Emscripten build and Node WASM smoke pass, run #311; `tests/wasm_smoke.mjs`.
 - [x] **Done with evidence** — Strict TypeScript check and browser bundle pass, run #311; `.github/workflows/wasm-ci.yml`.
 - [x] **Done with evidence** — Node 26.13.0, Babylon.js core/loaders 9.40.0, esbuild 0.28.2 and TypeScript 7.1.2 are pinned in `package.json`/`package-lock.json`; CI uses `npm ci`; run #325 passes through browser bundling: https://github.com/yzaeofficial/wild-rune/actions/runs/51109134916. Emscripten 7.0.5 is pinned in `.github/workflows/wasm-ci.yml`; Blender 4.2.3 and MPFB2 commit `30c159e4632ce72a6c0c6ec9650987cf432608cc` are pinned in `.github/workflows/character-toolchain.yml`.
-- [ ] **Not started** — CI triangle/draw-call/texture/asset/build-size budgets; PERFORMANCE-BUDGET.md absent.
+- [ ] **Not started** — CI triangle/draw-call/texture/asset/build-size budget enforcement; initial ceilings documented in docs/PERFORMANCE-BUDGET.md.
 - [ ] **Not started** — Fixed-seed Playwright playthrough from New Game to credits with boundary save/reload.
 
 ## Characters
-- [x] **Done with evidence** — Blender 4.2.3 and MPFB2 headless pipeline passes and generates diagnostic inspection scenes, run #20: https://github.com/yzaeofficial/wild-rune/actions/runs/51091348991.
+
+- [x] **Done with evidence** — Run #28 scene diagnosis recorded before face changes: no separate eye/brow/lash/teeth meshes; body material flattened; face morphology untuned; stale male hair object leaks into female build. See STATUS.md run #28 diagnosis and the run #28 diagnostics artifact.
+- [x] **Done with evidence** — Blender 4.2.3 and pinned MPFB2 headless pipeline generates diagnostic inspection scenes, run #28 on SHA 2885575919d11e9cfba89ed9652329b7aca1e885: https://github.com/yzaeofficial/wild-rune/actions/runs/51133370018; artifact: https://github.com/yzaeofficial/wild-rune/actions/runs/51133370018/artifacts/17579243265.
 - [ ] **Blocked** — Final male GLB with accepted face, hair, clothes, textures, rig and required clips (idle, walk, run, jump, fall, land, gather, interact, puzzle_use); `wildrune_male.glb` absent; run #311 fails at authored asset gate.
 - [ ] **Blocked** — Final female GLB with accepted face, hair, clothes, textures, rig and required clips (idle, walk, run, jump, fall, land, gather, interact, puzzle_use); `wildrune_female.glb` absent; run #311 fails at authored asset gate.
+- [x] **Done with evidence** — Local-only development mannequin fallback is gated by explicit DEV_CHARACTER_FALLBACK=1 and loopback hostname; web/src/devCharacter.ts, web/src/main3d.ts, tests/runtime_progression_contract.mjs; TypeScript/contracts passed in build #339. It cannot run on deployed hosts and does not bypass the authored GLB release gate.
 - [ ] **Done unverified** — Existing model/skin/hair/hairstyle selection logic in `web/src/main3d.ts`; final model integration and complete options absent.
 - [ ] **Not started** — 3 face presets, 4–6 hairstyles, 2–4 clothing sets, 2 accessories, 3–4 skin tones and 4–6 hair colors fully implemented.
 - [ ] **Pending my approval** — Approve male contact sheet (front/side/three-quarter; idle/walk frames); final sheet not yet generated.

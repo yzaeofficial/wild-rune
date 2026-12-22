@@ -3,7 +3,9 @@
 Work in order. Parallel work may proceed while character production is underway. Commit meaningful tasks with passing relevant checks. No deployments outside M1–M3.
 
 ## 1. Final character production
-- [ ] Inspect latest CI inspection artifacts and current Blender/MPFB2 scripts.
+- [x] Inspect latest CI inspection artifacts and current Blender/MPFB2 scripts; run #28 on SHA 2885575919d11e9cfba89ed9652329b7aca1e885, including scene diagnostics and visual contact sheet.
+- [x] Record face/eye root cause before edits; see STATUS.md run #28 diagnosis.
+- [x] Add explicit local-only development mannequin so region implementation can proceed; commit 28eda65a019b33d7cf61c4c48dfdec2eb6835f4d, verified by build #339.
 - [ ] Finish reference-matched male/female face, hair, clothing, shoes, accessories, materials and textures.
 - [ ] Implement v1 options: 3–4 skin tones, 4–6 hair colors, 4–6 hairstyles, 3 face presets, 2–4 clothing sets, 2 accessories.
 - [ ] Author/verify idle, walk, run, jump, land, gather, interact and puzzle-use animations; no combat clips.
