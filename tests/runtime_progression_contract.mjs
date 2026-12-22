@@ -32,8 +32,12 @@ assert.ok(runtime.includes("autosaveElapsed>=8") &&
   "Meaningful player movement must be autosaved during active play.");
 assert.ok(runtime.includes("lastSavedX=playerX") && runtime.includes("lastSavedZ=playerZ"),
   "A successful save must update the autosave movement baseline.");
-const saveBlock = runtime.slice(runtime.indexOf("function save(): void"), runtime.indexOf("function removeSave(): boolean"));
-assert.ok(saveBlock.includes("autosaveElapsed=0"),
+const saveStart = runtime.indexOf("function save(): boolean");
+const saveEnd = runtime.indexOf("function removeSave(): boolean", saveStart);
+assert.ok(saveStart >= 0 && saveEnd > saveStart,
+  "The save implementation must remain discoverable for autosave contract checks.");
+const saveBlock = runtime.slice(saveStart, saveEnd);
+assert.ok(saveBlock.includes("autosaveElapsed=0") && saveBlock.includes("return false"),
   "A failed autosave must wait before retrying instead of writing every frame.");
 
 console.log("WILDRUNE restoration, settings and autosave contract passed.");
