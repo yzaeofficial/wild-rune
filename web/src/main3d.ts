@@ -27,6 +27,7 @@ type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const SAVE_KEY = "wildrune.grove.save.v1";
 const SETTINGS_KEY = "wildrune.settings.v1";
+const CHARACTER_KEY = "wildrune.character.v1";
 const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
@@ -41,6 +42,8 @@ const ui = {
   resume: required<HTMLButtonElement>("resume-button"),
   restart: required<HTMLButtonElement>("restart-button"),
   graphics: required<HTMLButtonElement>("graphics-button"),
+  skin: required<HTMLButtonElement>("skin-button"),
+  hair: required<HTMLButtonElement>("hair-button"),
   jump: required<HTMLButtonElement>("jump-button"),
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
@@ -507,6 +510,32 @@ async function boot(): Promise<void> {
   const characterFile = requestedCharacter === "female"
     ? "wildrune_female.glb"
     : "wildrune_male.glb";
+  const skinPalette = [
+    {label:"Light",color:new Color3(0.88,0.69,0.55)},
+    {label:"Natural",color:new Color3(0.68,0.45,0.32)},
+    {label:"Warm",color:new Color3(0.48,0.29,0.20)},
+    {label:"Deep",color:new Color3(0.28,0.16,0.12)}
+  ];
+  const hairPalette = [
+    {label:"Dark",color:new Color3(0.055,0.045,0.04)},
+    {label:"Chestnut",color:new Color3(0.24,0.105,0.055)},
+    {label:"Ash",color:new Color3(0.34,0.31,0.27)},
+    {label:"Blonde",color:new Color3(0.62,0.43,0.19)}
+  ];
+  let skinIndex = 1;
+  let hairIndex = 0;
+  try {
+    const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
+      {version?:unknown;skin?:unknown;hair?:unknown} | null;
+    if (savedCharacter?.version === 1) {
+      if (Number.isInteger(savedCharacter.skin) && (savedCharacter.skin as number)>=0 &&
+          (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
+      if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 &&
+          (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
+    }
+  } catch {
+    // Invalid or unavailable appearance preferences use the approved defaults.
+  }
   const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
   const runtimeSkeleton = characterImport.skeletons.find(skeleton => skeleton.bones.length >= 50);
   if (!runtimeSkeleton) {
@@ -515,6 +544,34 @@ async function boot(): Promise<void> {
   if (!characterImport.meshes.some(mesh => mesh.getTotalVertices() > 0 && mesh.skeleton)) {
     throw new Error("The selected WILDRUNE character has no skinned render mesh.");
   }
+  function applyCharacterAppearance(): void {
+    const slots = [
+      {name:"wildrune_skin",color:skinPalette[skinIndex].color},
+      {name:"wildrune_hair",color:hairPalette[hairIndex].color}
+    ];
+    for (const mesh of characterImport.meshes) {
+      const source = mesh.material;
+      if (!source) continue;
+      const slot = slots.find(item => source.name.toLowerCase() === item.name);
+      if (!slot) continue;
+      const customized = source.clone(source.name + "_customized");
+      if (!customized) continue;
+      if (customized instanceof PBRMaterial) customized.albedoColor = slot.color.clone();
+      else if (customized instanceof StandardMaterial) customized.diffuseColor = slot.color.clone();
+      else continue;
+      mesh.material = customized;
+    }
+    ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
+    ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
+    try {
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,skin:skinIndex,hair:hairIndex}));
+    } catch {
+      showMessage("Appearance changed for this session; this browser could not save it.");
+    }
+  }
+
+  applyCharacterAppearance();
+
   const characterRoots = new Set(
     [...characterImport.meshes, ...characterImport.transformNodes].filter(node => !node.parent)
   );
@@ -841,6 +898,16 @@ async function boot(): Promise<void> {
     graphicsQuality=graphicsQualities[(currentIndex+1)%graphicsQualities.length];
     applyGraphicsQuality();
     showMessage("Graphics quality set to " + graphicsQuality + ".");
+  });
+  ui.skin.addEventListener("click",()=>{
+    skinIndex=(skinIndex+1)%skinPalette.length;
+    applyCharacterAppearance();
+    showMessage("Skin tone changed to " + skinPalette[skinIndex].label + ".");
+  });
+  ui.hair.addEventListener("click",()=>{
+    hairIndex=(hairIndex+1)%hairPalette.length;
+    applyCharacterAppearance();
+    showMessage("Hair color changed to " + hairPalette[hairIndex].label + ".");
   });
   ui.restart.addEventListener("click",()=>{
     game._wr_reset();
