@@ -99,19 +99,87 @@ assert.equal(game._wr_runestone_restored(), 1);
 assert.equal(game._wr_collected_mask(), 7);
 
 
+
+function worldWalkTo(targetId) {
+  const targetX = game._wr2_target_x(targetId);
+  const targetZ = game._wr2_target_z(targetId);
+  for (let step = 0; step < 800; step += 1) {
+    const dx = targetX - game._wr2_player_x();
+    const dz = targetZ - game._wr2_player_z();
+    const distance = Math.hypot(dx, dz);
+    if (distance <= 1.35) return;
+    game._wr2_move(dx / distance, dz / distance, 0.1);
+  }
+  assert.fail("WASM v2 player did not reach target " + targetId);
+}
+function worldGather(count) {
+  for (let target = 1; target <= count; target += 1) {
+    worldWalkTo(target);
+    assert.equal(game._wr2_interact(target), 1, "region resource gathers");
+  }
+}
+function worldDiscover(targets) {
+  for (const target of targets) {
+    worldWalkTo(target);
+    assert.equal(game._wr2_interact(target), 9, "region discovery records");
+  }
+}
+const worldSavePtr = game._malloc(45 * Float32Array.BYTES_PER_ELEMENT);
+assert.ok(worldSavePtr > 0, "WASM v2 save buffer allocates");
+function roundTripWorldBoundary(expectedRegion) {
+  assert.equal(game._wr2_export_state(worldSavePtr, 45), 45);
+  const offset = worldSavePtr >> 2;
+  const snapshot = game.HEAPF32.slice(offset, offset + 45);
+  game._wr2_reset();
+  game.HEAPF32.set(snapshot, offset);
+  assert.equal(game._wr2_import_state(worldSavePtr, 45), 1, "region boundary save round-trips");
+  assert.equal(game._wr2_active_region(), expectedRegion);
+  assert.equal(game._wr2_import_state(worldSavePtr, 44), 0, "truncated world saves are rejected");
+}
+
 game._wr2_reset();
 assert.equal(game._wr2_active_region(), 0);
 assert.equal(game._wr2_completed(), 0);
 assert.equal(game._wr2_puzzle_type(), 0);
-assert.equal(game._wr2_target_x(1), -4.5);
-assert.equal(game._wr2_target_z(1), 5.5);
-const worldSavePtr = game._malloc(45 * Float32Array.BYTES_PER_ELEMENT);
-assert.ok(worldSavePtr > 0, "WASM v2 save buffer allocates");
-assert.equal(game._wr2_export_state(worldSavePtr, 45), 45);
-game._wr2_reset();
-assert.equal(game._wr2_import_state(worldSavePtr, 45), 1);
-assert.equal(game._wr2_active_region(), 0);
-assert.equal(game._wr2_import_state(worldSavePtr, 44), 0, "truncated world saves are rejected");
+worldGather(3);
+worldDiscover([6, 7, 8]);
+worldWalkTo(4);
+assert.equal(game._wr2_interact(4), 2, "Grove puzzle opens");
+assert.equal(game._wr2_activate_glyph(1), 1);
+assert.equal(game._wr2_activate_glyph(0), 1);
+assert.equal(game._wr2_activate_glyph(2), 2);
+worldWalkTo(5);
+assert.equal(game._wr2_interact(5), 3, "Grove runestone restores");
+assert.equal(game._wr2_transition_to_next(), 1);
+roundTripWorldBoundary(1);
+
+assert.equal(game._wr2_puzzle_type(), 1);
+worldGather(5);
+worldDiscover([8]);
+worldWalkTo(6);
+assert.equal(game._wr2_interact(6), 2, "Hollow puzzle opens");
+assert.equal(game._wr2_set_flow_gate(0, 1), 1);
+assert.equal(game._wr2_set_flow_gate(1, 2), 1);
+assert.equal(game._wr2_set_flow_gate(2, 0), 2);
+worldWalkTo(7);
+assert.equal(game._wr2_interact(7), 3, "Hollow runestone restores");
+assert.equal(game._wr2_transition_to_next(), 1);
+roundTripWorldBoundary(2);
+
+assert.equal(game._wr2_puzzle_type(), 2);
+worldGather(6);
+worldDiscover([9, 10]);
+worldWalkTo(7);
+assert.equal(game._wr2_interact(7), 2, "Reach puzzle opens");
+assert.equal(game._wr2_set_reflector_angle(0, 20), 1);
+assert.equal(game._wr2_set_reflector_angle(1, 145), 1);
+assert.equal(game._wr2_set_reflector_angle(2, 265), 2);
+worldWalkTo(8);
+assert.equal(game._wr2_interact(8), 3, "Reach runestone restores");
+assert.equal(game._wr2_completed(), 1, "three restored runestones complete the world");
+assert.equal(game._wr2_transition_to_next(), 2, "final transition returns completion");
+roundTripWorldBoundary(2);
+assert.equal(game._wr2_completed(), 1);
 game._free(worldSavePtr);
 
 console.log("WILDRUNE WebAssembly smoke test passed");
