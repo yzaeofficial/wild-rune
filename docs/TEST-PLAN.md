@@ -25,7 +25,8 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Landscape startup and orientation recovery.
 - [ ] Joystick movement, camera orbit, pinch zoom, jump, sprint, contextual interaction.
 - [ ] Multi-touch pointer cancellation and controls after app switching.
-- [ ] HUD legibility, safe areas, touch target spacing and menu navigation.\n- [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
+- [ ] HUD legibility, safe areas, touch target spacing and menu navigation.
+- [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
 - [ ] Character selection/customization and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Audio unlock after user gesture; mute and volume settings.
