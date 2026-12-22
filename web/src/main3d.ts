@@ -23,6 +23,7 @@ import {
 import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
+import { createDevCharacter, type DevCharacterController } from "./devCharacter";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -593,8 +594,18 @@ async function boot(): Promise<void> {
   // Load one complete, authored WILDRUNE character asset. The old traveler
   // assembly is retired; there is deliberately no primitive or legacy fallback.
   const player = new TransformNode("wildrune player root", scene);
+  type CharacterImport = Awaited<ReturnType<typeof SceneLoader.ImportMeshAsync>>;
+  let characterMeshes: CharacterImport["meshes"] = [];
+  let characterTransformNodes: CharacterImport["transformNodes"] = [];
+  let characterSkeletons: CharacterImport["skeletons"] = [];
   let importedAnimationGroups: AnimationGroup[] = [];
   let activeImportedAnimation: AnimationGroup | null = null;
+  let devCharacterController: DevCharacterController | null = null;
+
+  // Only localhost/loopback plus an explicit query flag can enable this.
+  const devFallbackRequested = new URLSearchParams(window.location.search).get("DEV_CHARACTER_FALLBACK") === "1";
+  const devFallbackHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+  const DEV_CHARACTER_FALLBACK_ENABLED = devFallbackRequested && devFallbackHost;
 
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
   const requestedCharacter = new URLSearchParams(window.location.search).get("character");
@@ -632,15 +643,26 @@ async function boot(): Promise<void> {
     // Invalid or unavailable appearance preferences use the approved defaults.
   }
   const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
-  const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
-  const hairStyleMeshes = characterImport.meshes.filter(mesh =>
+  try {
+    const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
+    characterMeshes = characterImport.meshes;
+    characterTransformNodes = characterImport.transformNodes;
+    characterSkeletons = characterImport.skeletons;
+    importedAnimationGroups = characterImport.animationGroups;
+  } catch (error) {
+    if (!DEV_CHARACTER_FALLBACK_ENABLED) throw error;
+    devCharacterController = createDevCharacter(scene, player);
+    characterMeshes = devCharacterController.meshes;
+    showMessage("Development mannequin active. This is not release art.");
+  }
+  const hairStyleMeshes = characterMeshes.filter(mesh =>
     /^WILDRUNE_HAIR_STYLE_[12]$/i.test(mesh.name)
   );
   const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
     Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0)
   ));
   if (!availableHairStyles.has(1) || !availableHairStyles.has(2)) {
-    throw new Error("The selected WILDRUNE character must include two authored hairstyle variants.");
+    throw new Error("The selected WILDRUNE character must include two hairstyle variants.");
   }
   function applyHairStyle(): void {
     hairStyleMeshes.forEach(mesh=>{
@@ -651,11 +673,11 @@ async function boot(): Promise<void> {
   }
   applyHairStyle();
 
-  const runtimeSkeleton = characterImport.skeletons.find(skeleton => skeleton.bones.length >= 50);
-  if (!runtimeSkeleton) {
+  const runtimeSkeleton = characterSkeletons.find(skeleton => skeleton.bones.length >= 50);
+  if (!DEV_CHARACTER_FALLBACK_ENABLED && !runtimeSkeleton) {
     throw new Error("The selected WILDRUNE character is missing its humanoid rig.");
   }
-  if (!characterImport.meshes.some(mesh => mesh.getTotalVertices() > 0 && mesh.skeleton)) {
+  if (!DEV_CHARACTER_FALLBACK_ENABLED && !characterMeshes.some(mesh => mesh.getTotalVertices() > 0 && mesh.skeleton)) {
     throw new Error("The selected WILDRUNE character has no skinned render mesh.");
   }
   function applyCharacterAppearance(): void {
@@ -670,7 +692,7 @@ async function boot(): Promise<void> {
       else return null;
       return customized;
     };
-    for (const mesh of characterImport.meshes) {
+    for (const mesh of characterMeshes) {
       const source = mesh.material;
       if (!source) continue;
       if (source instanceof MultiMaterial) {
@@ -705,7 +727,7 @@ async function boot(): Promise<void> {
   applyCharacterAppearance();
 
   const characterRoots = new Set(
-    [...characterImport.meshes, ...characterImport.transformNodes].filter(node => !node.parent)
+    [...characterMeshes, ...characterTransformNodes].filter(node => !node.parent)
   );
   characterRoots.forEach(root => {
     root.parent = player;
@@ -713,11 +735,12 @@ async function boot(): Promise<void> {
     if (root instanceof Mesh) shadows.addShadowCaster(root);
   });
 
-  importedAnimationGroups = characterImport.animationGroups;
   const requiredAnimations = ["idle", "walk", "run", "jump", "fall", "land"];
-  for (const name of requiredAnimations) {
-    if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
-      throw new Error("WILDRUNE character is missing the required '" + name + "' animation.");
+  if (!DEV_CHARACTER_FALLBACK_ENABLED) {
+    for (const name of requiredAnimations) {
+      if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
+        throw new Error("WILDRUNE character is missing the required '" + name + "' animation.");
+      }
     }
   }
 
@@ -741,6 +764,10 @@ async function boot(): Promise<void> {
   }
 
   function playImportedAnimation(kind: string): void {
+    if (devCharacterController) {
+      devCharacterController.animate(kind, performance.now());
+      return;
+    }
     const next = importedAnimationGroups.find(group => group.name.toLowerCase() === kind.toLowerCase());
     if (!next) {
       throw new Error("WILDRUNE character animation '" + kind + "' is not available.");

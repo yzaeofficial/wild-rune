@@ -91,3 +91,12 @@ assert.ok(styles.includes(".objective-guidance") && styles.includes(".objective-
   "The objective compass must have a visible responsive presentation.");
 
 console.log("WILDRUNE restoration, settings, autosave, inventory and customization contract passed.");
+
+assert.ok(runtime.includes('get("DEV_CHARACTER_FALLBACK") === "1"') &&
+  runtime.includes('["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)') &&
+  runtime.includes("devFallbackRequested && devFallbackHost"),
+  "The development character fallback must require an explicit flag on a loopback host.");
+assert.ok(runtime.includes("createDevCharacter(scene, player)") &&
+  runtime.includes("Development mannequin active. This is not release art.") &&
+  runtime.includes("if (!DEV_CHARACTER_FALLBACK_ENABLED && !runtimeSkeleton)"),
+  "The fallback must remain dev-only while release skeleton validation stays mandatory.");
