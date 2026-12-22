@@ -34,10 +34,9 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 
 ## Current verified evidence
 
-- Latest completed game build workflow [#51049530987](https://github.com/yzaeofficial/wild-rune/actions/runs/51049530987) passed native tests, glyph and runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped only at the intentional authored-character gate because the final male/female GLBs are still absent. No preview was deployed.
-- The audio implementation and audio contract checks are included in that passing build run.
-- Character toolchain workflow [#51049092329](https://github.com/yzaeofficial/wild-rune/actions/runs/51049092329) has passed Blender/MPFB2 setup, diagnostic base prototype generation, reviewed asset-pack downloads, and dressed-script compilation. Dressed male/female inspection generation is still running; no dressed artifact has been accepted or visually reviewed yet.
-- Diagnostic base prototypes are not final character assets and must not enter the runtime.
+- Game build workflow [#51051932093](https://github.com/yzaeofficial/wild-rune/actions/runs/51051932093) passed native tests, glyph/runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped at the intentional authored-character gate because final male/female GLBs are still absent. No preview was deployed.
+- Character toolchain workflow [#51051932075](https://github.com/yzaeofficial/wild-rune/actions/runs/51051932075) is rerunning the Blender/MPFB2 pipeline after fixing inspection camera framing and replacing source-pack textures with deterministic WILDRUNE material colors. The prior dressed inspection artifact was reviewed: its first hairstyle variants were framed as tiny figures because outlier hair bounds distorted the orthographic camera; source textures also overrode intended clothing colors. Those outputs were rejected.
+- Diagnostic base prototypes and dressed inspection scenes remain intermediate authoring artifacts, not final runtime assets.
 
 ## Remaining implementation work
 
