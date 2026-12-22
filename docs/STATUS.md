@@ -22,6 +22,7 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 
 - Renderer-independent C++20 gameplay core and C-compatible WebAssembly interface.
 - Browser 3D scene using Babylon.js: terrain, winding path, trees, rocks, ruins, glyph console, runestone, and woodland spirit.
+- Optional procedural forest ambience and interaction tones, unlocked by a user gesture and controlled by a persistent pause-menu audio toggle.
 - Third-person follow/orbit camera and camera-relative virtual joystick.
 - Sprint, visual jump, contextual interaction, pause/resume, and local browser save.
 - Gathering, glyph puzzle, runestone progression, and save/load wired through WebAssembly.
@@ -33,18 +34,15 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 
 ## Current verified evidence
 
-- Character toolchain workflow run [#51012408216](https://github.com/yzaeofficial/wild-rune/actions/runs/51012408216) completed successfully.
-- The artifact contains male/female diagnostic Blender files, GLBs, and six inspection renders.
-- Visual inspection confirms the diagnostic meshes are bald, untextured base humans. They are not final characters and must not enter the runtime.
-- Workflow run #240 on `bd24b6a` passed native tests, puzzle/runtime source contracts, WebAssembly build, strict TypeScript checks, and browser bundling. It failed only at the intentional final-character-asset gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet authored. The latest material-slot, puzzle-close and short-screen layout updates await a fresh complete run.
-- Workflow run [#51028214197](https://github.com/yzaeofficial/wild-rune/actions/runs/51028214197) on commit `9c6109c146987380fdd3abd8436d0fbcd5aa7cfc` passed native build/tests, WebAssembly build, strict TypeScript checks, and browser bundling.
-- The same run failed at the required character asset gate because the final male/female GLBs are absent; WebAssembly smoke tests were skipped after that failure.
-- The save-recovery update `b234108c6c0f3b68d8be98d1e6b036703608adc2` has not yet received a fresh CI result.
+- Latest completed game build workflow [#51049530987](https://github.com/yzaeofficial/wild-rune/actions/runs/51049530987) passed native tests, glyph and runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped only at the intentional authored-character gate because the final male/female GLBs are still absent. No preview was deployed.
+- The audio implementation and audio contract checks are included in that passing build run.
+- Character toolchain workflow [#51049092329](https://github.com/yzaeofficial/wild-rune/actions/runs/51049092329) has passed Blender/MPFB2 setup, diagnostic base prototype generation, reviewed asset-pack downloads, and dressed-script compilation. Dressed male/female inspection generation is still running; no dressed artifact has been accepted or visually reviewed yet.
+- Diagnostic base prototypes are not final character assets and must not enter the runtime.
 
 ## Remaining implementation work
 
 ### Required for the first complete playable release
-1. Produce reference-matched male and female characters: face/body shaping, hairstyle, clothing, footwear, materials, rig, and all required animation clips.
+1. Finish reference-matched male and female characters: face/body shaping, hairstyle, clothing, footwear, materials, rig, and all required animation clips.
 2. Integrate the characters and validate GLB loading, skeletons, skinning, animation switching, and mobile budgets.
 3. Complete the Veiled Grove objective loop, including readable inventory/resource feedback, puzzle feedback, restoration presentation, and a clear unlocked exit/next-zone transition.
 4. Implement and test the non-hostile creature behavior described in the game design.
@@ -69,4 +67,4 @@ Multiplayer, accounts, cloud saves, monetization, procedural infinite worlds, la
 
 ## Current next action
 
-Produce the two final authored character assets without bypassing the asset gate. In parallel, continue gameplay completion and add automated persistence/integration coverage. Run CI against each implementation batch and publish no preview until all required gates pass.
+Inspect the dressed character output when the current toolchain run uploads it. Continue from that evidence to author and validate final animation-ready GLBs without bypassing the asset gate. In parallel, continue gameplay completion and integration coverage. Run CI against each implementation batch and publish no preview until all required gates pass.
