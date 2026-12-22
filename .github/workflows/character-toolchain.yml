@@ -36,15 +36,41 @@ jobs:
           tar -xJf /tmp/blender.tar.xz -C /tmp
           echo "/tmp/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
 
-      - name: Install MPFB2 as a legacy Blender add-on
+      - name: Package MPFB2 as a Blender extension
         env:
           BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
           BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
           BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
         run: |
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
-          mkdir -p "$BLENDER_USER_SCRIPTS/addons"
-          cp -a /tmp/mpfb2/src/mpfb "$BLENDER_USER_SCRIPTS/addons/mpfb"
+          mkdir -p /tmp/mpfb2-extension
+          cp -a /tmp/mpfb2/src/mpfb/. /tmp/mpfb2-extension/
+          cat > /tmp/mpfb2-extension/blender_manifest.toml <<'EOF'
+          schema_version = "1.0.0"
+          id = "mpfb"
+          version = "2.0.18"
+          name = "MPFB"
+          tagline = "MakeHuman character creation tools"
+          maintainer = "MakeHuman Community"
+          type = "add-on"
+          website = "https://github.com/makehumancommunity/mpfb2"
+          tags = ["3D View", "Rigging"]
+          blender_version_min = "4.2.0"
+          license = ["SPDX:GPL-3.0-or-later"]
+          EOF
+          cd /tmp/mpfb2-extension
+          zip -qr /tmp/mpfb2.zip .
+
+      - name: Install MPFB2 extension into isolated Blender profile
+        env:
+          BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
+          BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
+        run: |
+          mkdir -p "$BLENDER_USER_CONFIG" "$BLENDER_USER_SCRIPTS" "$BLENDER_USER_DATAFILES"
+          blender --background --factory-startup \
+            --command extension install-file \
+            -r user_default -e /tmp/mpfb2.zip
 
       - name: Verify Blender and MPFB2 load headlessly
         env:
@@ -85,4 +111,4 @@ jobs:
         run: |
           blender --version | head -n 3
           git -C /tmp/mpfb2 rev-parse HEAD
-          find /tmp/mpfb2/src/mpfb -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum
+          sha256sum /tmp/mpfb2.zip
