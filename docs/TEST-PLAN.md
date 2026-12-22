@@ -28,7 +28,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Multi-touch pointer cancellation and controls after app switching.
 - [ ] HUD legibility, safe areas, touch target spacing and menu navigation.
 - [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
-- [ ] Character selection, skin-tone and hair-color customization, persistence after reload, and animation deformation.
+- [ ] Switch male/female character models; cycle skin tone, hair color and both hairstyle variants; verify all appearance choices persist after reload and animate without clipping.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
 - [ ] Audio unlock after user gesture; mute and volume settings.
