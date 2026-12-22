@@ -253,7 +253,8 @@ def main():
         default=os.environ.get("WILDRUNE_OUTPUT_DIR"),
         required=not bool(os.environ.get("WILDRUNE_OUTPUT_DIR")),
     )
-    args = parser.parse_args()
+    blender_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    args = parser.parse_args(blender_args)
     os.makedirs(args.output_dir, exist_ok=True)
     if not os.path.isdir(args.asset_dir):
         raise FileNotFoundError(args.asset_dir)
