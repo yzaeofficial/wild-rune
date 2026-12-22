@@ -11,7 +11,7 @@ for (const id of ids) assert.ok(order.includes('"'+id+'"'), "region order includ
 assert.ok(order.indexOf('"veiled-grove"') < order.indexOf('"forgotten-hollow"'));
 assert.ok(order.indexOf('"forgotten-hollow"') < order.indexOf('"ancient-reach"'));
 
-const starts = ids.map(id => manifest.indexOf('id: "'+id+'"'));
+const starts = ids.map(id => manifest.search(new RegExp('id:\\s*"'+id+'"')));
 assert.ok(starts.every(index => index >= 0), "all three region definitions exist");
 const types = [];
 for (let i=0;i<ids.length;i+=1) {
