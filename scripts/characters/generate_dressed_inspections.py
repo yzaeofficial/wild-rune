@@ -57,12 +57,28 @@ def set_material_color(material, color):
 
 
 def rename_object_materials(obj, material_name, color=None):
-    for slot in obj.material_slots:
-        if not slot.material:
-            continue
-        slot.material.name = material_name
-        if color:
-            set_material_color(slot.material, color)
+    """Replace source-pack materials so reference colors are deterministic.
+
+    MakeHuman assets may use image textures connected to Principled BSDF nodes;
+    changing Base Color alone does not override those textures.
+    """
+    if color is None:
+        color = (0.055, 0.045, 0.04)
+    material = bpy.data.materials.new(material_name)
+    material.diffuse_color = (*color, 1.0)
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    nodes.clear()
+    shader = nodes.new("ShaderNodeBsdfPrincipled")
+    shader.inputs["Base Color"].default_value = (*color, 1.0)
+    shader.inputs["Roughness"].default_value = 0.78
+    output = nodes.new("ShaderNodeOutputMaterial")
+    material.node_tree.links.new(shader.outputs["BSDF"], output.inputs["Surface"])
+    obj.data.materials.clear()
+    obj.data.materials.append(material)
+    if hasattr(obj.data, "polygons"):
+        for polygon in obj.data.polygons:
+            polygon.material_index = 0
 
 
 def add_asset(HumanService, asset_root, asset_name, body, asset_type):
@@ -219,8 +235,12 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         for hair in hair_objects:
             hair.hide_set(hair != active_hair)
             hair.hide_render = hair != active_hair
+        # Frame from the body and clothing only. Hair-pack meshes can
+        # contain stray/outlier bounds that otherwise shrink the character
+        # to a tiny figure in the inspection render.
+        frame_meshes = [body, *clothing_objects]
         renders[str(index)] = render_views(
-            character_id, index, all_meshes, output_dir
+            character_id, index, frame_meshes, output_dir
         )
 
     blend_path = os.path.join(output_dir, f"{character_id}_dressed_inspection.blend")
