@@ -67,4 +67,13 @@ assert.ok(runtime.includes("skinIndex=(skinIndex+1)%skinPalette.length") &&
   runtime.includes("mesh.name.match(/_(\\d+)$/)"),
   "Customization controls must cycle through supported appearance options.");
 
-console.log("WILDRUNE restoration, settings, autosave and customization contract passed.");
+
+assert.ok(html.includes('id="inventory-button"') && html.includes('id="inventory-layer"') &&
+  html.includes('id="inventory-wood-count"') && html.includes('id="inventory-stone-count"'),
+  "The player must have an inventory panel showing collected resources.");
+assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
+  runtime.includes('ui.inventoryPuzzle.textContent=') && runtime.includes('ui.inventoryRunestone.textContent=') &&
+  runtime.includes("!inventoryOpen && dt>0"),
+  "Inventory must show progression state and suspend gameplay input while open.");
+
+console.log("WILDRUNE restoration, settings, autosave, inventory and customization contract passed.");
