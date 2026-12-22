@@ -26,6 +26,25 @@ assert.equal(game._wr_wood(), 0);
 assert.equal(game._wr_stone(), 0);
 assert.equal(game._wr_can_interact(1), 0);
 
+assert.equal(game._wr_load_state(0, 3, 0, 0, 0, 0, 0, 0, 0), 1);
+game._wr_update(0.1);
+assert.equal(game._wr_wisp_state(), 1, "spirit notices the player at awareness distance");
+
+assert.equal(game._wr_load_state(0, 3.8, 0, 0, 0, 0, 0, 0, 0), 1);
+game._wr_update(0.1);
+assert.equal(game._wr_wisp_state(), 2, "spirit investigates cautiously");
+assert.ok(game._wr_wisp_z() < 7, "investigation moves the spirit toward the player");
+
+assert.equal(game._wr_load_state(0, 6, 0, 0, 0, 0, 0, 0, 0), 1);
+game._wr_update(0.1);
+assert.equal(game._wr_wisp_state(), 3, "spirit retreats when approached");
+assert.ok(game._wr_wisp_z() > 7, "retreat increases distance from the player");
+for (let step = 0; step < 60; step += 1) game._wr_move(1, -1, 0.1);
+game._wr_update(0.1);
+assert.equal(game._wr_wisp_state(), 4, "spirit returns after the player leaves");
+for (let step = 0; step < 100; step += 1) game._wr_update(0.1);
+assert.equal(game._wr_wisp_state(), 0, "spirit returns to its idle home state");
+
 walkTo(-4.5, 5.5);
 assert.equal(game._wr_can_interact(1), 1);
 assert.equal(game._wr_interact(1), 1);
