@@ -49,7 +49,8 @@ assert.ok(runtime.includes('const CHARACTER_KEY = "wildrune.character.v1"') &&
   runtime.includes("skinPalette") && runtime.includes("hairPalette"),
   "Character appearance preferences must use explicit skin and hair palettes.");
 assert.ok(runtime.includes("applyCharacterAppearance()") &&
-  runtime.includes('name:"wildrune_skin"') && runtime.includes('name:"wildrune_hair"'),
+  runtime.includes('name:"wildrune_skin"') && runtime.includes('name:"wildrune_hair"') &&
+  runtime.includes("source instanceof MultiMaterial"),
   "Skin and hair choices must update the authored character material slots.");
 assert.ok(runtime.includes("skinIndex=(skinIndex+1)%skinPalette.length") &&
   runtime.includes("hairIndex=(hairIndex+1)%hairPalette.length"),
