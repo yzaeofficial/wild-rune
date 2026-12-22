@@ -119,12 +119,21 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
     scene.world = world
 
-    corners = [
-        obj.matrix_world @ Vector(corner)
-        for obj in mesh_objects
-        if obj.type == "MESH"
-        for corner in obj.bound_box
-    ]
+    # Refresh Blender's dependency graph before reading mesh bounds.
+    # MPFB can leave stale base-mesh bounds after applying the first fitted
+    # asset; the stale box may span several meters and make the inspection
+    # camera frame the character as a tiny figure.
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    corners = []
+    for obj in mesh_objects:
+        if obj.type != "MESH":
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        corners.extend(
+            evaluated.matrix_world @ Vector(corner)
+            for corner in evaluated.bound_box
+        )
     if not corners:
         raise RuntimeError("No visible meshes available for character inspection")
     minimum = Vector(tuple(min(p[i] for p in corners) for i in range(3)))
