@@ -43,6 +43,7 @@ const ui = {
   resume: required<HTMLButtonElement>("resume-button"),
   restart: required<HTMLButtonElement>("restart-button"),
   graphics: required<HTMLButtonElement>("graphics-button"),
+  character: required<HTMLButtonElement>("character-button"),
   skin: required<HTMLButtonElement>("skin-button"),
   hair: required<HTMLButtonElement>("hair-button"),
   jump: required<HTMLButtonElement>("jump-button"),
@@ -509,9 +510,7 @@ async function boot(): Promise<void> {
 
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
   const requestedCharacter = new URLSearchParams(window.location.search).get("character");
-  const characterFile = requestedCharacter === "female"
-    ? "wildrune_female.glb"
-    : "wildrune_male.glb";
+  let characterGender: "male" | "female" = requestedCharacter === "female" ? "female" : "male";
   const skinPalette = [
     {label:"Light",color:new Color3(0.88,0.69,0.55)},
     {label:"Natural",color:new Color3(0.68,0.45,0.32)},
@@ -530,6 +529,9 @@ async function boot(): Promise<void> {
     const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
       {version?:unknown;skin?:unknown;hair?:unknown} | null;
     if (savedCharacter?.version === 1) {
+      if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) {
+        characterGender=savedCharacter.gender;
+      }
       if (Number.isInteger(savedCharacter.skin) && (savedCharacter.skin as number)>=0 &&
           (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
       if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 &&
@@ -538,6 +540,7 @@ async function boot(): Promise<void> {
   } catch {
     // Invalid or unavailable appearance preferences use the approved defaults.
   }
+  const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
   const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
   const runtimeSkeleton = characterImport.skeletons.find(skeleton => skeleton.bones.length >= 50);
   if (!runtimeSkeleton) {
@@ -579,10 +582,11 @@ async function boot(): Promise<void> {
       const customized = colorizeMaterial(source,slot.color);
       if (customized) mesh.material=customized;
     }
+    ui.character.textContent = "Character: " + (characterGender === "female" ? "Female" : "Male");
     ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
     ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
     try {
-      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,skin:skinIndex,hair:hairIndex}));
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex}));
     } catch {
       showMessage("Appearance changed for this session; this browser could not save it.");
     }
@@ -916,6 +920,18 @@ async function boot(): Promise<void> {
     graphicsQuality=graphicsQualities[(currentIndex+1)%graphicsQualities.length];
     applyGraphicsQuality();
     showMessage("Graphics quality set to " + graphicsQuality + ".");
+  });
+  ui.character.addEventListener("click",()=>{
+    characterGender=characterGender==="male"?"female":"male";
+    try {
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex}));
+    } catch {
+      showMessage("The character choice could not be saved in this browser.");
+      return;
+    }
+    const url=new URL(window.location.href);
+    url.searchParams.set("character",characterGender);
+    window.location.assign(url.href);
   });
   ui.skin.addEventListener("click",()=>{
     skinIndex=(skinIndex+1)%skinPalette.length;
