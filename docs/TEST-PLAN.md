@@ -15,9 +15,9 @@
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection and movement-autosave source contracts are covered; browser interruption, storage-denial and device persistence tests remain pending |
 | Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #218 |
-| Runtime progression/settings | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals and graphics preference | Restoration, restart and settings stay consistent | Initial version passed in run #225; autosave assertions added afterward and await CI |
+| Runtime progression/settings/customization | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals, graphics preference, autosave and appearance controls | Restoration, restart, settings and character appearance remain consistent | Passed in run #240 through the current source contract checks; exact latest commit still awaits CI |
 | Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
-| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at character asset gate after all earlier checks passed. Run #225 was cancelled by later commits after native tests and both pre-autosave contract tests passed. The newest route-marker and autosave runtime changes still need a complete CI run. |
+| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at the character asset gate after all earlier checks passed. Run #225 was cancelled by later commits after native tests and both pre-autosave contract tests passed. Run #240 on `bd24b6a` passed native tests, glyph and runtime contracts, WebAssembly build, strict TypeScript checks, and browser bundling; it then failed at the intentional missing-character-asset gate, so the WASM smoke test was skipped. The workflow now runs WASM smoke before the character gate; the updated ordering and short-screen menu layout still await CI. |
 
 ## Manual Android validation
 
@@ -28,7 +28,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Multi-touch pointer cancellation and controls after app switching.
 - [ ] HUD legibility, safe areas, touch target spacing and menu navigation.
 - [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
-- [ ] Character selection/customization and animation deformation.
+- [ ] Character selection, skin-tone and hair-color customization, persistence after reload, and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
 - [ ] Audio unlock after user gesture; mute and volume settings.
