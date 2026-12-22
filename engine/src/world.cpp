@@ -12,13 +12,16 @@ constexpr int kAllParts=7;
 const std::array<WorldRegionConfig,3> kRegions{{
  {"veiled-grove",24,24,{-8,6},{8.5F,-7.2F},
   {{{1,true,{-4.5F,5.5F}},{2,false,{-1.5F,2.5F}},{3,false,{1.5F,.5F}},{},{},{}}},
-  3,4,WorldPuzzleType::Sequence,{4.5F,-.5F},5,{8,-3},1,2,6,3,0},
+  3,4,WorldPuzzleType::Sequence,{4.5F,-.5F},5,{8,-3},1,2,6,3,0,
+  {{{-7.2F,8.2F},{0.5F,8.7F},{6.4F,-5.2F}}}},
  {"forgotten-hollow",24,24,{-8,8},{9,-8},
   {{{1,true,{-5,6}},{2,true,{-1,8}},{3,false,{-3,2}},{4,false,{2,3}},{5,false,{6,-1}},{}}},
-  5,6,WorldPuzzleType::FlowRouting,{4,0},7,{8,-4},2,3,8,3,1},
+  5,6,WorldPuzzleType::FlowRouting,{4,0},7,{8,-4},2,3,8,3,1,
+  {{{-7,7},{0,-3},{7,5}}}},
  {"ancient-reach",26,26,{-9,9},{10,-9},
   {{{1,true,{-6,7}},{2,true,{-2,9}},{3,false,{-4,2}},{4,false,{1,3}},{5,false,{5,-1}},{6,false,{8,-5}}}},
-  6,7,WorldPuzzleType::LightAlignment,{4,-2},8,{8,-5},2,4,9,3,2}
+  6,7,WorldPuzzleType::LightAlignment,{4,-2},8,{8,-5},2,4,9,3,2,
+  {{{-7,8},{7,6},{10,-2}}}}
 }};
 float clamp_delta(float value){return std::isfinite(value)?std::clamp(value,0.0F,.1F):0.0F;}
 int bits(int value){int n=0;while(value){n+=value&1;value>>=1;}return n;}
@@ -55,7 +58,7 @@ WorldPoint WorldCore::target_position(int id)const{
  const auto& c=world_region_config(state_.active_region);
  for(int i=0;i<c.resource_count;++i){const auto& n=c.resources[static_cast<std::size_t>(i)];if(n.target_id==id)return n.position;}
  if(id>=c.discovery_target_start&&id<c.discovery_target_start+c.discovery_count){
-  static constexpr std::array<WorldPoint,3> a{{{-7,7},{0,-3},{7,5}}};return a[static_cast<std::size_t>(id-c.discovery_target_start)];
+  return c.discovery_positions[static_cast<std::size_t>(id-c.discovery_target_start)];
  }
  if(id==c.puzzle_target_id)return c.puzzle_position;
  if(id==c.runestone_target_id)return c.runestone_position;
@@ -118,7 +121,9 @@ bool WorldCore::valid_state(const WorldSaveData& d)const{
   if(c.puzzle_type==WorldPuzzleType::Sequence){if(p.puzzle_aux_mask||p.puzzle_values!=std::array<int,3>{-1,-1,-1}||(p.puzzle_solved&&p.puzzle_step))return false;}
   else {if(p.puzzle_step)return false;for(int i=0;i<3;++i){int v=p.puzzle_values[static_cast<std::size_t>(i)];if(!(p.puzzle_aux_mask&(1<<i))){if(v!=-1)return false;}else if(c.puzzle_type==WorldPuzzleType::FlowRouting){if(v<0||v>2)return false;}else if(v<0||v>=360)return false;}if(p.puzzle_solved&&p.puzzle_aux_mask!=7)return false;}
   int expectedWood=wood_from_mask(c,p.collected_mask),expectedStone=stone_from_mask(c,p.collected_mask);
-  if(p.runestone_restored){if(p.wood||p.stone)return false;}else if(p.wood!=expectedWood||p.stone!=expectedStone)return false;
+  if(p.runestone_restored){
+   if(p.wood||p.stone||expectedWood<c.wood_requirement||expectedStone<c.stone_requirement)return false;
+  }else if(p.wood!=expectedWood||p.stone!=expectedStone)return false;
  }
  for(int i=0;i<d.active_region;++i)if(!d.regions[static_cast<std::size_t>(i)].runestone_restored)return false;
  for(int i=d.active_region+1;i<3;++i){const auto& p=d.regions[static_cast<std::size_t>(i)];if(p.collected_mask||p.discovery_mask||p.puzzle_started||p.runestone_restored)return false;}

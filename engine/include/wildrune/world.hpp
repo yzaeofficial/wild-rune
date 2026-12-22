@@ -1,4 +1,5 @@
 #pragma once
+#include "wildrune/core.hpp"
 #include <array>
 namespace wildrune {
 enum class WorldPuzzleType : int { Sequence=0, FlowRouting=1, LightAlignment=2 };
@@ -16,6 +17,7 @@ struct WorldRegionConfig {
  int runestone_target_id=0; WorldPoint runestone_position{};
  int wood_requirement=0; int stone_requirement=0;
  int discovery_target_start=0; int discovery_count=0; int required_discoveries=0;
+ std::array<WorldPoint,3> discovery_positions{};
 };
 struct WorldRegionSaveData {
  float player_x=0.0F; float player_z=0.0F;

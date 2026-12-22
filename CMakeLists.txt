@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(wildrune_core STATIC
     engine/src/core.cpp
+    engine/src/world.cpp
 )
 target_include_directories(wildrune_core PUBLIC engine/include)
 target_compile_options(wildrune_core PRIVATE -Wall -Wextra -Wpedantic)
@@ -31,5 +32,8 @@ else()
         add_executable(wildrune_core_tests tests/core_tests.cpp)
         target_link_libraries(wildrune_core_tests PRIVATE wildrune_core)
         add_test(NAME wildrune_core_tests COMMAND wildrune_core_tests)
+        add_executable(wildrune_world_tests tests/world_tests.cpp)
+        target_link_libraries(wildrune_world_tests PRIVATE wildrune_core)
+        add_test(NAME wildrune_world_tests COMMAND wildrune_world_tests)
     endif()
 endif()
