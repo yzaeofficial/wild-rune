@@ -243,8 +243,16 @@ def build_character(character_id, gender_value, asset_root, output_dir):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--asset-dir", required=True)
-    parser.add_argument("--output-dir", required=True)
+    parser.add_argument(
+        "--asset-dir",
+        default=os.environ.get("WILDRUNE_ASSET_DIR"),
+        required=not bool(os.environ.get("WILDRUNE_ASSET_DIR")),
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=os.environ.get("WILDRUNE_OUTPUT_DIR"),
+        required=not bool(os.environ.get("WILDRUNE_OUTPUT_DIR")),
+    )
     args = parser.parse_args()
     os.makedirs(args.output_dir, exist_ok=True)
     if not os.path.isdir(args.asset_dir):
