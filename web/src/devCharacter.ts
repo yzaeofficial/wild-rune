@@ -80,6 +80,18 @@ export function createDevCharacter(scene: Scene, player: TransformNode): DevChar
   }, scene), hair, new Vector3(0,1.88,-0.04));
   hairTwo.scaling.set(1.04,0.78,1.08);
   hairTwo.setEnabled(false);
+  const hairThree = attach(
+    MeshBuilder.CreateSphere("WILDRUNE_HAIR_STYLE_3", {diameter:0.52, segments:10}, scene),
+    hair, new Vector3(0,1.9,-0.01)
+  );
+  hairThree.scaling.set(0.96,0.62,1.06);
+  hairThree.setEnabled(false);
+  const hairFour = attach(
+    MeshBuilder.CreateSphere("WILDRUNE_HAIR_STYLE_4", {diameter:0.49, segments:10}, scene),
+    hair, new Vector3(0,1.92,-0.015)
+  );
+  hairFour.scaling.set(1.08,0.48,0.96);
+  hairFour.setEnabled(false);
 
   return {
     meshes,

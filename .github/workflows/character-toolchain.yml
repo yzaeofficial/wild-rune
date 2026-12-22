@@ -123,6 +123,16 @@ jobs:
             unzip -q "$archive" -d "$RUNNER_TEMP/character-assets"
           done
 
+      - name: Download MakeHuman CC0 system face and skin assets
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip \
+            --output "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          unzip -tq "$RUNNER_TEMP/makehuman_system_assets_cc0.zip"
+          sha256sum "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" | tee "$RUNNER_TEMP/character-assets/system-assets-sha256.txt"
+          unzip -q "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" -d "$RUNNER_TEMP/character-assets"
+
       - name: Compile dressed inspection script
         run: python3 -m py_compile scripts/characters/generate_dressed_inspections.py
 
@@ -141,6 +151,7 @@ jobs:
           blender --background --factory-startup \
             --python scripts/characters/generate_dressed_inspections.py
           cp "$WILDRUNE_ASSET_DIR/archive-sha256.txt" "$WILDRUNE_OUTPUT_DIR/"
+          cp "$WILDRUNE_ASSET_DIR/system-assets-sha256.txt" "$WILDRUNE_OUTPUT_DIR/"
 
       - name: Upload dressed character inspection scenes
         uses: actions/upload-artifact@v4

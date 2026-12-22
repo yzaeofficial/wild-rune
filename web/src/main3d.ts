@@ -637,7 +637,7 @@ async function boot(): Promise<void> {
       if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 &&
           (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
       if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 &&
-          (savedCharacter.hairStyle as number)<2) hairStyleIndex=savedCharacter.hairStyle as number;
+          (savedCharacter.hairStyle as number)<4) hairStyleIndex=savedCharacter.hairStyle as number;
     }
   } catch {
     // Invalid or unavailable appearance preferences use the approved defaults.
@@ -656,13 +656,13 @@ async function boot(): Promise<void> {
     showMessage("Development mannequin active. This is not release art.");
   }
   const hairStyleMeshes = characterMeshes.filter(mesh =>
-    /^WILDRUNE_HAIR_STYLE_[12]$/i.test(mesh.name)
+    /^WILDRUNE_HAIR_STYLE_[1-4]$/i.test(mesh.name)
   );
   const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
     Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0)
   ));
   if (!availableHairStyles.has(1) || !availableHairStyles.has(2)) {
-    throw new Error("The selected WILDRUNE character must include two hairstyle variants.");
+    throw new Error("The selected WILDRUNE character must include four hairstyle variants.");
   }
   function applyHairStyle(): void {
     hairStyleMeshes.forEach(mesh=>{
@@ -1171,7 +1171,7 @@ async function boot(): Promise<void> {
     showMessage("Hair color changed to " + hairPalette[hairIndex].label + ".");
   });
   ui.hairStyle.addEventListener("click",()=>{
-    hairStyleIndex=(hairStyleIndex+1)%2;
+    hairStyleIndex=(hairStyleIndex+1)%4
     applyHairStyle();
     try {
       localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));

@@ -27,6 +27,20 @@ required = {
     "use neutral near-black clothing": "color = (0.012, 0.012, 0.014) if \"SHOES\" not in object_name else (0.78, 0.78, 0.74)",
     "use a Principled material": 'nodes.new("ShaderNodeBsdfPrincipled")',
     "retain separate named hairstyle variants": 'f"WILDRUNE_HAIR_STYLE_{index}"',
+    "remove objects from every Blender collection": "bpy.data.objects.remove(obj, do_unlink=True)",
+    "load authored skin maps instead of flattening the body": 'HumanService.set_character_skin(skin_path, body, skin_type="GAMEENGINE")',
+    "load CC0 eye mesh": 'eyes = add_asset(HumanService, asset_root, "high-poly", body, "Eyes")',
+    "split eye pair into separate eye geometry": 'bpy.ops.mesh.separate(type="LOOSE")',
+    "name individual eye objects": 'parts[0].name = "WILDRUNE_EYE_LEFT"',
+    "keep iris/sclera image texture": 'node.type == "TEX_IMAGE" and node.image',
+    "use glossy eye roughness": 'shader.inputs["Roughness"].default_value = 0.16',
+    "use eye clearcoat": '"Coat Weight" in shader.inputs',
+    "load brows": 'add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")',
+    "load lashes": 'add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")',
+    "render three-quarter full body": '"threequarter":',
+    "render three-quarter face": '"threequarter_face":',
+    "generate four hairstyle options": '"elvs_french_braid_variation"',
+    "record face stage diagnostics": '"afterFaceParts": face_mesh_diagnostics',
     "keep inspection output explicitly non-runtime": '"runtimeReady": False',
     "do not accept before all required animation authoring": '"animation clips: idle, walk, run, jump, fall, land, gather, interact, puzzle_use"',
 }
@@ -40,5 +54,8 @@ if "character_id, index, all_meshes, output_dir" in script:
 
 if "visible_get()" in script:
     raise SystemExit("Character pipeline contract failed: camera framing must not depend on viewport visibility.")
+
+if 'rename_object_materials(body, "WILDRUNE_SKIN"' in script:
+    raise SystemExit("Character pipeline contract failed: detailed skin material must not be flattened.")
 
 print("WILDRUNE character inspection pipeline contract passed.")

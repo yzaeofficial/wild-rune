@@ -29,8 +29,18 @@ def dynamic_import(package_suffix, symbol):
 
 
 def clear_scene():
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for datablocks in (
+        bpy.data.meshes, bpy.data.armatures, bpy.data.cameras, bpy.data.lights,
+        bpy.data.curves, bpy.data.materials, bpy.data.images,
+    ):
+        for datablock in list(datablocks):
+            if datablock.users == 0:
+                datablocks.remove(datablock)
+    bpy.context.view_layer.update()
 
 
 def find_asset(asset_root, asset_name):
@@ -167,6 +177,7 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
         "front": (Vector((0.0, -1.0, 0.0)), target, None),
         "side": (Vector((1.0, 0.0, 0.0)), target, None),
         "rear": (Vector((0.0, 1.0, 0.0)), target, None),
+        "threequarter": (Vector((0.5, -0.8660254, 0.0)), target, None),
         "front_face": (
             Vector((0.0, -1.0, 0.0)),
             Vector((target.x, target.y, maximum.z - height * 0.13)),
@@ -174,6 +185,11 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
         ),
         "side_face": (
             Vector((1.0, 0.0, 0.0)),
+            Vector((target.x, target.y, maximum.z - height * 0.13)),
+            height * 0.38,
+        ),
+        "threequarter_face": (
+            Vector((0.5, -0.8660254, 0.0)),
             Vector((target.x, target.y, maximum.z - height * 0.13)),
             height * 0.38,
         ),
@@ -219,6 +235,97 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     bpy.data.objects.remove(camera, do_unlink=True)
     return outputs
 
+ 
+def find_material(asset_root, asset_name):
+    matches = list(Path(asset_root).rglob(asset_name + ".mhmat"))
+    if len(matches) != 1:
+        raise FileNotFoundError(
+            f"Expected exactly one {asset_name}.mhmat in {asset_root}; found {len(matches)}"
+        )
+    return str(matches[0])
+
+
+def split_eye_geometry(eyes):
+    """Split the CC0 eye-pair mesh into independent left/right eye objects."""
+    before = set(bpy.data.objects)
+    bpy.ops.object.select_all(action="DESELECT")
+    eyes.select_set(True)
+    bpy.context.view_layer.objects.active = eyes
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    created = [obj for obj in bpy.data.objects if obj not in before and obj.type == "MESH"]
+    parts = [obj for obj in [eyes, *created] if obj.name in bpy.data.objects.keys()]
+    parts = [obj for obj in parts if obj.type == "MESH" and len(obj.data.vertices) > 0]
+    if len(parts) != 2:
+        raise RuntimeError(
+            "The CC0 eye asset must split into exactly two disconnected eye meshes; "
+            f"found {len(parts)}. Inspect its topology before proceeding."
+        )
+    parts.sort(key=lambda obj: obj.matrix_world.translation.x)
+    parts[0].name = "WILDRUNE_EYE_LEFT"
+    parts[1].name = "WILDRUNE_EYE_RIGHT"
+    return parts
+
+
+def configure_eye_materials(eye_parts):
+    """Preserve the source iris/sclera image and author a glossy PBR surface per eye."""
+    for eye in eye_parts:
+        if not eye.data.materials:
+            raise RuntimeError(f"{eye.name} has no CC0 eye material")
+        source = next((material for material in eye.data.materials if material), None)
+        if source is None:
+            raise RuntimeError(f"{eye.name} has an empty material slot")
+        images = []
+        if source.use_nodes:
+            images = [
+                node.image for node in source.node_tree.nodes
+                if node.type == "TEX_IMAGE" and node.image
+            ]
+        if not images:
+            raise RuntimeError(
+                f"{eye.name} eye material is missing its iris/sclera image texture"
+            )
+        material = bpy.data.materials.new(eye.name + "_MATERIAL")
+        material.use_nodes = True
+        nodes = material.node_tree.nodes
+        nodes.clear()
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = images[0]
+        shader = nodes.new("ShaderNodeBsdfPrincipled")
+        shader.inputs["Roughness"].default_value = 0.16
+        if "Coat Weight" in shader.inputs:
+            shader.inputs["Coat Weight"].default_value = 0.32
+        if "Coat Roughness" in shader.inputs:
+            shader.inputs["Coat Roughness"].default_value = 0.12
+        if "Specular IOR Level" in shader.inputs:
+            shader.inputs["Specular IOR Level"].default_value = 0.62
+        output = nodes.new("ShaderNodeOutputMaterial")
+        material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+        material.node_tree.links.new(shader.outputs["BSDF"], output.inputs["Surface"])
+        eye.data.materials.clear()
+        eye.data.materials.append(material)
+        for polygon in eye.data.polygons:
+            polygon.material_index = 0
+
+
+def diagnostic_materials(obj):
+    details = []
+    for slot in obj.material_slots:
+        material = slot.material
+        if not material:
+            details.append({"name": None, "images": [], "nodes": []})
+            continue
+        images, nodes = [], []
+        if material.use_nodes:
+            for node in material.node_tree.nodes:
+                nodes.append(node.type)
+                if node.type == "TEX_IMAGE" and node.image:
+                    images.append(node.image.filepath)
+        details.append({"name": material.name, "images": images, "nodes": nodes})
+    return details
+
 
 def scene_mesh_diagnostics():
     """Capture the actual MPFB scene structure before and after dressing."""
@@ -236,6 +343,8 @@ def scene_mesh_diagnostics():
             "vertices": len(obj.data.vertices),
             "dimensions": list(obj.dimensions),
             "materials": [slot.material.name if slot.material else None for slot in obj.material_slots],
+            "materialDetails": diagnostic_materials(obj),
+            "polygonCount": len(obj.data.polygons),
             "boundsMin": [min(point[i] for point in bounds) for i in range(3)],
             "boundsMax": [max(point[i] for point in bounds) for i in range(3)],
         })
@@ -259,19 +368,47 @@ def build_character(character_id, gender_value, asset_root, output_dir):
     HumanObjectProperties.set_value("height", 0.58, entity_reference=body)
     TargetService.reapply_macro_details(body)
 
+    skin_name = "young_caucasian_male" if character_id == "male" else "young_caucasian_female"
+    skin_path = find_material(asset_root, skin_name)
+    HumanService.set_character_skin(skin_path, body, skin_type="GAMEENGINE")
+    for slot in body.material_slots:
+        if slot.material:
+            slot.material.name = "WILDRUNE_SKIN"
+
     rig = HumanService.add_builtin_rig(body, "game_engine")
     rig.name = f"WILDRUNE_{character_id}_Rig"
     base_mesh_diagnostics = scene_mesh_diagnostics()
 
+    eyes = add_asset(HumanService, asset_root, "high-poly", body, "Eyes")
+    eye_objects = split_eye_geometry(eyes)
+    configure_eye_materials(eye_objects)
+    eyebrows = add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")
+    eyelashes = add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")
+    face_objects = [*eye_objects, eyebrows, eyelashes]
+    for obj in (eyebrows, eyelashes):
+        for slot in obj.material_slots:
+            set_material_color(slot.material, (0.035, 0.025, 0.022))
+    face_mesh_diagnostics = scene_mesh_diagnostics()
+
     if character_id == "male":
-        hair_assets = ["cortu_short_messy_hair", "culturalibre_hair_02"]
+        hair_assets = [
+            "cortu_short_messy_hair",
+            "culturalibre_hair_02",
+            "cortu_straight_bangs",
+            "culturalibre_hair_01",
+        ]
         clothing_assets = [
             ("elvs_crude_t-shirt_male", "Clothes", "WILDRUNE_MALE_TOP"),
             ("elvs_male_trouser_short_1", "Clothes", "WILDRUNE_MALE_SHORTS"),
             ("culturalibre_sneakers", "Clothes", "WILDRUNE_MALE_SHOES"),
         ]
     else:
-        hair_assets = ["rehmanpolanski_hair_bun_brown", "toigo_blunt_bob_with_bangs"]
+        hair_assets = [
+            "rehmanpolanski_hair_bun_brown",
+            "toigo_blunt_bob_with_bangs",
+            "toigo_blunt_bob",
+            "elvs_french_braid_variation",
+        ]
         clothing_assets = [
             ("toigo_camisole_top", "Clothes", "WILDRUNE_FEMALE_TOP"),
             ("elvs_retro_girly_shorts1", "Clothes", "WILDRUNE_FEMALE_SHORTS"),
@@ -293,7 +430,6 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         rename_object_materials(clothing, object_name + "_MATERIAL", color)
         clothing_objects.append(clothing)
 
-    rename_object_materials(body, "WILDRUNE_SKIN", (0.68, 0.45, 0.32))
     dressed_mesh_diagnostics = scene_mesh_diagnostics()
 
     all_meshes = [
@@ -304,10 +440,9 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         for hair in hair_objects:
             hair.hide_set(hair != active_hair)
             hair.hide_render = hair != active_hair
-        # Frame from the body and clothing only. Hair-pack meshes can
-        # contain stray/outlier bounds that otherwise shrink the character
-        # to a tiny figure in the inspection render.
-        frame_meshes = [body, *clothing_objects]
+        # Frame from the body and clothing; include eyes and brows so close-ups
+        # retain their full authored geometry in the evidence images.
+        frame_meshes = [body, *clothing_objects, *eye_objects, eyebrows, eyelashes]
         renders[str(index)] = render_views(
             character_id, index, frame_meshes, output_dir
         )
@@ -320,8 +455,16 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         "hairAssets": hair_assets,
         "clothingAssets": [item[0] for item in clothing_assets],
         "renderViews": renders,
+        "faceAssets": {
+            "eyes": "MakeHuman system high-poly pair split into two mesh objects",
+            "eyebrows": "eyebrow001",
+            "eyelashes": "eyelashes01",
+            "skinMaterial": skin_name,
+        },
+        "hairStyleCount": len(hair_assets),
         "sceneDiagnostics": {
             "afterBaseHumanAndRig": base_mesh_diagnostics,
+            "afterFaceParts": face_mesh_diagnostics,
             "afterDressingAndMaterialOverrides": dressed_mesh_diagnostics,
         },
         "runtimeReady": False,
