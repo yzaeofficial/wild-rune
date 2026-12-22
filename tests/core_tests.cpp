@@ -100,6 +100,7 @@ int main() {
     expect(!unprepared.load_state(impossible_progress), "puzzle progress without a started puzzle is rejected");
 
     wildrune::SaveData impossible_restoration = no_materials;
+    impossible_restoration.runestone_restored = 1;
     impossible_restoration.puzzle_solved = 0;
     expect(!unprepared.load_state(impossible_restoration), "restoration without a solved puzzle is rejected");
 
