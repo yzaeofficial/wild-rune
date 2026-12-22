@@ -80,6 +80,9 @@ jobs:
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
+      - name: Test generated WebAssembly module with Node
+        run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
+
       - name: Require authored male and female character assets
         run: |
           set -euo pipefail
@@ -91,9 +94,6 @@ jobs:
             }
           done
           node tests/character_assets.mjs "$asset_dir" web/assets/characters/manifest.json
-
-      - name: Test generated WebAssembly module with Node
-        run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
 
       - name: Upload browser build
         uses: actions/upload-artifact@v4
