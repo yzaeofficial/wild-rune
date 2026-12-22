@@ -10,8 +10,8 @@ script = Path("scripts/characters/generate_dressed_inspections.py").read_text(en
 required = {
     "camera bounds use the supplied frame meshes": "for obj in mesh_objects",
     "full-body framing uses projected bounds": "projected_width = max(point.x for point in projected)",
-    "portrait camera aspect is included in framing": "projected_height * aspect",
-    "full-body framing includes a safety margin": "max(projected_width, projected_height * aspect) * 1.12",
+    "portrait camera aspect is included in framing": "projected_width / aspect",
+    "full-body framing includes a safety margin": "max(projected_height, projected_width / aspect) * 1.12",
     "camera bounds do not depend on viewport visibility state": 'if obj.type == "MESH"\n        for corner in obj.bound_box',
     "include a front face close-up": '"front_face":',
     "include a side face close-up": '"side_face":',
