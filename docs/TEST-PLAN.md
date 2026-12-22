@@ -13,8 +13,8 @@
 | TypeScript | Strict compile of legacy harness and 3D runtime | No type errors | Passed in run #197 (tested commit `1cae18a`) |
 | Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #197 (tested commit `1cae18a`) |
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
-| Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; invalid saves recover without crashing or silently accepting invalid values | Core save/load exists; expanded browser tests pending |
-| Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
+| Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection is covered; browser interruption and storage-denial tests remain pending |
+| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Added to CI; awaiting a completed run on the current branch head |\n| Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
 | Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #197 failed at character asset gate; later documentation and puzzle-copy commits have not yet been verified by CI |
 
 ## Manual Android validation
@@ -28,7 +28,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Character selection/customization and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Audio unlock after user gesture; mute and volume settings.
-- [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.
+- [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.\n- [ ] Restart after local storage access is denied; the session should reset without an uncaught exception.
 - [ ] Sustained frame-time/FPS, memory, thermal behavior and graphics setting comparisons.
 - [ ] No blocking errors in browser console; no missing assets or failed network requests.
 
