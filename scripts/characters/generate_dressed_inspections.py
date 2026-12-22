@@ -169,10 +169,11 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
             height * 0.38,
         ),
     }
-    # Blender's orthographic scale is the camera-frame width. Fit the actual
-    # projected mesh bounds for each full-body angle, including the portrait
-    # frame's narrower horizontal extent. This avoids relying on height alone,
-    # which can crop broad hair/clothing silhouettes or waste most of a frame.
+    # Blender's orthographic scale is the camera-frame height. Fit both
+    # projected dimensions in that coordinate system: width must be divided
+    # by the portrait aspect ratio before comparing it with projected height.
+    # Treating ortho_scale as frame width zooms portrait renders and crops
+    # heads/feet, as seen in the previous CI artifact.
     aspect = scene.render.resolution_x / scene.render.resolution_y
     print(
         "INSPECTION_FRAME:",
@@ -198,7 +199,7 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
             ]
             projected_width = max(point.x for point in projected) - min(point.x for point in projected)
             projected_height = max(point.y for point in projected) - min(point.y for point in projected)
-            ortho_scale = max(projected_width, projected_height * aspect) * 1.12
+            ortho_scale = max(projected_height, projected_width / aspect) * 1.12
         camera_data.ortho_scale = max(ortho_scale, 0.01)
         filename = f"{character_id}_hair{style_number}_{view_name}.png"
         scene.render.filepath = os.path.join(output_dir, filename)
