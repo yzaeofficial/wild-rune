@@ -255,7 +255,7 @@ def find_file(asset_root, filename):
 
 
 def split_eye_geometry(eyes):
-    """Join the two surface shells on each side into separate left/right eyes."""
+    """Keep sclera and iris as separate fitted meshes for each eye."""
     before = set(bpy.data.objects)
     bpy.ops.object.select_all(action="DESELECT")
     eyes.select_set(True)
@@ -265,71 +265,54 @@ def split_eye_geometry(eyes):
     bpy.ops.mesh.separate(type="LOOSE")
     bpy.ops.object.mode_set(mode="OBJECT")
     created = [obj for obj in bpy.data.objects if obj not in before and obj.type == "MESH"]
-    components = [
-        obj for obj in [eyes, *created]
-        if obj.name in bpy.data.objects.keys() and obj.type == "MESH" and len(obj.data.vertices) > 0
-    ]
-    if len(components) != 4:
-        raise RuntimeError(
-            "The pinned high-poly CC0 eye asset is expected to have four disconnected "
-            f"surface shells (two per eye); found {len(components)}."
-        )
-
-    left, right = [], []
+    components = [obj for obj in [eyes, *created] if obj.name in bpy.data.objects.keys() and obj.type == "MESH" and len(obj.data.vertices) > 0]
+    if len(components) != 4: raise RuntimeError("Expected four disconnected eye shells; found " + str(len(components)))
+    sides = {"left": [], "right": []}
     for component in components:
-        center_x = sum(
-            (component.matrix_world @ vertex.co).x
-            for vertex in component.data.vertices
-        ) / len(component.data.vertices)
-        (left if center_x < 0 else right).append(component)
-    if len(left) != 2 or len(right) != 2:
-        raise RuntimeError(
-            "The high-poly eye asset must contain two shells on each side; "
-            f"found left={len(left)}, right={len(right)}."
-        )
-
-    joined_eyes = []
-    for name, group in (("WILDRUNE_EYE_LEFT", left), ("WILDRUNE_EYE_RIGHT", right)):
-        bpy.ops.object.select_all(action="DESELECT")
-        for component in group:
-            component.select_set(True)
-        bpy.context.view_layer.objects.active = group[0]
-        bpy.ops.object.join()
-        eye = bpy.context.view_layer.objects.active
-        eye.name = name
-        joined_eyes.append(eye)
-    return joined_eyes
-
+        center_x = sum((component.matrix_world @ vertex.co).x for vertex in component.data.vertices) / len(component.data.vertices)
+        sides["left" if center_x < 0 else "right"].append(component)
+    result = {}
+    for side, shells in sides.items():
+        if len(shells) != 2: raise RuntimeError(f"Expected two eye shells for {side}; found {len(shells)}")
+        def bounds_volume(obj):
+            bpy.context.view_layer.update()
+            depsgraph = bpy.context.evaluated_depsgraph_get()
+            evaluated = obj.evaluated_get(depsgraph)
+            points = [evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box]
+            spans = [max(point[i] for point in points) - min(point[i] for point in points) for i in range(3)]
+            return spans[0] * spans[1] * spans[2]
+        # The larger fitted shell is the globe/sclera; the smaller is the iris.
+        shells.sort(key=bounds_volume, reverse=True)
+        sclera, iris = shells
+        sclera.name = f"WILDRUNE_EYE_{side.upper()}_SCLERA"
+        iris.name = f"WILDRUNE_EYE_{side.upper()}_IRIS"
+        result[side] = (sclera, iris)
+    return result
 
 def configure_eye_materials(eye_parts, asset_root):
-    """Give each eye a separate glossy PBR material using the CC0 brown eye map."""
+    """Apply distinct ivory sclera and glossy brown iris materials per eye."""
     eye_texture = bpy.data.images.load(find_file(asset_root, "brown_eye.png"), check_existing=True)
-    for eye in eye_parts:
-        material = bpy.data.materials.new(eye.name + "_MATERIAL")
-        material.use_nodes = True
-        nodes = material.node_tree.nodes
-        nodes.clear()
-        tex_coord = nodes.new("ShaderNodeTexCoord")
-        texture = nodes.new("ShaderNodeTexImage")
-        texture.image = eye_texture
-        shader = nodes.new("ShaderNodeBsdfPrincipled")
-        shader.inputs["Roughness"].default_value = 0.16
-        if "Coat Weight" in shader.inputs:
-            shader.inputs["Coat Weight"].default_value = 0.32
-        if "Coat Roughness" in shader.inputs:
-            shader.inputs["Coat Roughness"].default_value = 0.12
-        if "Specular IOR Level" in shader.inputs:
-            shader.inputs["Specular IOR Level"].default_value = 0.62
-        output = nodes.new("ShaderNodeOutputMaterial")
-        material.node_tree.links.new(tex_coord.outputs["UV"], texture.inputs["Vector"])
-        material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
-        material.node_tree.links.new(shader.outputs["BSDF"], output.inputs["Surface"])
-        eye.data.materials.clear()
-        eye.data.materials.append(material)
-        for polygon in eye.data.polygons:
-            polygon.material_index = 0
-
-
+    for side, (sclera, iris) in eye_parts.items():
+        sclera_material = bpy.data.materials.new(f"WILDRUNE_EYE_{side.upper()}_SCLERA_MATERIAL")
+        sclera_material.use_nodes = True
+        sclera_shader = next(node for node in sclera_material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+        sclera_shader.inputs["Base Color"].default_value = (0.78, 0.73, 0.66, 1.0)
+        sclera_shader.inputs["Roughness"].default_value = 0.28
+        if "Specular IOR Level" in sclera_shader.inputs: sclera_shader.inputs["Specular IOR Level"].default_value = 0.48
+        sclera.data.materials.clear(); sclera.data.materials.append(sclera_material)
+        for polygon in sclera.data.polygons: polygon.material_index = 0
+        iris_material = bpy.data.materials.new(f"WILDRUNE_EYE_{side.upper()}_IRIS_MATERIAL")
+        iris_material.use_nodes = True
+        nodes = iris_material.node_tree.nodes
+        texture = nodes.new("ShaderNodeTexImage"); texture.image = eye_texture
+        shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+        shader.inputs["Roughness"].default_value = 0.18
+        if "Coat Weight" in shader.inputs: shader.inputs["Coat Weight"].default_value = 0.3
+        if "Coat Roughness" in shader.inputs: shader.inputs["Coat Roughness"].default_value = 0.12
+        if "Specular IOR Level" in shader.inputs: shader.inputs["Specular IOR Level"].default_value = 0.65
+        iris_material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+        iris.data.materials.clear(); iris.data.materials.append(iris_material)
+        for polygon in iris.data.polygons: polygon.material_index = 0
 def diagnostic_materials(obj):
     details = []
     for slot in obj.material_slots:
@@ -404,7 +387,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
     configure_eye_materials(eye_objects, asset_root)
     eyebrows = add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")
     eyelashes = add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")
-    face_objects = [*eye_objects, eyebrows, eyelashes]
+    face_objects = [*eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]
     for obj in (eyebrows, eyelashes):
         for slot in obj.material_slots:
             set_material_color(slot.material, (0.035, 0.025, 0.022))
@@ -476,7 +459,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         "clothingAssets": [item[0] for item in clothing_assets],
         "renderViews": renders,
         "faceAssets": {
-            "eyes": "MakeHuman system high-poly pair split into two mesh objects",
+            "eyes": "MakeHuman system high-poly eye asset split into separate left/right sclera and iris meshes",
             "eyebrows": "eyebrow001",
             "eyelashes": "eyelashes01",
             "skinMaterial": skin_name,

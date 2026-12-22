@@ -10,6 +10,14 @@
 - The diagnostic contact sheet contains full-body, rear, side, front-face and side-face renders for two hair candidates on both characters. The render framing fix is visually verified; no character is accepted.
 - The older build run #333 (ID 51122125835, SHA f725a458a84e70e906a85e99c6f93ed65a0ca2d9) was cancelled during Emscripten SDK installation. It is not character diagnostics evidence; use run #28 for that purpose.
 
+## Character face cycle 2 and four-style inspection (2026-12-23)
+
+- Run #31 (character toolchain ID 51139340797) tested commit 03a40e15d17127906ab178d3d8d9d3ccae83bfde and passed. Artifact [dressed inspections](https://github.com/yzaeofficial/wild-rune/actions/runs/51139340797/artifacts/17583282845) includes full-body front/side/rear/three-quarter and front/side/three-quarter face views for four hairstyles on each character, plus Blender scenes and structured mesh/material diagnostics.
+- The artifact verifies four hair meshes per character, each parented to its respective rig. The earlier female stale male hair object is gone. Both characters have separately named left/right eye geometry, eyebrow and eyelash meshes; skin retains its image texture, and each eye uses its own brown-eye texture.
+- Render review: the eyes are visible and the former empty sockets are resolved, but the brown-eye texture appears nearly black across most of the visible eye. The first face cycle improved geometry but did not produce the intended clearly readable sclera/iris separation. Hair styles 1 and 3 also obscure part of the male eyes in front views.
+- The second and final face cycle separates the four eye shells into left/right sclera and iris meshes, gives sclera an ivory PBR material, and confines the brown texture plus clearcoat/specular response to the smaller iris shell. Geometry classification uses evaluated shell bounds. This change is guarded by the character pipeline contract; CI render inspection is required before considering the technical face criteria met.
+- No face morph-target changes are included in this cycle. Remaining silhouette/style work is left for owner contact-sheet feedback if the second render still looks insufficient. Neither character is approved.
+
 ## Run #28 face and scene diagnosis (recorded before face changes)
 
 Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and INSPECTION_FRAME log entries.

@@ -64,3 +64,9 @@ if 'rename_object_materials(body, "WILDRUNE_SKIN"' in script:
     raise SystemExit("Character pipeline contract failed: detailed skin material must not be flattened.")
 
 print("WILDRUNE character inspection pipeline contract passed.")
+assert "WILDRUNE_EYE_LEFT_SCLERA" in script and "WILDRUNE_EYE_RIGHT_SCLERA" in script
+assert "WILDRUNE_EYE_LEFT_IRIS" in script and "WILDRUNE_EYE_RIGHT_IRIS" in script
+assert 'sclera_shader.inputs["Base Color"].default_value = (0.78, 0.73, 0.66, 1.0)' in script
+assert 'shader.inputs["Coat Weight"].default_value = 0.3' in script
+assert "shells.sort(key=bounds_volume, reverse=True)" in script
+assert 'face_objects = [*eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]' in script
