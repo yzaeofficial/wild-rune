@@ -552,14 +552,18 @@ async function boot(): Promise<void> {
     }
   }
 
-  function clearInvalidSave(message: string): void {
+  function removeSave(): boolean {
     try {
       localStorage.removeItem(SAVE_KEY);
+      return true;
     } catch {
       showMessage("Local storage is unavailable. The current session can continue, but the save could not be cleared.");
-      return;
+      return false;
     }
-    showMessage(message);
+  }
+
+  function clearInvalidSave(message: string): void {
+    if (removeSave()) showMessage(message);
   }
 
   function load(): void {
@@ -721,7 +725,14 @@ async function boot(): Promise<void> {
   ui.interact.addEventListener("click",interact);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
-  ui.restart.addEventListener("click",()=>{game._wr_reset();localStorage.removeItem(SAVE_KEY);setPaused(false);ui.puzzle.hidden=true;updateHud();showMessage("The grove has been reset.");});
+  ui.restart.addEventListener("click",()=>{
+    game._wr_reset();
+    const saveCleared = removeSave();
+    setPaused(false);
+    ui.puzzle.hidden=true;
+    updateHud();
+    if (saveCleared) showMessage("The grove has been reset.");
+  });
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
   });
