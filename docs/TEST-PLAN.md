@@ -29,6 +29,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
 - [ ] Character selection/customization and animation deformation.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
+- [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
 - [ ] Audio unlock after user gesture; mute and volume settings.
 - [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.
 - [ ] Restore the runestone, restart the grove, and confirm plants, fireflies, lighting, fog and terrain colors return to the dormant state.
