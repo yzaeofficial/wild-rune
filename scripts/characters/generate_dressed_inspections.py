@@ -1,0 +1,281 @@
+"""Build dressed WILDRUNE character inspection scenes with MPFB2.
+
+These are intermediate authoring scenes, not runtime-ready game assets. They
+intentionally do not export or mark GLBs as accepted: animation authoring,
+visual review, and runtime validation remain separate gates.
+"""
+import argparse
+import importlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import addon_utils
+import bpy
+from mathutils import Vector
+
+addon_utils.enable("bl_ext.user_default.mpfb", default_set=True, persistent=False)
+
+
+def dynamic_import(package_suffix, symbol):
+    for module_name in list(sys.modules):
+        if module_name.endswith(package_suffix):
+            module = importlib.import_module(module_name)
+            if not hasattr(module, symbol):
+                raise AttributeError(f"{module_name} does not expose {symbol}")
+            return getattr(module, symbol)
+    raise RuntimeError(f"MPFB module not loaded: {package_suffix}")
+
+
+def clear_scene():
+    bpy.ops.object.select_all(action="SELECT)
+    bpy.ops.object.delete(use_global=False)
+
+
+def find_asset(asset_root, asset_name):
+    matches = list(Path(asset_root).rglob(asset_name + ".mhclo"))
+    if len(matches) != 1:
+        raise FileNotFoundError(
+            f"Expected exactly one {asset_name}.mhclo in {asset_root}; found {len(matches)}"
+        )
+    return str(matches[0])
+
+
+def set_material_color(material, color):
+    if not material:
+        return
+    material.diffuse_color = (*color, 1.0)
+    if material.use_nodes:
+        shader = next(
+            (node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"),
+            None,
+        )
+        if shader:
+            shader.inputs["Base Color"].default_value = (*color, 1.0)
+            shader.inputs["Roughness"].default_value = 0.78
+
+
+def rename_object_materials(obj, material_name, color=None):
+    for slot in obj.material_slots:
+        if not slot.material:
+            continue
+        slot.material.name = material_name
+        if color:
+            set_material_color(slot.material, color)
+
+
+def add_asset(HumanService, asset_root, asset_name, body, asset_type):
+    asset_path = find_asset(asset_root, asset_name)
+    obj = HumanService.add_mhclo_asset(
+        asset_path,
+        body,
+        asset_type=asset_type,
+        subdiv_levels=0,
+        material_type="GAMEENGINE",
+        set_up_rigging=True,
+        interpolate_weights=True,
+        import_subrig=False,
+        import_weights=True,
+    )
+    if obj is None:
+        raise RuntimeError(f"MPFB did not return an object for {asset_name}")
+    return obj
+
+
+def render_views(character_id, style_number, mesh_objects, output_dir):
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.eevee.taa_render_samples = 48
+    scene.render.resolution_x = 900
+    scene.render.resolution_y = 1200
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+
+    world = bpy.data.worlds.get("WILDRUNE_InspectionWorld") or bpy.data.worlds.new(
+        "WILDRUNE_InspectionWorld"
+    )
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (
+        0.055, 0.065, 0.08, 1
+    )
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
+    scene.world = world
+
+    corners = [
+        obj.matrix_world @ Vector(corner)
+        for obj in mesh_objects
+        if obj.type == "MESH" and obj.visible_get()
+        for corner in obj.bound_box
+    ]
+    if not corners:
+        raise RuntimeError("No visible meshes available for character inspection")
+    minimum = Vector(tuple(min(p[i] for p in corners) for i in range(3)))
+    maximum = Vector(tuple(max(p[i] for p in corners) for i in range(3)))
+    target = (minimum + maximum) * 0.5
+    height = max(maximum.z - minimum.z, 1.0)
+
+    key_data = bpy.data.lights.new("Inspection_Key", "AREA")
+    key = bpy.data.objects.new("Inspection_Key", key_data)
+    scene.collection.objects.link(key)
+    key.location = (4.0, -5.0, height * 0.8)
+    key_data.energy = 950
+    key_data.shape = "DISK"
+    key_data.size = height * 0.8
+    key.rotation_euler = (target - key.location).to_track_quat("-Z", "Y").to_euler()
+
+    fill_data = bpy.data.lights.new("Inspection_Fill", "AREA")
+    fill = bpy.data.objects.new("Inspection_Fill", fill_data)
+    scene.collection.objects.link(fill)
+    fill.location = (-4.0, -2.5, height * 0.55)
+    fill_data.energy = 500
+    fill_data.size = height * 0.9
+    fill.rotation_euler = (target - fill.location).to_track_quat("-Z", "Y").to_euler()
+
+    camera_data = bpy.data.cameras.new("Inspection_Camera")
+    camera = bpy.data.objects.new("Inspection_Camera", camera_data)
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = height * 1.18
+
+    views = {
+        "front": Vector((0.0, -1.0, 0.0)),
+        "side": Vector((1.0, 0.0, 0.0)),
+        "rear": Vector((0.0, 1.0, 0.0)),
+    }
+    outputs = {}
+    for view_name, direction in views.items():
+        camera.location = target + direction * (height * 3.0)
+        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+        filename = f"{character_id}_hair{style_number}_{view_name}.png"
+        scene.render.filepath = os.path.join(output_dir, filename)
+        bpy.ops.render.render(write_still=True)
+        outputs[view_name] = filename
+    bpy.data.objects.remove(key, do_unlink=True)
+    bpy.data.objects.remove(fill, do_unlink=True)
+    bpy.data.objects.remove(camera, do_unlink=True)
+    return outputs
+
+
+def build_character(character_id, gender_value, asset_root, output_dir):
+    HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
+    TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
+    HumanObjectProperties = dynamic_import(
+        "mpfb.entities.objectproperties", "HumanObjectProperties"
+    )
+
+    clear_scene()
+    body = HumanService.create_human()
+    body.name = f"WILDRUNE_{character_id}_BaseMesh"
+    HumanObjectProperties.set_value("gender", gender_value, entity_reference=body)
+    HumanObjectProperties.set_value("age", 0.22, entity_reference=body)
+    HumanObjectProperties.set_value("muscle", 0.58, entity_reference=body)
+    HumanObjectProperties.set_value("weight", 0.42, entity_reference=body)
+    HumanObjectProperties.set_value("height", 0.58, entity_reference=body)
+    TargetService.reapply_macro_details(body)
+
+    rig = HumanService.add_builtin_rig(body, "game_engine")
+    rig.name = f"WILDRUNE_{character_id}_Rig"
+
+    if character_id == "male":
+        hair_assets = ["cortu_short_messy_hair", "cortu_shaggy_green_hair"]
+        clothing_assets = [
+            ("elvs_crude_t-shirt_male", "Clothes", "WILDRUNE_MALE_TOP"),
+            ("elvs_male_trouser_short_1", "Clothes", "WILDRUNE_MALE_SHORTS"),
+            ("culturalibre_sneakers", "Clothes", "WILDRUNE_MALE_SHOES"),
+        ]
+    else:
+        hair_assets = ["rehmanpolanski_hair_bun_brown", "toigo_blunt_bob_with_bangs"]
+        clothing_assets = [
+            ("toigo_camisole_top", "Clothes", "WILDRUNE_FEMALE_TOP"),
+            ("elvs_retro_girly_shorts1", "Clothes", "WILDRUNE_FEMALE_SHORTS"),
+            ("culturalibre_sneakers", "Clothes", "WILDRUNE_FEMALE_SHOES"),
+        ]
+
+    hair_objects = []
+    for index, asset_name in enumerate(hair_assets, start=1):
+        hair = add_asset(HumanService, asset_root, asset_name, body, "Hair")
+        hair.name = f"WILDRUNE_HAIR_STYLE_{index}"
+        rename_object_materials(hair, "WILDRUNE_HAIR", (0.055, 0.045, 0.04))
+        hair_objects.append(hair)
+
+    clothing_objects = []
+    for asset_name, asset_type, object_name in clothing_assets:
+        clothing = add_asset(HumanService, asset_root, asset_name, body, asset_type)
+        clothing.name = object_name
+        color = (0.035, 0.045, 0.042) if "SHOES" not in object_name else (0.78, 0.78, 0.74)
+        rename_object_materials(clothing, object_name + "_MATERIAL", color)
+        clothing_objects.append(clothing)
+
+    rename_object_materials(body, "WILDRUNE_SKIN", (0.68, 0.45, 0.32))
+
+    all_meshes = [
+        obj for obj in bpy.context.scene.objects if obj.type == "MESH"
+    ]
+    renders = {}
+    for index, active_hair in enumerate(hair_objects, start=1):
+        for hair in hair_objects:
+            hair.hide_set(hair != active_hair)
+            hair.hide_render = hair != active_hair
+        renders[str(index)] = render_views(
+            character_id, index, all_meshes, output_dir
+        )
+
+    blend_path = os.path.join(output_dir, f"{character_id}_dressed_inspection.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+    return {
+        "id": character_id,
+        "blend": os.path.basename(blend_path),
+        "hairAssets": hair_assets,
+        "clothingAssets": [item[0] for item in clothing_assets],
+        "renderViews": renders,
+        "runtimeReady": False,
+        "missingRequirements": [
+            "animation clips: idle, walk, run, jump, fall, land",
+            "visual acceptance against approved WILDRUNE concept references",
+            "GLB export and runtime deformation validation",
+            "mobile mesh and texture budget measurements",
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asset-dir", required=True)
+    parser.add_argument("--output-dir", required=True)
+    args = parser.parse_args()
+    os.makedirs(args.output_dir, exist_ok=True)
+    if not os.path.isdir(args.asset_dir):
+        raise FileNotFoundError(args.asset_dir)
+
+    report = {
+        "generator": "Blender 4.2.3 + MPFB2",
+        "purpose": "dressed character inspection only; not runtime-ready assets",
+        "runtimeReady": False,
+        "characters": [
+            build_character("male", 0.0, args.asset_dir, args.output_dir),
+            build_character("female", 1.0, args.asset_dir, args.output_dir),
+        ],
+        "assetLicenses": {
+            "CC0": [
+                "Cortu: cortu_short_messy_hair, cortu_shaggy_green_hair",
+                "RehmanPolanski: rehmanpolanski_hair_bun_brown",
+                "MargaretToigo: toigo_blunt_bob_with_bangs, toigo_camisole_top",
+                "Elvaerwyn: elvs_crude_t-shirt_male",
+            ],
+            "CC-BY": [
+                "Elvaerwyn: elvs_male_trouser_short_1, elvs_retro_girly_shorts1",
+                "Culturalibre: culturalibre_sneakers",
+            ],
+        },
+    }
+    report_path = os.path.join(args.output_dir, "dressed-prototype-report.json")
+    with open(report_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2)
+    print("DRESSED_PROTOTYPE_REPORT:", json.dumps(report, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
