@@ -36,6 +36,11 @@ const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
   state: required<HTMLElement>("runtime-state"),
+  loading: required<HTMLElement>("loading-layer"),
+  loadingStatus: required<HTMLElement>("loading-status"),
+  loadingProgress: required<HTMLElement>("loading-progress"),
+  loadingBar: required<HTMLElement>("loading-bar"),
+
   mainMenu: required<HTMLElement>("main-menu-layer"),
   menuNewGame: required<HTMLButtonElement>("menu-new-game"),
   menuContinue: required<HTMLButtonElement>("menu-continue"),
@@ -103,6 +108,13 @@ function required<T extends HTMLElement>(id: string): T {
   return item as T;
 }
 
+function setLoadingStage(message: string, progress: number): void {
+  const bounded = Math.max(0, Math.min(100, Math.round(progress)));
+  ui.loadingStatus.textContent = message;
+  ui.loadingProgress.setAttribute("aria-valuenow", String(bounded));
+  ui.loadingBar.style.width = bounded + "%";
+}
+
 function showMessage(message: string): void {
   ui.message.textContent = message;
   ui.message.classList.add("visible");
@@ -129,10 +141,12 @@ canvas.addEventListener("webglcontextrestored",()=>{
 });
 
 async function boot(): Promise<void> {
+  setLoadingStage("Loading the gameplay core…", 5);
   ui.state.textContent = "Loading 3D world…";
   const game = await createWildRuneModule({
     locateFile: (path) => new URL(path, import.meta.url).href
   });
+  setLoadingStage("Gameplay core ready. Preparing graphics…", 25);
 
   const engine = new Engine(canvas, true, {
     preserveDrawingBuffer: false,
@@ -144,6 +158,7 @@ async function boot(): Promise<void> {
 
 
   const scene = new Scene(engine);
+  setLoadingStage("Creating the world scene…", 38);
   scene.clearColor = new Color4(0.12, 0.18, 0.15, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogColor = new Color3(0.17, 0.23, 0.19);
@@ -743,6 +758,7 @@ async function boot(): Promise<void> {
   } catch {
     // Invalid or unavailable appearance preferences use the approved defaults.
   }
+  setLoadingStage("Loading the traveler…", 55);
   const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
   try {
     const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
@@ -1657,7 +1673,9 @@ async function boot(): Promise<void> {
   });
 
   updateHud();
-  ui.state.textContent="3D world ready";
+  setLoadingStage("World ready.", 100);
+  ui.loading.hidden=true;
+    ui.state.textContent="3D world ready";
   ui.mainMenu.hidden=false;
   ui.menuSettingsLayer.hidden=true;
   ui.menuCreditsLayer.hidden=true;
@@ -1668,6 +1686,8 @@ async function boot(): Promise<void> {
 
 boot().catch(error=>{
   console.error(error);
+  ui.loading.hidden=false;
+  ui.loadingStatus.textContent="The world could not start. Check the message below.";
   ui.state.textContent="World failed to start";
   ui.message.textContent=error instanceof Error?error.message:"Unknown startup error";
   ui.message.classList.add("visible");

@@ -155,3 +155,9 @@ body.high-contrast .objective p, body.high-contrast .main-menu-card p,
 body.high-contrast .pause-card p, body.high-contrast .inventory-progress p { color:#fff; }
 body.high-contrast .secondary-button, body.high-contrast .action-button { border-color:#fff; color:#fff; background:#111; }
 body.high-contrast .primary-button { border:2px solid #fff; background:#f2d28d; color:#101510; }
+.loading-layer { position:absolute; z-index:15; inset:0; display:grid; place-items:center; padding:24px; background:rgba(8,16,12,.97); }
+.loading-card { width:min(360px,100%); padding:28px; border:1px solid rgba(228,205,151,.38); border-radius:8px; background:#19261e; text-align:center; }
+.loading-card strong { display:block; margin:12px 0; color:#f0e9d3; font:700 34px Georgia,serif; letter-spacing:.12em; }
+.loading-card p { color:#d3d9cd; font-size:13px; }
+.loading-track { height:7px; margin-top:20px; overflow:hidden; border:1px solid #778576; border-radius:8px; background:#0c150f; }
+.loading-track span { display:block; width:0; height:100%; background:#d5b777; transition:width .18s ease; }
