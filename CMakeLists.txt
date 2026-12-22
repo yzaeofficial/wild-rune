@@ -23,6 +23,7 @@ if(EMSCRIPTEN)
         "-sEXPORT_NAME=createWildRuneModule"
         "-sENVIRONMENT=web,node"
         "-sALLOW_MEMORY_GROWTH=1"
+        "-sEXPORTED_RUNTIME_METHODS=HEAPF32"
         "-sASSERTIONS=1"
         "-sEXPORTED_FUNCTIONS=_wr_reset,_wr_update,_wr_move,_wr_can_interact,_wr_interact,_wr_activate_glyph,_wr_load_state,_wr_player_x,_wr_player_z,_wr_wood,_wr_stone,_wr_collected_mask,_wr_puzzle_started,_wr_puzzle_step,_wr_puzzle_solved,_wr_runestone_restored,_wr_wisp_state,_wr_wisp_x,_wr_wisp_z,_wr2_reset,_wr2_move,_wr2_active_region,_wr2_completed,_wr2_player_x,_wr2_player_z,_wr2_wood,_wr2_stone,_wr2_collected_mask,_wr2_puzzle_started,_wr2_puzzle_solved,_wr2_puzzle_step,_wr2_discovery_mask,_wr2_runestone_restored,_wr2_puzzle_type,_wr2_target_x,_wr2_target_z,_wr2_can_interact,_wr2_interact,_wr2_activate_glyph,_wr2_set_flow_gate,_wr2_set_reflector_angle,_wr2_transition_to_next,_wr2_export_state,_wr2_import_state,_malloc,_free"
     )

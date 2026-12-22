@@ -42,6 +42,10 @@ Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and I
 
 - Character toolchain #34 (commit `3d8677ff057b454cf239dd5b4f1f926bc0365bc2`) compiled the updated Blender script but stopped on two static assertions that searched for literal left/right object names. The implementation intentionally builds those names from the side identifier; the contract now checks the actual naming expressions instead. Run #35 is still processing the earlier contact-sheet commit; the next character-toolchain run will verify the corrected contract and render script.
 
+## WASM v2 smoke-test correction (2026-12-23)
+
+- Build #355 compiled the C++20 core, native tests, WebAssembly module, strict TypeScript and browser bundle. The three-region WASM smoke reached save round-trip, then failed because Emscripten did not export `HEAPF32` for the test's typed-memory access. The runtime method is now explicitly exported in CMake; rerun the complete smoke before treating the v2 ABI as verified.
+
 ## Current implementation state and active queue
 
 - A local-only development character fallback was added in web/src/devCharacter.ts; it requires query DEV_CHARACTER_FALLBACK=1 on localhost/127.0.0.1/::1. Deployed hosts do not enable it, and the authored GLB release gate remains unchanged. CI #339 passes source compile/contracts and fails only on absent final GLBs.
