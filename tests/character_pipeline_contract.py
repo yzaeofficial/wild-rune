@@ -69,4 +69,4 @@ assert "WILDRUNE_EYE_LEFT_IRIS" in script and "WILDRUNE_EYE_RIGHT_IRIS" in scrip
 assert 'sclera_shader.inputs["Base Color"].default_value = (0.78, 0.73, 0.66, 1.0)' in script
 assert 'shader.inputs["Coat Weight"].default_value = 0.3' in script
 assert "shells.sort(key=bounds_volume, reverse=True)" in script
-assert 'face_objects = [*eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]' in script
+assert 'frame_meshes = [body, *clothing_objects, *eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]' in script

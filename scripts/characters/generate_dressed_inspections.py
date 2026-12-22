@@ -445,7 +445,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
             hair.hide_render = hair != active_hair
         # Frame from the body and clothing; include eyes and brows so close-ups
         # retain their full authored geometry in the evidence images.
-        frame_meshes = [body, *clothing_objects, *eye_objects, eyebrows, eyelashes]
+        frame_meshes = [body, *clothing_objects, *eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]
         renders[str(index)] = render_views(
             character_id, index, frame_meshes, output_dir
         )
