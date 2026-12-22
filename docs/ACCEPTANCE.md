@@ -3,7 +3,7 @@
 Statuses: **Done with evidence**, **Done unverified**, **Pending my approval**, **Blocked**, **Not started**. A code foundation is not full feature acceptance.
 
 ## Repository and engineering
-- [x] **Done with evidence** — Current code located on `feature/character-reference-rebuild`; all branches/open PRs checked; see STATUS.md; base SHA `3b0331338e1f767bacbfb3ca410b980668b79e35`.
+- [x] **Done with evidence** — Current code is on `feature/v1-completion`; all branches and open PRs checked. Open PRs #2/#3 remain on older gate branches and were not merged. Last code-verified checkpoint SHA `988503caa7b5d708b9f78573d04d538eef789cc1`; see `docs/STATUS.md`.
 - [x] **Done with evidence** — Native C++ build and both CTest suites pass, including `wildrune_world_tests`; run #357: https://github.com/yzaeofficial/wild-rune/actions/runs/51150025543.
 - [x] **Done with evidence** — Glyph puzzle contract passes, run #357; `tests/glyph_puzzle_contract.mjs`.
 - [x] **Done with evidence** — Runtime progression contract passes, run #357; `tests/runtime_progression_contract.mjs`.
