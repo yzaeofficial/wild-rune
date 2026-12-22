@@ -35,22 +35,15 @@ jobs:
           tar -xJf /tmp/blender.tar.xz -C /tmp
           echo "/tmp/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
 
-      - name: Package MPFB2 extension from source
-        run: |
-          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
-          cd /tmp/mpfb2/src
-          zip -qr /tmp/mpfb2.zip mpfb
-
-      - name: Install MPFB2 into isolated Blender profile
+      - name: Install MPFB2 as a legacy Blender add-on
         env:
           BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
           BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
           BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
         run: |
-          mkdir -p "$RUNNER_TEMP/blender-config" "$RUNNER_TEMP/blender-scripts" "$RUNNER_TEMP/blender-data"
-          blender --background --factory-startup \
-            --command extension install-file \
-            -r user_default -e /tmp/mpfb2.zip
+          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          mkdir -p "$BLENDER_USER_SCRIPTS/addons"
+          cp -a /tmp/mpfb2/src/mpfb "$BLENDER_USER_SCRIPTS/addons/mpfb"
 
       - name: Verify Blender and MPFB2 load headlessly
         env:
@@ -62,10 +55,8 @@ jobs:
           import bpy, addon_utils, sys
           print("BLENDER_VERSION:", bpy.app.version_string)
           print("BACKGROUND_MODE:", bpy.app.background)
-          addon_utils.modules(refresh=True)
-          addon_utils.enable("bl_ext.user_default.mpfb", default_set=False, persistent=False)
-          import importlib
-          mpfb = importlib.import_module("bl_ext.user_default.mpfb")
+          addon_utils.enable("mpfb", default_set=True, persistent=False)
+          import mpfb
           print("MPFB_MODULE:", mpfb.__file__)
           print("MPFB_LOAD: OK")
           '
@@ -93,4 +84,4 @@ jobs:
         run: |
           blender --version | head -n 3
           git -C /tmp/mpfb2 rev-parse HEAD
-          sha256sum /tmp/mpfb2.zip
+          find /tmp/mpfb2/src/mpfb -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum
