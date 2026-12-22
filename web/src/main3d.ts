@@ -594,6 +594,7 @@ async function boot(): Promise<void> {
   let previousTime = 0;
   let hudElapsed = 0;
   let autosaveElapsed = 0;
+  let storageWarningShown = false;
   let lastSavedX = game._wr_player_x();
   let lastSavedZ = game._wr_player_z();
   let frameCount = 0;
@@ -616,8 +617,12 @@ async function boot(): Promise<void> {
       lastSavedX=playerX;
       lastSavedZ=playerZ;
       autosaveElapsed=0;
+      storageWarningShown=false;
     } catch {
-      showMessage("Local saving is unavailable in this browser session.");
+      if (!storageWarningShown) {
+        showMessage("Local saving is unavailable in this browser session.");
+        storageWarningShown=true;
+      }
     }
   }
 
