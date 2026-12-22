@@ -20,6 +20,10 @@ function readGlb(filePath) {
   const gltf = JSON.parse(bytes.toString("utf8", 20, 20 + jsonLength));
   assert.ok(gltf.skins?.length, filePath + " has no humanoid skin");
   assert.ok(gltf.materials?.length, filePath + " has no authored materials");
+  const materialNames = new Set((gltf.materials ?? []).map(item => item.name?.toLowerCase()));
+  for (const slot of manifest.runtimeContract.customizableMaterialSlots) {
+    assert.ok(materialNames.has(slot.name.toLowerCase()), filePath + " is missing customizable material slot " + slot.name);
+  }
   assert.ok(gltf.textures?.length || gltf.images?.length, filePath + " has no texture/image resources");
   assert.ok((gltf.meshes ?? []).some(mesh =>
     (mesh.primitives ?? []).some(primitive => primitive.attributes?.JOINTS_0 !== undefined)
@@ -45,4 +49,6 @@ assert.ok(runtime.includes("wildrune_male.glb"));
 assert.ok(runtime.includes("wildrune_female.glb"));
 assert.ok(!runtime.includes("traveler_body.glb"));
 assert.ok(!runtime.includes("traveler_coat.glb"));
+assert.ok(runtime.includes('source.name.toLowerCase() === item.name'), "Runtime must apply appearance colors through named material slots.");
+assert.ok(runtime.includes("wildrune.character.v1"), "Character appearance preferences must persist independently.");
 console.log("WILDRUNE character asset contract passed.");
