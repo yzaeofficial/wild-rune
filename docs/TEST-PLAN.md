@@ -15,9 +15,9 @@
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection and movement-autosave source contracts are covered; browser interruption, storage-denial and device persistence tests remain pending |
 | Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #218 |
-| Runtime progression/settings/customization | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals, graphics preference, autosave and appearance controls | Restoration, restart, settings and character appearance remain consistent | Passed in run #240 through the current source contract checks; exact latest commit still awaits CI |
+| Runtime progression/settings/customization/audio | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals, graphics/audio preferences, autosave, appearance controls and audio synthesis hooks | Restoration, restart, settings, appearance and optional audio remain consistent | Passed in workflow run #277 through strict TypeScript and browser bundling; final character gate remains blocked |
 | Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
-| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at the character asset gate after all earlier checks passed. Run #225 was cancelled by later commits after native tests and both pre-autosave contract tests passed. Run #240 on `bd24b6a` passed native tests, glyph and then-current runtime contracts, WebAssembly build, strict TypeScript checks, and browser bundling; it then failed at the intentional missing-character-asset gate, so the WASM smoke test was skipped. The workflow now runs WASM smoke before the character gate. Later character-model switching, hairstyle variants, multi-material customization, puzzle closing, and short-screen menu changes have not yet received a complete CI run. |
+| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | The latest workflow run #277 passed native tests, glyph and runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It failed only at the intentional missing-character-asset gate, so no preview was published. The runtime contract now includes audio controls and synthesis checks. |
 
 ## Manual Android validation
 
@@ -31,7 +31,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Switch male/female character models; cycle skin tone, hair color and both hairstyle variants; verify all appearance choices persist after reload and animate without clipping.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
-- [ ] Audio unlock after user gesture; mute and volume settings.
+- [ ] Audio unlock after user gesture; toggle ambience and interaction sounds on/off; confirm the preference survives reload and unsupported audio does not block gameplay.
 - [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.
 - [ ] Move for at least eight seconds and verify autosave restores a recent position after reload; confirm idle play does not cause repeated writes.
 - [ ] Restore the runestone, restart the grove, and confirm plants, fireflies, lighting, fog and terrain colors return to the dormant state.
