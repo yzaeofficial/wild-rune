@@ -36,7 +36,7 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 - Character toolchain workflow run [#51012408216](https://github.com/yzaeofficial/wild-rune/actions/runs/51012408216) completed successfully.
 - The artifact contains male/female diagnostic Blender files, GLBs, and six inspection renders.
 - Visual inspection confirms the diagnostic meshes are bald, untextured base humans. They are not final characters and must not enter the runtime.
-- The separate build previously reached and failed the intentional final-character-asset gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet authored.
+- Workflow run #240 on `bd24b6a` passed native tests, puzzle/runtime source contracts, WebAssembly build, strict TypeScript checks, and browser bundling. It failed only at the intentional final-character-asset gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet authored. The latest material-slot, puzzle-close and short-screen layout updates await a fresh complete run.
 - Workflow run [#51028214197](https://github.com/yzaeofficial/wild-rune/actions/runs/51028214197) on commit `9c6109c146987380fdd3abd8436d0fbcd5aa7cfc` passed native build/tests, WebAssembly build, strict TypeScript checks, and browser bundling.
 - The same run failed at the required character asset gate because the final male/female GLBs are absent; WebAssembly smoke tests were skipped after that failure.
 - The save-recovery update `b234108c6c0f3b68d8be98d1e6b036703608adc2` has not yet received a fresh CI result.
