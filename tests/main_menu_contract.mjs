@@ -17,5 +17,7 @@ assert.ok(runtime.includes("hasValidSave = load()"), "Continue availability foll
 assert.ok(runtime.includes("ui.menuContinue.disabled = !hasValidSave"), "Continue is disabled without a valid save");
 assert.ok(runtime.includes("mainMenuOpen = true"), "game opens at the main menu");
 assert.ok(runtime.includes("resetRestorationVisuals()"), "New Game resets restored grove visuals");
+assert.ok(html.includes("Pants 03 and Shoes 02 asset packs (CC-BY)"), "credits disclose CC-BY asset packs");
+assert.ok(html.includes("docs/ATTRIBUTIONS.md"), "credits link to complete license notices");
 assert.ok(runtime.includes("ui.creationCharacter.textContent=ui.character.textContent"), "character creation mirrors the current character choice");
 console.log("WILDRUNE main menu contract passed.");
