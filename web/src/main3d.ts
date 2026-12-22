@@ -682,9 +682,10 @@ async function boot(): Promise<void> {
   }
   function applyCharacterAppearance(): void {
     const slots = [
-      {name:"wildrune_skin",color:skinPalette[skinIndex].color},
-      {name:"wildrune_hair",color:hairPalette[hairIndex].color}
+      {name:"wildrune_skin",pattern:/^wildrune_skin(?:_customized)*$/i,color:skinPalette[skinIndex].color},
+      {name:"wildrune_hair",pattern:/^wildrune_hair(?:\.\d+)?(?:_customized)*$/i,color:hairPalette[hairIndex].color}
     ];
+    const findAppearanceSlot = (name:string) => slots.find(item => item.pattern.test(name));
     const colorizeMaterial = (source:Material,color:Color3):Material|null => {
       const customized = source.clone(source.name + "_customized");
       if (customized instanceof PBRMaterial) customized.albedoColor = color.clone();
@@ -700,7 +701,7 @@ async function boot(): Promise<void> {
         if (!(customized instanceof MultiMaterial)) continue;
         source.subMaterials.forEach((subMaterial,index)=>{
           if (!subMaterial) return;
-          const slot = slots.find(item => subMaterial.name.toLowerCase() === item.name);
+          const slot = findAppearanceSlot(subMaterial.name);
           if (!slot) return;
           const colored = colorizeMaterial(subMaterial,slot.color);
           if (colored) customized.subMaterials[index]=colored;
@@ -708,7 +709,7 @@ async function boot(): Promise<void> {
         mesh.material=customized;
         continue;
       }
-      const slot = slots.find(item => source.name.toLowerCase() === item.name);
+      const slot = findAppearanceSlot(source.name);
       if (!slot) continue;
       const customized = colorizeMaterial(source,slot.color);
       if (customized) mesh.material=customized;

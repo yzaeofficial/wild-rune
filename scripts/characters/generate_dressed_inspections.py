@@ -245,8 +245,17 @@ def find_material(asset_root, asset_name):
     return str(matches[0])
 
 
+def find_file(asset_root, filename):
+    matches = list(Path(asset_root).rglob(filename))
+    if len(matches) != 1:
+        raise FileNotFoundError(
+            f"Expected exactly one {filename} in {asset_root}; found {len(matches)}"
+        )
+    return str(matches[0])
+
+
 def split_eye_geometry(eyes):
-    """Split the CC0 eye-pair mesh into independent left/right eye objects."""
+    """Join the two surface shells on each side into separate left/right eyes."""
     before = set(bpy.data.objects)
     bpy.ops.object.select_all(action="DESELECT")
     eyes.select_set(True)
@@ -256,43 +265,53 @@ def split_eye_geometry(eyes):
     bpy.ops.mesh.separate(type="LOOSE")
     bpy.ops.object.mode_set(mode="OBJECT")
     created = [obj for obj in bpy.data.objects if obj not in before and obj.type == "MESH"]
-    parts = [obj for obj in [eyes, *created] if obj.name in bpy.data.objects.keys()]
-    parts = [obj for obj in parts if obj.type == "MESH" and len(obj.data.vertices) > 0]
-    if len(parts) != 2:
+    components = [
+        obj for obj in [eyes, *created]
+        if obj.name in bpy.data.objects.keys() and obj.type == "MESH" and len(obj.data.vertices) > 0
+    ]
+    if len(components) != 4:
         raise RuntimeError(
-            "The CC0 eye asset must split into exactly two disconnected eye meshes; "
-            f"found {len(parts)}. Inspect its topology before proceeding."
+            "The pinned high-poly CC0 eye asset is expected to have four disconnected "
+            f"surface shells (two per eye); found {len(components)}."
         )
-    parts.sort(key=lambda obj: obj.matrix_world.translation.x)
-    parts[0].name = "WILDRUNE_EYE_LEFT"
-    parts[1].name = "WILDRUNE_EYE_RIGHT"
-    return parts
+
+    left, right = [], []
+    for component in components:
+        center_x = sum(
+            (component.matrix_world @ vertex.co).x
+            for vertex in component.data.vertices
+        ) / len(component.data.vertices)
+        (left if center_x < 0 else right).append(component)
+    if len(left) != 2 or len(right) != 2:
+        raise RuntimeError(
+            "The high-poly eye asset must contain two shells on each side; "
+            f"found left={len(left)}, right={len(right)}."
+        )
+
+    joined_eyes = []
+    for name, group in (("WILDRUNE_EYE_LEFT", left), ("WILDRUNE_EYE_RIGHT", right)):
+        bpy.ops.object.select_all(action="DESELECT")
+        for component in group:
+            component.select_set(True)
+        bpy.context.view_layer.objects.active = group[0]
+        bpy.ops.object.join()
+        eye = bpy.context.view_layer.objects.active
+        eye.name = name
+        joined_eyes.append(eye)
+    return joined_eyes
 
 
-def configure_eye_materials(eye_parts):
-    """Preserve the source iris/sclera image and author a glossy PBR surface per eye."""
+def configure_eye_materials(eye_parts, asset_root):
+    """Give each eye a separate glossy PBR material using the CC0 brown eye map."""
+    eye_texture = bpy.data.images.load(find_file(asset_root, "brown_eye.png"), check_existing=True)
     for eye in eye_parts:
-        if not eye.data.materials:
-            raise RuntimeError(f"{eye.name} has no CC0 eye material")
-        source = next((material for material in eye.data.materials if material), None)
-        if source is None:
-            raise RuntimeError(f"{eye.name} has an empty material slot")
-        images = []
-        if source.use_nodes:
-            images = [
-                node.image for node in source.node_tree.nodes
-                if node.type == "TEX_IMAGE" and node.image
-            ]
-        if not images:
-            raise RuntimeError(
-                f"{eye.name} eye material is missing its iris/sclera image texture"
-            )
         material = bpy.data.materials.new(eye.name + "_MATERIAL")
         material.use_nodes = True
         nodes = material.node_tree.nodes
         nodes.clear()
+        tex_coord = nodes.new("ShaderNodeTexCoord")
         texture = nodes.new("ShaderNodeTexImage")
-        texture.image = images[0]
+        texture.image = eye_texture
         shader = nodes.new("ShaderNodeBsdfPrincipled")
         shader.inputs["Roughness"].default_value = 0.16
         if "Coat Weight" in shader.inputs:
@@ -302,6 +321,7 @@ def configure_eye_materials(eye_parts):
         if "Specular IOR Level" in shader.inputs:
             shader.inputs["Specular IOR Level"].default_value = 0.62
         output = nodes.new("ShaderNodeOutputMaterial")
+        material.node_tree.links.new(tex_coord.outputs["UV"], texture.inputs["Vector"])
         material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
         material.node_tree.links.new(shader.outputs["BSDF"], output.inputs["Surface"])
         eye.data.materials.clear()
@@ -381,7 +401,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
 
     eyes = add_asset(HumanService, asset_root, "high-poly", body, "Eyes")
     eye_objects = split_eye_geometry(eyes)
-    configure_eye_materials(eye_objects)
+    configure_eye_materials(eye_objects, asset_root)
     eyebrows = add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")
     eyelashes = add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")
     face_objects = [*eye_objects, eyebrows, eyelashes]
