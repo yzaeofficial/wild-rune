@@ -1,73 +1,48 @@
-# WILDRUNE Project Status
+# WILDRUNE v1 Status
 
-**Updated:** 2026-12-22  
-**Active branch:** `feature/character-reference-rebuild`  
-**Current objective:** Complete the compact Android-first single-player game. This status reflects the active branch, not older Gate 3/Gate 4 branch snapshots.
+**Updated:** 2026-12-23  
+**Active work branch:** `feature/v1-completion`  
+**Base:** `feature/character-reference-rebuild` at `3b0331338e1f767bacbfb3ca410b980668b79e35`
 
-## Product scope and confirmed decisions
+## Repository verification
+- Repository access confirmed: https://github.com/yzaeofficial/wild-rune
+- `main` is an older baseline (`193731404314e7d354e6fda7fd85bee43c6de2da`), not the current implementation.
+- Current implementation is `feature/character-reference-rebuild` (`3b0331338e1f767bacbfb3ca410b980668b79e35`), 198 commits ahead of `feature/gate-4-art-quality` and not behind it.
+- Checked all 10 branches: feature/character-creator-foundation, feature/character-lab, feature/character-morph-customization, feature/character-reference-rebuild, feature/gate-3-babylon-vertical-slice, feature/gate-4-art-quality, main, planning/gate-0-docs, planning/gate-2-architecture, vercel-preview.
+- Open PRs checked: #2 (Gate 3, draft) and #3 (Gate 4, draft). Neither includes the newer character-reference branch work. No PR or main branch was changed.
+- Created `feature/v1-completion` from the current implementation branch.
 
-- Compact third-person fantasy exploration game with 2–3 interconnected zones.
-- Core loop: explore, gather, solve environmental puzzles, restore runestones, unlock areas.
-- Android mobile browser target; phone-only development with cloud CI.
-- C++20 gameplay core, TypeScript browser layer, Babylon.js 3D runtime prototype.
-- Left virtual joystick; camera-relative movement; smooth follow camera with right-side orbit drag.
-- Jump, sprint, contextual interaction; balanced graphics/performance.
-- No Godot, multiplayer, player accounts, cloud saves, ads, analytics, purchases, or real-money monetization in v1.
-- Cosmetics, if added, are earned through gameplay only.
-- No production deployment without explicit approval. Preview deployments only after the complete build gate passes.
+## Baseline tests
+- Build workflow #311, commit `3b0331338e1f767bacbfb3ca410b980668b79e35`: https://github.com/yzaeofficial/wild-rune/actions/runs/51092395162
+- Passed native configure/build/CTest, glyph contract, runtime progression contract, Emscripten configure/build, strict TypeScript check, browser bundle, and WebAssembly smoke test.
+- Failed only at the intentional authored-character gate: `wildrune_male.glb` is absent (female GLB also absent). Preview publish was skipped. Do not bypass this gate.
+- Character toolchain run #20, source commit `1c79d1990ea46569f599133ea0c21a146e007973`: https://github.com/yzaeofficial/wild-rune/actions/runs/51091348991. All steps passed, including Blender 4.2.3, MPFB2, base prototypes, asset-pack downloads and dressed inspection scene generation. This proves the headless pipeline runs, not that final models are accepted.
+- Run #20 artifacts: dressed inspections 34,493,251 bytes; base prototypes 25,225,631 bytes. These are diagnostics, not final runtime assets.
 
-See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the scope contract.
+## Implemented foundations (acceptance still separate)
+C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/jump presentation/interactions; gathering/glyph puzzle/runestone restoration/spirit logic; pause/resume; local save validation and movement autosave; graphics/audio settings; inventory panel; character selection and appearance logic; Blender/MPFB2 diagnostic pipeline; native, WASM, glyph, runtime and character-pipeline contracts.
 
-## Implemented baseline
+## Open gates
+1. Final male and female GLBs are absent; character CI gate correctly blocks artifact publishing.
+2. Character inspection artifacts have not been approved by the owner.
+3. Complete customization option set and approved model integration are unfinished.
+4. Forgotten Hollow and Ancient Reach are not playable.
+5. Full progression, region transitions, final sequence, completion/credits, and robust full save schema are unfinished.
+6. Main menu, complete settings/character creation/loading/objectives flow are unfinished.
+7. Deterministic Playwright end-to-end playthrough and performance/build-size budgets are absent.
+8. Android physical-device evidence is absent; frame time, 30-minute stability, memory trend, download size and load time are unverified.
+9. Vercel plan/deployment allowance has not been verified. No preview until M1/M2/M3 gates pass.
 
-- Renderer-independent C++20 gameplay core and C-compatible WebAssembly interface.
-- Browser 3D scene using Babylon.js: terrain, winding path, trees, rocks, ruins, glyph console, runestone, and woodland spirit.
-- Optional procedural forest ambience and interaction tones, unlocked by a user gesture and controlled by a persistent pause-menu audio toggle.
-- Mobile inventory panel showing current wood/stone totals and Veiled Grove puzzle/runestone state; opening it suspends gameplay input, and it supports close button, backdrop dismissal, Escape, and focus return. Automated runtime contract added; CI verification pending.
-- Third-person follow/orbit camera and camera-relative virtual joystick.
-- Sprint, visual jump, contextual interaction, pause/resume, and local browser save.
-- Gathering, glyph puzzle, runestone progression, and save/load wired through WebAssembly.
-- Character import contract requires authored male/female GLBs with skinned meshes, humanoid skeletons, and idle/walk/run/jump/fall/land animation clips. No rejected primitive traveler fallback.
-- Blender 4.2.3 + MPFB2 headless toolchain successfully generates diagnostic male/female base meshes and front/side/rear renders.
-- Runestone restoration includes instanced sprouting vegetation and staged growth animation (commit `42e77aa4f6ee93a565d59c6e9a68739e0683801f`).
-- Restoration instance typing was corrected in commit `9c6109c146987380fdd3abd8436d0fbcd5aa7cfc`; run #184 subsequently passed strict TypeScript checks and browser bundling.
-- Local save validation now rejects fractional/out-of-range resource and puzzle values and clears malformed/invalid saves with player-facing recovery feedback (commit `b234108c6c0f3b68d8be98d1e6b036703608adc2`).
+## Current task and next actions
+**Current task:** final character production, with Veiled Grove completion in parallel.
+1. Inspect latest character artifacts and improve Blender/MPFB2 authoring.
+2. Produce reference-matched male/female models, materials, rigs and required non-combat animations.
+3. Export optimized GLBs and validate skeleton, skinning, animation, named customization slots, budgets and licenses.
+4. Generate front/side/three-quarter contact sheets with idle/walk frames. Obtain owner approval for each; do not mark approved without reply.
+5. Keep current traveler in use until approval; continue region work independently.
+6. Complete Veiled Grove; then Forgotten Hollow and Ancient Reach, boundary saves and deterministic playthrough.
+7. Complete full save schema/migrations/checksum/backup, UI flow, credits and phone testing.
+8. Deploy only at M1–M3 after checks pass. Reuse previews where possible; never deploy for small commits.
 
-## Current verified evidence
-
-- Game build workflow [#293](https://github.com/yzaeofficial/wild-rune/actions/runs/51053806287) passed native tests, glyph/runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped at the intentional authored-character gate because final male/female GLBs are still absent. No preview was deployed.
-- Character toolchain workflow [#18](https://github.com/yzaeofficial/wild-rune/actions/runs/51052734893) completed successfully and uploaded the revised inspection artifact. Visual review confirmed that the first hairstyle variants still render as tiny figures while the second variants fill the frame. The clothing silhouettes and face detail also remain below the supplied reference standard. These outputs are rejected as final assets.
-- Character toolchain workflow [#19](https://github.com/yzaeofficial/wild-rune/actions/runs/51063201185) is regenerating the scenes with camera bounds independent of viewport visibility, per-variant frame diagnostics, reduced inspection lighting, and front/side face close-ups. Its renders have not yet been reviewed.
-- Implementation commits `46741d9`, `3e60776`, and `7302cf2` add the inspection diagnostics, face views, and regression coverage. Diagnostic base prototypes and dressed inspection scenes remain intermediate authoring artifacts, not final runtime assets.
-
-## Remaining implementation work
-
-### Required for the first complete playable release
-1. Finish reference-matched male and female characters using [CHARACTER-REFERENCE.md](CHARACTER-REFERENCE.md): face/hair design, clothing, footwear, materials, rig, and all required animation clips. The supplied board is the visual authority; source-pack candidates must be altered or replaced where they differ.
-2. Integrate the characters and validate GLB loading, skeletons, skinning, animation switching, and mobile budgets.
-3. Complete the Veiled Grove objective loop, including readable inventory/resource feedback, puzzle feedback, restoration presentation, and a clear unlocked exit/next-zone transition.
-4. Implement and test the non-hostile creature behavior described in the game design.
-5. Add sound effects and environmental ambience with a user-gesture audio unlock path.
-6. Implement the second and third compact zones using reusable environment/puzzle systems.
-7. Complete settings, save validation/recovery, reset behavior, and interruption handling.
-8. Improve environment art with reviewed, licensed assets and provenance.
-9. Run browser automation/smoke tests and the complete CI suite.
-10. Perform physical Android QA: touch controls, rendering, FPS/frame time, memory, thermal soak, pause/resume, save persistence, and screenshots.
-
-### Explicitly not in v1
-Multiplayer, accounts, cloud saves, monetization, procedural infinite worlds, large open-world streaming, complex combat/boss systems, and controller support.
-
-## Release gates
-
-- Diagnostic prototypes are not production character assets.
-- Do not remove the final-character-asset CI gate or substitute placeholders to make deployment green.
-- Do not publish a preview until native tests, WebAssembly build/smoke tests, TypeScript checks, browser bundle, asset validation, and any release-critical checks pass.
-- Preview deployment is not a production release. Do not promote or deploy production without approval.
-- CI cannot certify real-phone performance. Physical-device evidence is required.
-- Character visual acceptance must be based on actual in-game views, not only isolated Blender renders.
-
-## Current next actions
-
-1. Review the latest character toolchain renders and replace hairstyles/clothing that fail the approved reference. The current Blender pipeline remains diagnostic and does not produce runtime-ready GLBs.
-2. Verify the new inventory panel through the current build workflow, then add interaction-level browser coverage where the existing test environment supports it.
-3. Continue implementing the full three-zone progression, actual zone transitions, and the remaining game UI. Keep the authored-character CI gate intact and publish no preview until all required gates pass.
+## Constraints
+No merge to main, production deploy, paid service/API, new license decision, Git LFS, untested destructive save migration, combat, multiplayer, accounts, monetization, or other out-of-scope feature. Put deferred ideas in LATER.md. Physical-device claims require owner screenshots/logs.
