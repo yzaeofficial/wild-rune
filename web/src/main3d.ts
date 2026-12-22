@@ -53,6 +53,11 @@ const ui = {
   menuCreditsLayer: required<HTMLElement>("menu-credits-layer"),
   menuGraphics: required<HTMLButtonElement>("menu-graphics-button"),
   menuAudio: required<HTMLButtonElement>("menu-audio-button"),
+  menuTextSize: required<HTMLButtonElement>("menu-text-size-button"),
+  menuContrast: required<HTMLButtonElement>("menu-contrast-button"),
+  textSize: required<HTMLButtonElement>("text-size-button"),
+  contrast: required<HTMLButtonElement>("contrast-button"),
+
   menuSettingsBack: required<HTMLButtonElement>("menu-settings-back"),
   menuCreditsBack: required<HTMLButtonElement>("menu-credits-back"),
 
@@ -165,15 +170,19 @@ async function boot(): Promise<void> {
   const graphicsQualities: GraphicsQuality[] = ["low", "balanced", "high"];
   let graphicsQuality: GraphicsQuality = "balanced";
   let audioEnabled = true;
+  let textSize: "standard" | "large" = "standard";
+  let highContrast = false;
 
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
       if (parsed.version === 1 && typeof parsed.audio === "boolean") audioEnabled = parsed.audio;
+      if (parsed.version === 1 && (parsed.textSize === "standard" || parsed.textSize === "large")) textSize = parsed.textSize;
+      if (parsed.version === 1 && typeof parsed.highContrast === "boolean") highContrast = parsed.highContrast;
     }
   } catch {
     // Settings are optional; use the balanced default when storage is unavailable.
@@ -186,11 +195,36 @@ async function boot(): Promise<void> {
   function persistSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        version: 1, graphics: graphicsQuality, audio: audioEnabled
+        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast
       }));
     } catch {
       // Settings still apply for the current session.
     }
+  }
+
+  function applyAccessibilitySettings(): void {
+    document.body.classList.toggle("large-text", textSize === "large");
+    document.body.classList.toggle("high-contrast", highContrast);
+    const sizeLabel = "Text size: " + (textSize === "large" ? "Large" : "Standard");
+    const contrastLabel = "High contrast: " + (highContrast ? "On" : "Off");
+    ui.textSize.textContent = sizeLabel;
+    ui.menuTextSize.textContent = sizeLabel;
+    ui.contrast.textContent = contrastLabel;
+    ui.menuContrast.textContent = contrastLabel;
+    ui.contrast.setAttribute("aria-pressed", String(highContrast));
+    ui.menuContrast.setAttribute("aria-pressed", String(highContrast));
+  }
+  applyAccessibilitySettings();
+
+  function toggleTextSize(): void {
+    textSize = textSize === "standard" ? "large" : "standard";
+    applyAccessibilitySettings();
+    persistSettings();
+  }
+  function toggleHighContrast(): void {
+    highContrast = !highContrast;
+    applyAccessibilitySettings();
+    persistSettings();
   }
 
   function startAmbientAudio(): void {
@@ -1313,6 +1347,7 @@ async function boot(): Promise<void> {
     ui.menuGraphics.textContent=ui.graphics.textContent;
     ui.menuAudio.textContent=ui.audio.textContent;
     ui.menuAudio.setAttribute("aria-pressed",ui.audio.getAttribute("aria-pressed") ?? "true");
+    applyAccessibilitySettings();
     ui.menuGraphics.focus();
   });
   ui.menuCredits.addEventListener("click",()=>{
@@ -1320,6 +1355,10 @@ async function boot(): Promise<void> {
     ui.menuCreditsLayer.hidden=false;
     ui.menuCreditsBack.focus();
   });
+  ui.textSize.addEventListener("click",toggleTextSize);
+  ui.menuTextSize.addEventListener("click",toggleTextSize);
+  ui.contrast.addEventListener("click",toggleHighContrast);
+  ui.menuContrast.addEventListener("click",toggleHighContrast);
   ui.menuGraphics.addEventListener("click",()=>{
     ui.graphics.click();
     ui.menuGraphics.textContent=ui.graphics.textContent;

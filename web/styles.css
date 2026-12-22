@@ -138,3 +138,20 @@ button { font:inherit; color:inherit; }
   .main-menu-card button { min-height:42px; margin-top:6px; }
 }
 .character-creation-layer { background:rgba(8,16,12,.76); }
+
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.wood-dot { width:8px; height:8px; border-radius:1px; background:#d6a56b; transform:rotate(45deg); }
+.stone-dot { width:9px; height:9px; border-radius:0; background:#d0d8d2; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+body.large-text .objective h1 { font-size:clamp(19px,2.6vw,25px); }
+body.large-text .objective p, body.large-text .main-menu-card p, body.large-text .pause-card p, body.large-text .inventory-progress p { font-size:clamp(13px,1.8vw,16px); line-height:1.65; }
+body.large-text .eyebrow { font-size:11px; }
+body.high-contrast { --muted:#f4f4ed; --line:rgba(255,255,255,.7); --glass:rgba(0,0,0,.92); }
+body.high-contrast .objective, body.high-contrast .runtime-state, body.high-contrast .toast,
+body.high-contrast .main-menu-card, body.high-contrast .pause-card,
+body.high-contrast .inventory-card, body.high-contrast .puzzle-card {
+  background:rgba(3,7,5,.98); border-color:#fff; color:#fff;
+}
+body.high-contrast .objective p, body.high-contrast .main-menu-card p,
+body.high-contrast .pause-card p, body.high-contrast .inventory-progress p { color:#fff; }
+body.high-contrast .secondary-button, body.high-contrast .action-button { border-color:#fff; color:#fff; background:#111; }
+body.high-contrast .primary-button { border:2px solid #fff; background:#f2d28d; color:#101510; }

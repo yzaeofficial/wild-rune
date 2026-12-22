@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html=readFileSync("web/index.html","utf8");
+const css=readFileSync("web/styles.css","utf8");
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+for(const id of ["menu-text-size-button","menu-contrast-button","text-size-button","contrast-button"])
+  assert.ok(html.includes('id="'+id+'"'),"accessibility setting exists: "+id);
+for(const action of ["ui.textSize.addEventListener","ui.menuTextSize.addEventListener","ui.contrast.addEventListener","ui.menuContrast.addEventListener"])
+  assert.ok(runtime.includes(action),"accessibility control is wired: "+action);
+assert.ok(runtime.includes("textSize, highContrast"),"accessibility settings persist");
+assert.ok(runtime.includes('classList.toggle("large-text"'),"large text class is applied");
+assert.ok(runtime.includes('classList.toggle("high-contrast"'),"high contrast class is applied");
+assert.ok(css.includes("body.large-text")&&css.includes("body.high-contrast"),"accessibility styles exist");
+assert.ok(css.includes(".wood-dot { width:8px")&&css.includes(".stone-dot { width:9px"),"resource icons use distinct shapes");
+assert.ok(html.includes('class="sr-only"> wood')&&html.includes('class="sr-only"> stone'),"resource names are available to assistive technology");
+console.log("WILDRUNE accessibility settings contract passed.");

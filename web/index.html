@@ -19,8 +19,8 @@
       <div class="hud-right">
         <div class="fps" id="fps-readout">-- FPS</div>
         <div class="resources">
-          <span><i class="wood-dot"></i><b id="wood-count">0</b></span>
-          <span><i class="stone-dot"></i><b id="stone-count">0</b></span>
+          <span aria-label="Wood"><i class="wood-dot" aria-hidden="true"></i><b id="wood-count">0</b><span class="sr-only"> wood</span></span>
+          <span aria-label="Stone"><i class="stone-dot" aria-hidden="true"></i><b id="stone-count">0</b><span class="sr-only"> stone</span></span>
         </div>
         <button class="icon-button pack-button" id="inventory-button" type="button" aria-label="Open inventory" aria-expanded="false">PACK</button>
         <button class="icon-button" id="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
@@ -55,6 +55,8 @@
         <h2 id="menu-settings-title">Settings</h2>
         <button class="secondary-button" id="menu-graphics-button" type="button">Graphics: Balanced</button>
         <button class="secondary-button" id="menu-audio-button" type="button" aria-pressed="true">Audio: On</button>
+        <button class="secondary-button" id="menu-text-size-button" type="button">Text size: Standard</button>
+        <button class="secondary-button" id="menu-contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
         <button class="primary-button" id="menu-settings-back" type="button">Back</button>
       </div>
     </section>
@@ -136,6 +138,8 @@
         <button class="secondary-button" id="restart-button" type="button">Restart grove</button>
         <button class="secondary-button" id="graphics-button" type="button">Graphics: Balanced</button>
         <button class="secondary-button" id="audio-button" type="button" aria-pressed="true">Audio: On</button>
+        <button class="secondary-button" id="text-size-button" type="button">Text size: Standard</button>
+        <button class="secondary-button" id="contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
         <button class="secondary-button" id="character-button" type="button">Character: Male</button>
         <button class="secondary-button" id="skin-button" type="button">Skin tone: Natural</button>
         <button class="secondary-button" id="hair-button" type="button">Hair color: Dark</button>
