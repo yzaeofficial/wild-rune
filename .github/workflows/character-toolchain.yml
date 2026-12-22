@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/character-toolchain.yml"
       - "scripts/characters/generate_mpfb_prototypes.py"
+      - "scripts/characters/generate_dressed_inspections.py"
 
 permissions:
   contents: read
@@ -16,7 +17,7 @@ jobs:
   blender-mpfb-check:
     # Standard GitHub-hosted runner; no paid GPU or larger runner.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -98,6 +99,43 @@ jobs:
           blender --background --factory-startup \
             --python scripts/characters/generate_mpfb_prototypes.py -- \
             --output-dir "$RUNNER_TEMP/character-prototypes"
+
+      - name: Download reviewed MakeHuman Community asset packs
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/character-assets"
+          curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip -o "$RUNNER_TEMP/hair01_cc0.zip"
+          curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip -o "$RUNNER_TEMP/shirts01_cc0.zip"
+          curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/pants03/pants03_ccby.zip -o "$RUNNER_TEMP/pants03_ccby.zip"
+          curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip -o "$RUNNER_TEMP/shoes02_ccby.zip"
+          sha256sum "$RUNNER_TEMP"/*_cc*.zip | tee "$RUNNER_TEMP/character-assets/archive-sha256.txt"
+          for archive in "$RUNNER_TEMP"/*_cc*.zip; do
+            unzip -q "$archive" -d "$RUNNER_TEMP/character-assets"
+          done
+
+      - name: Compile dressed inspection script
+        run: python3 -m py_compile scripts/characters/generate_dressed_inspections.py
+
+      - name: Generate dressed male and female inspection scenes
+        env:
+          BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
+          BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
+        run: |
+          mkdir -p "$RUNNER_TEMP/character-inspections"
+          blender --background --factory-startup \\
+            --python scripts/characters/generate_dressed_inspections.py -- \\
+            --asset-dir "$RUNNER_TEMP/character-assets" \\
+            --output-dir "$RUNNER_TEMP/character-inspections"
+          cp "$RUNNER_TEMP/character-assets/archive-sha256.txt" "$RUNNER_TEMP/character-inspections/"
+
+      - name: Upload dressed character inspection scenes
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-dressed-character-inspections
+          path: ${{ runner.temp }}/character-inspections/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload diagnostic character prototypes
         uses: actions/upload-artifact@v4
