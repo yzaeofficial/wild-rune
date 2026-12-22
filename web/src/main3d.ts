@@ -599,9 +599,19 @@ async function boot(): Promise<void> {
     const solved = game._wr_puzzle_solved()===1;
     ui.objective.textContent = restored ? "The grove remembers its light." :
       solved ? "The glyphs have answered." : "A quiet light waits beyond the trees.";
+    const wood = game._wr_wood();
+    const stone = game._wr_stone();
+    const hasMaterials = wood >= 1 && stone >= 2;
+    const puzzleStarted = game._wr_puzzle_started() === 1;
     ui.objectiveCopy.textContent = restored ?
-      "The ancient runestone is awake. The first path through the Veiled Grove is restored." :
-      "Gather one wood and two stones. Read the glyph console, then restore the runestone.";
+      "Runestone restored. The Veiled Grove is awake." :
+      solved ?
+        "The glyph sequence is complete. Return to the runestone and restore it." :
+      puzzleStarted ?
+        "Glyph sequence in progress. Complete all three symbols to unlock the runestone." :
+      hasMaterials ?
+        "Supplies ready. Find the ancient glyph console and learn its sequence." :
+        "Gather supplies: wood " + Math.min(wood, 1) + "/1, stone " + Math.min(stone, 2) + "/2. Then find the glyph console.";
     const targets = [1,2,3,4,5];
     activeTarget = targets.find(id=>game._wr_can_interact(id)===1) ?? 0;
     ui.interact.hidden = activeTarget===0 || paused;
