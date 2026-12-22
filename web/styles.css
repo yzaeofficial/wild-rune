@@ -32,6 +32,11 @@ button { font:inherit; color:inherit; }
 .objective { position:absolute; z-index:2; top:82px; left:16px; max-width:min(390px,calc(100% - 32px)); padding:13px 15px; border:1px solid rgba(238,233,210,.14); border-radius:6px; background:rgba(17,28,22,.62); backdrop-filter:blur(10px); pointer-events:none; }
 .objective h1 { margin:6px 0 5px; font:700 clamp(16px,3vw,22px) system-ui,sans-serif; line-height:1.2; }
 .objective p { margin:0; max-width:340px; color:#d0d5c8; font-size:11px; line-height:1.5; }
+.objective-guidance { display:flex; align-items:center; gap:9px; margin-top:10px; padding-top:8px; border-top:1px solid rgba(238,233,210,.12); }
+.objective-compass { display:grid; place-items:center; width:30px; height:30px; border:1px solid rgba(230,222,191,.34); border-radius:50%; background:rgba(8,17,13,.28); }
+.objective-compass i { display:block; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:13px solid #d7c58f; transform-origin:50% 50%; }
+.objective-guidance small { display:block; color:#aeb9a8; font:8px ui-monospace,monospace; letter-spacing:.12em; }
+.objective-guidance b { display:block; margin-top:2px; color:#f1ecd9; font:600 11px ui-monospace,monospace; }
 .runtime-state { position:absolute; z-index:2; top:calc(100px + env(safe-area-inset-top)); right:16px; padding:6px 9px; border-radius:4px; color:#e4eadb; background:rgba(18,31,23,.48); font:9px ui-monospace,monospace; pointer-events:none; }
 .toast { position:absolute; z-index:8; left:50%; bottom:calc(160px + env(safe-area-inset-bottom)); transform:translate(-50%,12px); opacity:0; max-width:calc(100% - 32px); padding:10px 14px; border:1px solid rgba(225,207,155,.35); border-radius:5px; background:rgba(20,31,26,.9); color:#f0e7ca; font-size:12px; text-align:center; transition:opacity .18s,transform .18s; pointer-events:none; }
 .toast.visible { opacity:1; transform:translate(-50%,0); }
