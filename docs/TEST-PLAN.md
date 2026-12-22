@@ -12,6 +12,7 @@
 | WebAssembly | Emscripten CMake build and Node smoke test | Module builds and exported gameplay behavior matches native expectations | Build passed in run #218; smoke test skipped after character gate failed |
 | TypeScript | Strict compile of legacy harness and 3D runtime | No type errors | Passed in run #218 (tested commit `87bada8`) |
 | Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #218 (tested commit `87bada8`) |
+| Character pipeline | `tests/character_pipeline_contract.py` checks stable body/clothing framing, per-variant diagnostics and face close-up views | Inspection renders expose full-body proportions and facial detail consistently | Latest pipeline run #19 is generating revised views; visual review pending | 
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection and movement-autosave source contracts are covered; browser interruption, storage-denial and device persistence tests remain pending |
 | Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #284 |
@@ -28,6 +29,7 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] Multi-touch pointer cancellation and controls after app switching.
 - [ ] HUD legibility, safe areas, touch target spacing and menu navigation.
 - [ ] Cycle Low/Balanced/High graphics presets, verify resolution changes, and confirm the selected preset survives reload.
+- [ ] Inspect each hairstyle in front, side and rear full-body views plus front/side face close-ups; reject any variant with incorrect silhouette, clipping or inconsistent framing.
 - [ ] Switch male/female character models; cycle skin tone, hair color and both hairstyle variants; verify all appearance choices persist after reload and animate without clipping.
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
