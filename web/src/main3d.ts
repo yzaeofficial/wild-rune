@@ -1042,10 +1042,19 @@ async function boot(): Promise<void> {
       joystickPointer=-1;
       ui.knob.style.transform="translate(0,0)";
       ui.sprint.classList.remove("active");
+      ui.closeInventory.focus();
+    } else {
+      ui.inventory.focus();
     }
     updateHud();
   }
   ui.inventory.addEventListener("click",()=>setInventoryOpen(!inventoryOpen));
+  document.addEventListener("keydown",event=>{
+    if (event.key==="Escape" && inventoryOpen) {
+      event.preventDefault();
+      setInventoryOpen(false);
+    }
+  });
   ui.closeInventory.addEventListener("click",()=>setInventoryOpen(false));
   ui.inventoryDone.addEventListener("click",()=>setInventoryOpen(false));
   ui.inventoryLayer.addEventListener("click",event=>{
