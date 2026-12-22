@@ -415,7 +415,8 @@ async function boot(): Promise<void> {
   }, scene);
   sproutBloomBase.material = sproutBloomMat;
   sproutBloomBase.position.y = -30;
-  const restorationPlants: Array<{stem:Mesh; bloom:Mesh; x:number; z:number; groundY:number; phase:number}> = [];
+  type RestorationInstance = ReturnType<Mesh["createInstance"]>;
+  const restorationPlants: Array<{stem:RestorationInstance; bloom:RestorationInstance; x:number; z:number; groundY:number; phase:number}> = [];
   const sproutSpots = [
     [-5.8,3.2],[-3.4,6.3],[-1.1,5.6],[1.6,4.6],[3.2,2.4],
     [5.3,1.8],[6.4,-0.2],[2.8,-3.5],[-2.8,-2.5],[-6.1,-1.2],
