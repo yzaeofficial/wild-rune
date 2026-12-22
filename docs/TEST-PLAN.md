@@ -14,7 +14,8 @@
 | Browser bundle | esbuild production bundle | Browser bundle and static assets assemble | Passed in run #197 (tested commit `1cae18a`) |
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection is covered; browser interruption and storage-denial tests remain pending |
-| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Added to CI; awaiting a completed run on the current branch head |\n| Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
+| Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Added to CI; awaiting a completed run on the current branch head |
+| Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
 | Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #197 failed at character asset gate; later documentation and puzzle-copy commits have not yet been verified by CI |
 
 ## Manual Android validation
