@@ -922,6 +922,10 @@ async function boot(): Promise<void> {
     showMessage("Graphics quality set to " + graphicsQuality + ".");
   });
   ui.character.addEventListener("click",()=>{
+    if (!save()) {
+      showMessage("Save the grove before changing character. Local storage is unavailable.");
+      return;
+    }
     characterGender=characterGender==="male"?"female":"male";
     try {
       localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex}));
