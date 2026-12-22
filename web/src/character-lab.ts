@@ -30,7 +30,7 @@ camera.lowerRadiusLimit=.48;camera.upperRadiusLimit=8;camera.wheelPrecision=35;c
 camera.panningSensibility=0;camera.inertia=.78;camera.inputs.clear();scene.activeCamera=camera;
 
 let groups:AnimationGroup[]=[];let active:AnimationGroup|null=null;let modelRoot:TransformNode|null=null;
-let bodyMeshes:any[]=[];let hairMeshes:any[]=[];let hairRoots:any[]=[];let activeSkeleton:any=null;let currentView="face";
+let bodyMeshes:any[]=[];let morphMeshes:any[]=[];let hairMeshes:any[]=[];let hairRoots:any[]=[];let activeSkeleton:any=null;let currentView="face";
 const originalMaterials=new Map<any,any>();
 function play(name:string):void{
  const next=groups.find(group=>group.name.toLowerCase()===name);
@@ -85,9 +85,10 @@ function recolor(meshes:any[],hex:string,kind:"skin"|"hair"):void{
   else if(material instanceof StandardMaterial)material.diffuseColor=color;
  }
 }
+const defaultMorphs:Record<string,number>={gender_male:1,weight_min:0.55,muscle_max:0.38,proportions_ideal:0.35,face_jaw_width_incr:0.38,face_chin_incr:0.28,face_cheekbones_incr:0.32};
 function applyMorphs():void{
- const targets=morphControls.map(control=>({name:control.dataset.morph??"",value:Number(control.value)}));
- for(const mesh of [...bodyMeshes,...hairMeshes]){
+ const targets=[...Object.entries(defaultMorphs).map(([name,value])=>({name,value})),...morphControls.map(control=>({name:control.dataset.morph??"",value:Number(control.value)}))];
+ for(const mesh of morphMeshes){
   const manager=mesh.morphTargetManager;
   if(!manager)continue;
   const byName=new Map<string,any>();
@@ -117,11 +118,11 @@ async function boot():Promise<void>{
  if(!skeleton)throw new Error("Traveler body does not contain the expected 53-bone rig.");
  activeSkeleton=skeleton;
  const boneNames=skeleton.bones.map(bone=>bone.name);
- attachRoots(body,rootNode);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+ attachRoots(body,rootNode);bodyMeshes=body.meshes.filter(mesh=>mesh.getTotalVertices()>0);morphMeshes=[...bodyMeshes];
  groups=body.animationGroups;
  for(const required of ["idle","walk","run","jump","fall","land"])if(!groups.some(group=>group.name.toLowerCase()===required))throw new Error("Missing animation clip: "+required);
  for(const group of groups)for(const targeted of group.targetedAnimations){targeted.animation.enableBlending=true;targeted.animation.blendingSpeed=.08;}
- const parts:[string,string][]=[["traveler_hair.glb","hair"],["traveler_coat.glb","coat"],["traveler_pants.glb","trousers"],["traveler_boots.glb","boots"]];
+ const parts:[string,string][]=[["traveler_hair.glb","hair"],["traveler_tshirt.glb","shirt"],["traveler_shorts.glb","shorts"],["traveler_shoes.glb","shoes"]];
  for(const [file,label] of parts){
   state.textContent="Loading "+label+"…";
   const imported=await SceneLoader.ImportMeshAsync("",root,file,scene);
@@ -130,7 +131,7 @@ async function boot():Promise<void>{
   let count=0;
   for(const mesh of imported.meshes){if(mesh.getTotalVertices()===0)continue;if(!mesh.skeleton)throw new Error("Unskinned "+label+" mesh: "+mesh.name);mesh.skeleton=skeleton;count++;}
   if(!count)throw new Error("No render meshes found for "+label+".");
-  attachRoots(imported,rootNode);
+  attachRoots(imported,rootNode);morphMeshes.push(...imported.meshes.filter(mesh=>mesh.getTotalVertices()>0));
   if(label==="hair"){hairMeshes=imported.meshes.filter(mesh=>mesh.getTotalVertices()>0);hairRoots=[...imported.meshes,...imported.transformNodes].filter(node=>node.parent===rootNode);}
  }
  applyAppearance();play("idle");setView("face");state.textContent="Model ready · appearance controls active";
