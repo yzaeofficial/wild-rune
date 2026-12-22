@@ -9,6 +9,10 @@ script = Path("scripts/characters/generate_dressed_inspections.py").read_text(en
 
 required = {
     "camera bounds use the supplied frame meshes": "for obj in mesh_objects",
+    "camera bounds do not depend on viewport visibility state": 'if obj.type == "MESH"\\n        for corner in obj.bound_box',
+    "include a front face close-up": '"front_face":',
+    "include a side face close-up": '"side_face":',
+    "emit per-variant frame diagnostics": '"INSPECTION_FRAME:"',
     "frame from body and clothing, not hair bounds": "frame_meshes = [body, *clothing_objects]",
     "render uses the stable frame mesh set": "character_id, index, frame_meshes, output_dir",
     "replace source material slots": "obj.data.materials.clear()",
@@ -25,5 +29,8 @@ for description, fragment in required.items():
 
 if "character_id, index, all_meshes, output_dir" in script:
     raise SystemExit("Character pipeline contract failed: hair bounds must not control camera framing.")
+
+if "visible_get()" in script:
+    raise SystemExit("Character pipeline contract failed: camera framing must not depend on viewport visibility.")
 
 print("WILDRUNE character inspection pipeline contract passed.")
