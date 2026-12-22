@@ -39,6 +39,18 @@ MakeHuman Community documents these packs as checked asset archives. The listed 
 6. Verify that every clothing/hair mesh deforms with the rig and is included in the exported GLB.
 7. Record CC-BY attributions and all archive/file hashes in the generated provenance report.
 
+## Animation source evaluated
+
+A separate CC0 animation donor has been identified for the Blender authoring stage:
+
+- KinemIQ Free Game Animations: https://github.com/Kinemiq/free-game-animations
+- The published source describes 35 humanoid clips on one 66-bone skeleton, including idle, walk, run, jump take-off, airborne jump and landing clips. It also provides GLB and FBX packages under CC0 1.0.
+- Intended evaluation: inspect the downloaded GLB/FBX skeleton and exact clip names, then test retargeting onto the MPFB2 male and female rigs in Blender. Preserve the original source and license record.
+- This is an animation-source candidate only. Its included mannequin is not an approved WILDRUNE player character and must not replace either designed character.
+- No donor files have been imported into the game, and no compatibility claim is made until the clips are inspected and a retargeted export passes the runtime contract.
+
+The repository README and license are the primary evidence for the stated contents and CC0 terms. See https://github.com/Kinemiq/free-game-animations/blob/main/LICENSE.
+
 ## Important limitations
 
 - These are starting assets, not a claim that the reference has already been matched.
