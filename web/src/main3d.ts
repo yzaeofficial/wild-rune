@@ -359,6 +359,28 @@ async function boot(): Promise<void> {
     return mesh;
   }
 
+  // The route marker appears only after the Veiled Grove is restored.
+  const routeMarkerRoot = new TransformNode("next region route marker", scene);
+  routeMarkerRoot.position.set(8.5, terrainHeight(8.5,-7.2), -7.2);
+  const routePillarLeft = box("route marker left pillar", new Vector3(0.28,2.15,0.32), new Vector3(0,0,0), stoneMat);
+  routePillarLeft.parent=routeMarkerRoot;
+  routePillarLeft.position.set(-0.78,1.08,0);
+  const routePillarRight = box("route marker right pillar", new Vector3(0.28,2.15,0.32), new Vector3(0,0,0), stoneMat);
+  routePillarRight.parent=routeMarkerRoot;
+  routePillarRight.position.set(0.78,1.08,0);
+  const routeLintel = box("route marker lintel", new Vector3(1.9,0.3,0.38), new Vector3(0,0,0), stoneMat);
+  routeLintel.parent=routeMarkerRoot;
+  routeLintel.position.set(0,2.08,0);
+  const routeSigil = box("route marker sigil", new Vector3(0.08,0.82,0.08), new Vector3(0,0,0), runeGlow);
+  routeSigil.parent=routeMarkerRoot;
+  routeSigil.position.set(0,1.35,-0.2);
+  routeSigil.rotation.z=0.32;
+  routeMarkerRoot.setEnabled(false);
+  const routeLight = new PointLight("route marker light", routeMarkerRoot.position.add(new Vector3(0,1.5,0)), scene);
+  routeLight.diffuse=new Color3(0.30,0.82,0.68);
+  routeLight.intensity=0;
+  routeLight.range=5;
+
   // Ruined stones frame the old altar.
   box("broken altar left", new Vector3(0.55,2.3,0.65), new Vector3(7.1,1.15,-3.5), stoneMat);
   box("broken altar right", new Vector3(0.55,1.8,0.65), new Vector3(8.9,0.9,-3.5), stoneMat);
@@ -666,7 +688,7 @@ async function boot(): Promise<void> {
     const hasMaterials = wood >= 1 && stone >= 2;
     const puzzleStarted = game._wr_puzzle_started() === 1;
     ui.objectiveCopy.textContent = restored ?
-      "Runestone restored. The Veiled Grove is awake." :
+      "The route marker is awake. The next region lies beyond the grove." :
       solved ?
         "The glyph sequence is complete. Return to the runestone and restore it." :
       puzzleStarted ?
@@ -682,6 +704,8 @@ async function boot(): Promise<void> {
     ui.state.textContent = paused ? "Paused" : "3D world running";
     resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
     if (restored) {
+      routeMarkerRoot.setEnabled(true);
+      routeLight.intensity=0.82;
       if (!restorationStateInitialized) {
         restorationStartedAt=performance.now()-2600;
         restorationStateInitialized=true;
@@ -713,6 +737,8 @@ async function boot(): Promise<void> {
     restorationStateInitialized=false;
     restorationStartedAt=0;
     runeBase.scaling.y=1;
+    routeMarkerRoot.setEnabled(false);
+    routeLight.intensity=0;
     runeGlow.emissiveColor=new Color3(0.12,0.65,0.52);
     runeLight.intensity=0.75;
     groundMat.albedoColor=new Color3(0.24,0.32,0.24);
