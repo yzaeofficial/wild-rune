@@ -376,6 +376,7 @@ def main():
     report_path = os.path.join(args.output_dir, "dressed-prototype-report.json")
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
+    print("SCENE_DIAGNOSTICS:", json.dumps({item["id"]: item["sceneDiagnostics"] for item in report["characters"]}, sort_keys=True))
     print("DRESSED_PROTOTYPE_REPORT:", json.dumps(report, sort_keys=True))
 
 
