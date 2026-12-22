@@ -44,6 +44,14 @@ const ui = {
   restart: required<HTMLButtonElement>("restart-button"),
   graphics: required<HTMLButtonElement>("graphics-button"),
   audio: required<HTMLButtonElement>("audio-button"),
+  inventory: required<HTMLButtonElement>("inventory-button"),
+  inventoryLayer: required<HTMLElement>("inventory-layer"),
+  closeInventory: required<HTMLButtonElement>("close-inventory-button"),
+  inventoryDone: required<HTMLButtonElement>("inventory-done-button"),
+  inventoryWood: required<HTMLElement>("inventory-wood-count"),
+  inventoryStone: required<HTMLElement>("inventory-stone-count"),
+  inventoryPuzzle: required<HTMLElement>("inventory-puzzle-status"),
+  inventoryRunestone: required<HTMLElement>("inventory-runestone-status"),
   character: required<HTMLButtonElement>("character-button"),
   skin: required<HTMLButtonElement>("skin-button"),
   hair: required<HTMLButtonElement>("hair-button"),
@@ -762,6 +770,7 @@ async function boot(): Promise<void> {
   let stickY = 0;
   let sprinting = false;
   let paused = false;
+  let inventoryOpen = false;
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -898,10 +907,17 @@ async function boot(): Promise<void> {
         "Gather supplies: wood " + Math.min(wood, 1) + "/1, stone " + Math.min(stone, 2) + "/2. Then find the glyph console.";
     const targets = [1,2,3,4,5];
     activeTarget = targets.find(id=>game._wr_can_interact(id)===1) ?? 0;
-    ui.interact.hidden = activeTarget===0 || paused;
+    ui.interact.hidden = activeTarget===0 || paused || inventoryOpen;
+    ui.inventoryWood.textContent=String(wood);
+    ui.inventoryStone.textContent=String(stone);
+    ui.inventoryPuzzle.textContent=game._wr_puzzle_solved()===1 ? "Glyph console: sequence complete" :
+      game._wr_puzzle_started()===1 ? "Glyph console: sequence in progress" : "Glyph console: undiscovered";
+    ui.inventoryRunestone.textContent=restored ? "Runestone: restored" : "Runestone: dormant";
+    ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
+    ui.inventory.setAttribute("aria-label",inventoryOpen ? "Close inventory" : "Open inventory");
     ui.interact.textContent = activeTarget<=3 ? "✚" : activeTarget===4 ? "⌖" : "✧";
     ui.interact.setAttribute("aria-label", activeTarget<=3 ? "Gather resource" : activeTarget===4 ? "Read glyphs" : "Restore runestone");
-    ui.state.textContent = paused ? "Paused" : "3D world running";
+    ui.state.textContent = paused ? "Paused" : inventoryOpen ? "Inventory open" : "3D world running";
     resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
     if (restored) {
       routeMarkerRoot.setEnabled(true);
@@ -1004,6 +1020,7 @@ async function boot(): Promise<void> {
 
   function setPaused(value:boolean):void {
     paused=value;
+    if (paused) setInventoryOpen(false);
     ui.pauseLayer.hidden=!paused;
     ui.pause.textContent=paused?"▶":"Ⅱ";
     ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
@@ -1016,6 +1033,24 @@ async function boot(): Promise<void> {
     }
     updateHud();
   }
+
+  function setInventoryOpen(value:boolean):void {
+    inventoryOpen=value && !paused;
+    ui.inventoryLayer.hidden=!inventoryOpen;
+    if (inventoryOpen) {
+      stickX=0;stickY=0;sprinting=false;
+      joystickPointer=-1;
+      ui.knob.style.transform="translate(0,0)";
+      ui.sprint.classList.remove("active");
+    }
+    updateHud();
+  }
+  ui.inventory.addEventListener("click",()=>setInventoryOpen(!inventoryOpen));
+  ui.closeInventory.addEventListener("click",()=>setInventoryOpen(false));
+  ui.inventoryDone.addEventListener("click",()=>setInventoryOpen(false));
+  ui.inventoryLayer.addEventListener("click",event=>{
+    if (event.target===ui.inventoryLayer) setInventoryOpen(false);
+  });
 
   ui.interact.addEventListener("click",interact);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
@@ -1096,7 +1131,7 @@ async function boot(): Promise<void> {
   });
 
   function updateStick(event:PointerEvent):void {
-    if(paused)return;
+    if(paused || inventoryOpen)return;
     const rect=ui.joystick.getBoundingClientRect();
     const dx=event.clientX-(rect.left+rect.width/2);
     const dy=event.clientY-(rect.top+rect.height/2);
@@ -1110,7 +1145,7 @@ async function boot(): Promise<void> {
     ui.knob.style.transform="translate("+x+"px,"+y+"px)";
   }
   ui.joystick.addEventListener("pointerdown",event=>{
-    if(paused || joystickPointer!==-1)return;
+    if(paused || inventoryOpen || joystickPointer!==-1)return;
     event.preventDefault();
     joystickPointer=event.pointerId;
     ui.joystick.setPointerCapture(event.pointerId);
@@ -1147,7 +1182,7 @@ async function boot(): Promise<void> {
     }
   });
   canvas.addEventListener("pointermove",event=>{
-    if(paused || !cameraPointers.has(event.pointerId))return;
+    if(paused || inventoryOpen || !cameraPointers.has(event.pointerId))return;
     const previous=cameraPointers.get(event.pointerId)!;
     const dx=event.clientX-previous.x;
     const dy=event.clientY-previous.y;
@@ -1192,12 +1227,12 @@ async function boot(): Promise<void> {
 
   ui.sprint.setAttribute("aria-label","Sprint");
   ui.jump.setAttribute("aria-label","Jump");
-  ui.sprint.addEventListener("pointerdown",event=>{event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
+  ui.sprint.addEventListener("pointerdown",event=>{if(paused||inventoryOpen)return;event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
   const stopSprint=()=>{sprinting=false;ui.sprint.classList.remove("active");};
   ui.sprint.addEventListener("pointerup",stopSprint);
   ui.sprint.addEventListener("pointercancel",stopSprint);
   ui.sprint.addEventListener("lostpointercapture",stopSprint);
-  ui.jump.addEventListener("click",()=>{if(!paused&&jumpHeight<=0.02)jumpVelocity=5.1;});
+  ui.jump.addEventListener("click",()=>{if(!paused&&!inventoryOpen&&jumpHeight<=0.02)jumpVelocity=5.1;});
 
   function syncOrientation():void {
     if(window.matchMedia("(orientation: portrait)").matches) setPaused(true);
@@ -1231,7 +1266,7 @@ async function boot(): Promise<void> {
     const now=performance.now();
     const dt=previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
     previousTime=now;
-    if(!paused && dt>0){
+    if(!paused && !inventoryOpen && dt>0){
       const forward=new Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
       const right=new Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
       const desired=right.scale(stickX).add(forward.scale(-stickY));
