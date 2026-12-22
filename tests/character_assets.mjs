@@ -41,6 +41,10 @@ for (const character of manifest.characters) {
   const { bytes, gltf, animationNames } = readGlb(filePath);
   assert.ok(bytes.length > 0);
   assert.ok(gltf.nodes?.some(node => node.name?.toLowerCase() === "root"), character.id + " has no named root node");
+  const nodeNames = new Set((gltf.nodes ?? []).map(node => node.name?.toLowerCase()));
+  for (let style = 1; style <= manifest.runtimeContract.requiredHairStyleVariants; style++) {
+    assert.ok(nodeNames.has("wildrune_hair_style_" + style), character.id + " is missing hairstyle variant " + style);
+  }
   console.log(character.id + ": " + bytes.length + " bytes, " + animationNames.size + " animation clips");
 }
 
