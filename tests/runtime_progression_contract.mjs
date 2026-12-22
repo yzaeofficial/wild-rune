@@ -43,7 +43,7 @@ const saveBlock = runtime.slice(saveStart, saveEnd);
 assert.ok(saveBlock.includes("autosaveElapsed=0") && saveBlock.includes("return false"),
   "A failed autosave must wait before retrying instead of writing every frame.");
 
-assert.ok(html.includes('id="character-button"') && html.includes('id="skin-button"') && html.includes('id="hair-button"'),
+assert.ok(html.includes('id="character-button"') && html.includes('id="skin-button"') && html.includes('id="hair-button"') && html.includes('id="hair-style-button"'),
   "The pause menu must expose skin and hair customization controls.");
 const styles = readFileSync(new URL("../web/styles.css", import.meta.url), "utf8");
 assert.ok(styles.includes("max-height:calc(100% - 8px)") && styles.includes("overflow-y:auto"),
@@ -58,7 +58,9 @@ assert.ok(runtime.includes("applyCharacterAppearance()") &&
   runtime.includes("source instanceof MultiMaterial"),
   "Skin and hair choices must update the authored character material slots.");
 assert.ok(runtime.includes("skinIndex=(skinIndex+1)%skinPalette.length") &&
-  runtime.includes("hairIndex=(hairIndex+1)%hairPalette.length"),
+  runtime.includes("hairIndex=(hairIndex+1)%hairPalette.length") &&
+  runtime.includes("hairStyleIndex=(hairStyleIndex+1)%2") &&
+  runtime.includes("WILDRUNE_HAIR_STYLE_[12]"),
   "Customization controls must cycle through supported appearance options.");
 
 console.log("WILDRUNE restoration, settings, autosave and customization contract passed.");
