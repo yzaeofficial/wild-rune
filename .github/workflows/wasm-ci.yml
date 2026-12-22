@@ -101,7 +101,7 @@ jobs:
 
   publish-preview:
     needs: build-and-test
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality' || github.ref == 'refs/heads/feature/character-reference-rebuild'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
