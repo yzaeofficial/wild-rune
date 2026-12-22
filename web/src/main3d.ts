@@ -37,6 +37,8 @@ const ui = {
   stone: required<HTMLElement>("stone-count"),
   objective: required<HTMLElement>("objective-title"),
   objectiveCopy: required<HTMLElement>("objective-copy"),
+  objectiveArrow: required<HTMLElement>("objective-compass-arrow"),
+  objectiveDistance: required<HTMLElement>("objective-distance"),
   interact: required<HTMLButtonElement>("interact-button"),
   pause: required<HTMLButtonElement>("pause-button"),
   pauseLayer: required<HTMLElement>("pause-layer"),
@@ -896,6 +898,41 @@ async function boot(): Promise<void> {
     const stone = game._wr_stone();
     const hasMaterials = wood >= 1 && stone >= 2;
     const puzzleStarted = game._wr_puzzle_started() === 1;
+    const playerX = game._wr_player_x();
+    const playerZ = game._wr_player_z();
+    const collected = game._wr_collected_mask();
+    let destinationX = 4.5;
+    let destinationZ = -0.5;
+    if (restored) {
+      destinationX = 8.5;
+      destinationZ = -7.2;
+    } else if (solved) {
+      destinationX = 8;
+      destinationZ = -3;
+    } else if (!hasMaterials) {
+      if (wood < 1 && (collected & 1) === 0) {
+        destinationX = -4.5;
+        destinationZ = 5.5;
+      } else {
+        const remainingStoneNodes = [
+          {id:2,x:-1.5,z:2.5},
+          {id:3,x:1.5,z:0.5}
+        ].filter(node => (collected & (1 << (node.id - 1))) === 0);
+        const nearestStone = remainingStoneNodes.sort((a,b) =>
+          Math.hypot(a.x-playerX,a.z-playerZ)-Math.hypot(b.x-playerX,b.z-playerZ)
+        )[0];
+        if (nearestStone) {
+          destinationX = nearestStone.x;
+          destinationZ = nearestStone.z;
+        }
+      }
+    }
+    const destinationDx = destinationX-playerX;
+    const destinationDz = destinationZ-playerZ;
+    const destinationDistance = Math.hypot(destinationDx,destinationDz);
+    const relativeBearing = Math.atan2(destinationDx,destinationDz)-cameraYaw;
+    ui.objectiveArrow.style.transform = "rotate(" + (relativeBearing*180/Math.PI) + "deg)";
+    ui.objectiveDistance.textContent = destinationDistance.toFixed(1) + " m";
     ui.objectiveCopy.textContent = restored ?
       "The route marker is awake. The next region lies beyond the grove." :
       solved ?
