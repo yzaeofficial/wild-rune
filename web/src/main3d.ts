@@ -558,22 +558,28 @@ async function boot(): Promise<void> {
       if (!raw) return;
       const data = JSON.parse(raw) as Record<string, unknown>;
       const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
-      if (data.version !== 1 || !nums.every(v=>typeof v==="number" && Number.isFinite(v)) ||
-          (data.playerX as number)<-10 || (data.playerX as number)>10 ||
-          (data.playerZ as number)<-10 || (data.playerZ as number)>10 ||
-          (data.wood as number)<0 || (data.wood as number)>99 ||
-          (data.stone as number)<0 || (data.stone as number)>99 ||
-          (data.collectedMask as number)<0 || (data.collectedMask as number)>7 ||
-          (data.puzzleStep as number)<0 || (data.puzzleStep as number)>3 ||
-          typeof data.puzzleStarted!=="boolean" || typeof data.puzzleSolved!=="boolean" ||
-          typeof data.runestoneRestored!=="boolean") return;
+      const valid = data.version === 1 && nums.every(v=>typeof v==="number" && Number.isFinite(v)) &&
+          (data.playerX as number)>=-10 && (data.playerX as number)<=10 &&
+          (data.playerZ as number)>=-10 && (data.playerZ as number)<=10 &&
+          Number.isInteger(data.wood) && (data.wood as number)>=0 && (data.wood as number)<=99 &&
+          Number.isInteger(data.stone) && (data.stone as number)>=0 && (data.stone as number)<=99 &&
+          Number.isInteger(data.collectedMask) && (data.collectedMask as number)>=0 && (data.collectedMask as number)<=7 &&
+          Number.isInteger(data.puzzleStep) && (data.puzzleStep as number)>=0 && (data.puzzleStep as number)<=3 &&
+          typeof data.puzzleStarted==="boolean" && typeof data.puzzleSolved==="boolean" &&
+          typeof data.runestoneRestored==="boolean";
+      if (!valid) {
+        localStorage.removeItem(SAVE_KEY);
+        showMessage("An invalid save was cleared. A fresh grove is ready.");
+        return;
+      }
       game._wr_load_state(
         data.playerX as number,data.playerZ as number,data.wood as number,data.stone as number,
         data.collectedMask as number,data.puzzleStarted?1:0,data.puzzleStep as number,
         data.puzzleSolved?1:0,data.runestoneRestored?1:0
       );
     } catch {
-      showMessage("A saved grove could not be loaded. A fresh grove is ready.");
+      try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage may be unavailable. */ }
+      showMessage("A damaged save was cleared. A fresh grove is ready.");
     }
   }
   load();
