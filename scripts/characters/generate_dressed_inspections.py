@@ -122,7 +122,7 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     corners = [
         obj.matrix_world @ Vector(corner)
         for obj in mesh_objects
-        if obj.type == "MESH" and obj.visible_get()
+        if obj.type == "MESH"
         for corner in obj.bound_box
     ]
     if not corners:
@@ -136,7 +136,7 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     key = bpy.data.objects.new("Inspection_Key", key_data)
     scene.collection.objects.link(key)
     key.location = (4.0, -5.0, height * 0.8)
-    key_data.energy = 950
+    key_data.energy = 520
     key_data.shape = "DISK"
     key_data.size = height * 0.8
     key.rotation_euler = (target - key.location).to_track_quat("-Z", "Y").to_euler()
@@ -145,7 +145,7 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     fill = bpy.data.objects.new("Inspection_Fill", fill_data)
     scene.collection.objects.link(fill)
     fill.location = (-4.0, -2.5, height * 0.55)
-    fill_data.energy = 500
+    fill_data.energy = 260
     fill_data.size = height * 0.9
     fill.rotation_euler = (target - fill.location).to_track_quat("-Z", "Y").to_euler()
 
@@ -154,17 +154,37 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     scene.collection.objects.link(camera)
     scene.camera = camera
     camera_data.type = "ORTHO"
-    camera_data.ortho_scale = height * 1.18
-
     views = {
-        "front": Vector((0.0, -1.0, 0.0)),
-        "side": Vector((1.0, 0.0, 0.0)),
-        "rear": Vector((0.0, 1.0, 0.0)),
+        "front": (Vector((0.0, -1.0, 0.0)), target, height * 1.18),
+        "side": (Vector((1.0, 0.0, 0.0)), target, height * 1.18),
+        "rear": (Vector((0.0, 1.0, 0.0)), target, height * 1.18),
+        "front_face": (
+            Vector((0.0, -1.0, 0.0)),
+            Vector((target.x, target.y, maximum.z - height * 0.13)),
+            height * 0.38,
+        ),
+        "side_face": (
+            Vector((1.0, 0.0, 0.0)),
+            Vector((target.x, target.y, maximum.z - height * 0.13)),
+            height * 0.38,
+        ),
     }
+    print(
+        "INSPECTION_FRAME:",
+        json.dumps({
+            "character": character_id,
+            "hairstyle": style_number,
+            "minimum": list(minimum),
+            "maximum": list(maximum),
+            "height": height,
+            "meshObjects": [obj.name for obj in mesh_objects],
+        }, sort_keys=True),
+    )
     outputs = {}
-    for view_name, direction in views.items():
-        camera.location = target + direction * (height * 3.0)
-        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    for view_name, (direction, view_target, ortho_scale) in views.items():
+        camera_data.ortho_scale = ortho_scale
+        camera.location = view_target + direction * (height * 3.0)
+        camera.rotation_euler = (view_target - camera.location).to_track_quat("-Z", "Y").to_euler()
         filename = f"{character_id}_hair{style_number}_{view_name}.png"
         scene.render.filepath = os.path.join(output_dir, filename)
         bpy.ops.render.render(write_still=True)
