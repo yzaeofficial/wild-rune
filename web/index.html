@@ -37,6 +37,35 @@
     </section>
     <div class="runtime-state" id="runtime-state">Loading 3D world…</div>
     <div class="toast" id="status-message" role="status" aria-live="polite"></div>
+    <section class="main-menu-layer" id="main-menu-layer" aria-labelledby="main-menu-title">
+      <div class="main-menu-card">
+        <span class="eyebrow">A QUIET WORLD, WAITING</span>
+        <h1 id="main-menu-title">WILDRUNE</h1>
+        <p>Follow the old paths. Restore the runestones. Let the wild places remember.</p>
+        <button class="primary-button" id="menu-new-game" type="button">New Game</button>
+        <button class="secondary-button" id="menu-continue" type="button" disabled>Continue</button>
+        <button class="secondary-button" id="menu-settings" type="button">Settings</button>
+        <button class="secondary-button" id="menu-credits" type="button">Credits</button>
+      </div>
+    </section>
+    <section class="main-menu-layer" id="menu-settings-layer" hidden aria-labelledby="menu-settings-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">PREFERENCES</span>
+        <h2 id="menu-settings-title">Settings</h2>
+        <button class="secondary-button" id="menu-graphics-button" type="button">Graphics: Balanced</button>
+        <button class="secondary-button" id="menu-audio-button" type="button" aria-pressed="true">Audio: On</button>
+        <button class="primary-button" id="menu-settings-back" type="button">Back</button>
+      </div>
+    </section>
+    <section class="main-menu-layer" id="menu-credits-layer" hidden aria-labelledby="menu-credits-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">THE PEOPLE AND TOOLS BEHIND THE JOURNEY</span>
+        <h2 id="menu-credits-title">Credits</h2>
+        <p>WILDRUNE is an independent fantasy exploration game. Built with Babylon.js, WebAssembly and the Blender character toolchain.</p>
+        <p>Community assets and their licenses are listed in the project attribution record.</p>
+        <button class="primary-button" id="menu-credits-back" type="button">Back</button>
+      </div>
+    </section>
     <div class="controls">
       <div class="joystick-wrap">
         <div class="joystick" id="joystick" aria-label="Movement joystick">

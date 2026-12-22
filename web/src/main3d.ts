@@ -36,6 +36,18 @@ const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
   state: required<HTMLElement>("runtime-state"),
+  mainMenu: required<HTMLElement>("main-menu-layer"),
+  menuNewGame: required<HTMLButtonElement>("menu-new-game"),
+  menuContinue: required<HTMLButtonElement>("menu-continue"),
+  menuSettings: required<HTMLButtonElement>("menu-settings"),
+  menuCredits: required<HTMLButtonElement>("menu-credits"),
+  menuSettingsLayer: required<HTMLElement>("menu-settings-layer"),
+  menuCreditsLayer: required<HTMLElement>("menu-credits-layer"),
+  menuGraphics: required<HTMLButtonElement>("menu-graphics-button"),
+  menuAudio: required<HTMLButtonElement>("menu-audio-button"),
+  menuSettingsBack: required<HTMLButtonElement>("menu-settings-back"),
+  menuCreditsBack: required<HTMLButtonElement>("menu-credits-back"),
+
   wood: required<HTMLElement>("wood-count"),
   stone: required<HTMLElement>("stone-count"),
   objective: required<HTMLElement>("objective-title"),
@@ -846,7 +858,9 @@ async function boot(): Promise<void> {
   let stickX = 0;
   let stickY = 0;
   let sprinting = false;
-  let paused = false;
+  let paused = true;
+  let mainMenuOpen = true;
+  let hasValidSave = false;
   let inventoryOpen = false;
   let jumpVelocity = 0;
   let jumpHeight = 0;
@@ -885,6 +899,8 @@ async function boot(): Promise<void> {
       lastSavedZ=playerZ;
       autosaveElapsed=0;
       storageWarningShown=false;
+      hasValidSave=true;
+      ui.menuContinue.disabled=false;
       return true;
     } catch {
       autosaveElapsed=0;
@@ -899,6 +915,8 @@ async function boot(): Promise<void> {
   function removeSave(): boolean {
     try {
       localStorage.removeItem(SAVE_KEY);
+      hasValidSave=false;
+      ui.menuContinue.disabled=true;
       return true;
     } catch {
       showMessage("Local storage is unavailable. The current session can continue, but the save could not be cleared.");
@@ -910,22 +928,22 @@ async function boot(): Promise<void> {
     if (removeSave()) showMessage(message);
   }
 
-  function load(): void {
+  function load(): boolean {
     let raw: string | null;
     try {
       raw = localStorage.getItem(SAVE_KEY);
     } catch {
       showMessage("Local storage is unavailable. The grove will continue without a saved session.");
-      return;
+      return false;
     }
-    if (!raw) return;
+    if (!raw) return false;
 
     let data: Record<string, unknown>;
     try {
       data = JSON.parse(raw) as Record<string, unknown>;
     } catch {
       clearInvalidSave("A damaged save was cleared. A fresh grove is ready.");
-      return;
+      return false;
     }
 
     const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
@@ -940,7 +958,7 @@ async function boot(): Promise<void> {
         typeof data.runestoneRestored==="boolean";
     if (!valid) {
       clearInvalidSave("An invalid save was cleared. A fresh grove is ready.");
-      return;
+      return false;
     }
 
     const accepted = game._wr_load_state(
@@ -950,9 +968,12 @@ async function boot(): Promise<void> {
     );
     if (accepted !== 1) {
       clearInvalidSave("The saved grove contains inconsistent progress and was cleared.");
+      return false;
     }
+    return true;
   }
-  load();
+  hasValidSave = load();
+  ui.menuContinue.disabled = !hasValidSave;
   lastSavedX=game._wr_player_x();
   lastSavedZ=game._wr_player_z();
 
@@ -1135,7 +1156,7 @@ async function boot(): Promise<void> {
   function setPaused(value:boolean):void {
     paused=value;
     if (paused) setInventoryOpen(false);
-    ui.pauseLayer.hidden=!paused;
+    ui.pauseLayer.hidden=!paused || mainMenuOpen;
     ui.pause.textContent=paused?"▶":"Ⅱ";
     ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
     if (paused) {
@@ -1228,6 +1249,56 @@ async function boot(): Promise<void> {
     } catch {
       showMessage("Hair style changed for this session; this browser could not save it.");
     }
+  });
+  ui.menuNewGame.addEventListener("click",()=>{
+    game._wr_reset();
+    resetRestorationVisuals();
+    ui.puzzle.hidden=true;
+    removeSave();
+    const persisted=save();
+    mainMenuOpen=false;
+    ui.mainMenu.hidden=true;
+    setPaused(false);
+    showMessage(persisted ? "A new journey begins." : "A new journey begins. Saving is unavailable in this session.");
+  });
+  ui.menuContinue.addEventListener("click",()=>{
+    if (!hasValidSave) return;
+    mainMenuOpen=false;
+    ui.mainMenu.hidden=true;
+    setPaused(false);
+    showMessage("Your journey continues.");
+  });
+  ui.menuSettings.addEventListener("click",()=>{
+    ui.mainMenu.hidden=true;
+    ui.menuSettingsLayer.hidden=false;
+    ui.menuGraphics.textContent=ui.graphics.textContent;
+    ui.menuAudio.textContent=ui.audio.textContent;
+    ui.menuAudio.setAttribute("aria-pressed",ui.audio.getAttribute("aria-pressed") ?? "true");
+    ui.menuGraphics.focus();
+  });
+  ui.menuCredits.addEventListener("click",()=>{
+    ui.mainMenu.hidden=true;
+    ui.menuCreditsLayer.hidden=false;
+    ui.menuCreditsBack.focus();
+  });
+  ui.menuGraphics.addEventListener("click",()=>{
+    ui.graphics.click();
+    ui.menuGraphics.textContent=ui.graphics.textContent;
+  });
+  ui.menuAudio.addEventListener("click",()=>{
+    ui.audio.click();
+    ui.menuAudio.textContent=ui.audio.textContent;
+    ui.menuAudio.setAttribute("aria-pressed",ui.audio.getAttribute("aria-pressed") ?? "true");
+  });
+  ui.menuSettingsBack.addEventListener("click",()=>{
+    ui.menuSettingsLayer.hidden=true;
+    ui.mainMenu.hidden=false;
+    ui.menuSettings.focus();
+  });
+  ui.menuCreditsBack.addEventListener("click",()=>{
+    ui.menuCreditsLayer.hidden=true;
+    ui.mainMenu.hidden=false;
+    ui.menuCredits.focus();
   });
   ui.restart.addEventListener("click",()=>{
     game._wr_reset();
@@ -1509,6 +1580,9 @@ async function boot(): Promise<void> {
 
   updateHud();
   ui.state.textContent="3D world ready";
+  ui.mainMenu.hidden=false;
+  ui.menuSettingsLayer.hidden=true;
+  ui.menuCreditsLayer.hidden=true;
   engine.runRenderLoop(()=>scene.render());
   window.addEventListener("resize",()=>engine.resize());
   showMessage("Explore the Veiled Grove. Drag the view to look around.");

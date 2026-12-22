@@ -121,3 +121,19 @@ button { font:inherit; color:inherit; }
   .hud-right { gap:6px; }
   .pack-button { min-width:44px; }
 }
+
+.main-menu-layer { position:absolute; z-index:9; inset:0; display:grid; place-items:center; overflow-y:auto; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); background:linear-gradient(145deg,rgba(8,16,12,.96),rgba(22,35,27,.94)); backdrop-filter:blur(9px); }
+.main-menu-card { width:min(420px,100%); max-height:100%; overflow-y:auto; padding:clamp(22px,5vw,34px); border:1px solid rgba(228,205,151,.38); border-radius:8px; background:rgba(25,38,30,.97); box-shadow:0 24px 80px rgba(0,0,0,.42); text-align:center; }
+.main-menu-card h1 { margin:10px 0 8px; color:#f0e9d3; font:700 clamp(34px,8vw,48px) Georgia,serif; letter-spacing:.12em; }
+.main-menu-card h2 { margin:10px 0 16px; color:#f0e9d3; font:700 25px Georgia,serif; }
+.main-menu-card p { color:#c5cebd; font-size:12px; line-height:1.65; }
+.main-menu-card .primary-button,.main-menu-card .secondary-button { min-height:48px; }
+.main-menu-card button:disabled { opacity:.42; cursor:not-allowed; }
+.menu-subcard { width:min(380px,100%); }
+@media (max-height:520px) and (orientation:landscape) {
+  .main-menu-layer { align-items:start; }
+  .main-menu-card { padding:16px 22px; }
+  .main-menu-card h1 { font-size:32px; }
+  .main-menu-card p { margin:6px 0; }
+  .main-menu-card button { min-height:42px; margin-top:6px; }
+}
