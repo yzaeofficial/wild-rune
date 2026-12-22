@@ -50,6 +50,7 @@ assert.ok(styles.includes("max-height:calc(100% - 8px)") && styles.includes("ove
   "The pause menu must remain scrollable on short landscape screens.");
 assert.ok(runtime.includes('const CHARACTER_KEY = "wildrune.character.v1"') &&
   runtime.includes('url.searchParams.set("character",characterGender)') &&
+  runtime.includes('if (!save()) {') &&
   runtime.includes("skinPalette") && runtime.includes("hairPalette"),
   "Character appearance preferences must use explicit skin and hair palettes.");
 assert.ok(runtime.includes("applyCharacterAppearance()") &&
