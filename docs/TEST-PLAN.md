@@ -15,8 +15,9 @@
 | Character assets | `tests/character_assets.mjs` validates both authored GLBs against manifest | Both files exist and contain required rig, skinning, animation and asset metadata | Blocked: final male/female GLBs absent |
 | Save/load | Native core tests plus browser-level persistence tests | Valid saves restore exact state; rejected loads preserve prior state; restart remains usable when storage is unavailable | Core transactional rejection is covered; browser interruption and storage-denial tests remain pending |
 | Puzzle contract | `tests/glyph_puzzle_contract.mjs` checks core sequence, button labels and clue mapping | UI clue and glyph meanings stay aligned with the gameplay core | Passed in workflow run #218 |
+| Runtime progression/settings | `tests/runtime_progression_contract.mjs` checks route marker, reset visuals and graphics preference | Restoration, restart and settings stay consistent | Initial version passed in run #225; autosave assertions added afterward and await CI |
 | Gameplay integration | Browser automation across complete objectives and transitions | A new player can finish all three zones and the ending without softlocks | Not implemented / not verified |
-| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at character asset gate; native tests, glyph contract, WebAssembly build, TypeScript checks and browser bundle passed |
+| Regression | Full workflow on each implementation commit | All required checks pass on exact candidate SHA | Run #218 failed at character asset gate after all earlier checks passed. Run #225 was cancelled by later commits after native tests and both pre-autosave contract tests passed. The newest route-marker and autosave runtime changes still need a complete CI run. |
 
 ## Manual Android validation
 
