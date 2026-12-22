@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -9,7 +8,7 @@ if (!assetDir || !manifestPath) {
   throw new Error("Usage: node tests/character_assets.mjs <asset-directory> <manifest-path>");
 }
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-assert.equal(manifest.status, "blocked-pending-authored-character-assets");
+assert.equal(manifest.status, "authored-assets-present", "Character manifest must declare authored assets before validation can pass.");
 assert.deepEqual(manifest.characters.map(item => item.id), ["male", "female"]);
 
 function readGlb(filePath) {
@@ -20,6 +19,8 @@ function readGlb(filePath) {
   assert.equal(bytes.readUInt32LE(16), 0x4e4f534a, "Missing GLB JSON chunk");
   const gltf = JSON.parse(bytes.toString("utf8", 20, 20 + jsonLength));
   assert.ok(gltf.skins?.length, filePath + " has no humanoid skin");
+  assert.ok(gltf.materials?.length, filePath + " has no authored materials");
+  assert.ok(gltf.textures?.length || gltf.images?.length, filePath + " has no texture/image resources");
   assert.ok((gltf.meshes ?? []).some(mesh =>
     (mesh.primitives ?? []).some(primitive => primitive.attributes?.JOINTS_0 !== undefined)
   ), filePath + " has no skinned geometry");
@@ -31,7 +32,7 @@ function readGlb(filePath) {
 }
 
 for (const character of manifest.characters) {
-  assert.equal(character.license, "pending-review", character.id + " license must be reviewed before shipping");
+  assert.ok(typeof character.license === "string" && character.license.trim().length > 0 && character.license !== "pending-review", character.id + " must declare a reviewed asset license.");
   const filePath = path.join(assetDir, character.path);
   const { bytes, gltf, animationNames } = readGlb(filePath);
   assert.ok(bytes.length > 0);
