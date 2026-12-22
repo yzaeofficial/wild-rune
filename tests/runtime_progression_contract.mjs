@@ -19,6 +19,9 @@ assert.ok(runtime.includes("restorationPlants.forEach(plant=>{") &&
 assert.ok(runtime.includes("fireflies.forEach(mote=>mote.mesh.isVisible=false)"),
   "Restart must hide restoration fireflies.");
 
+assert.ok(html.includes('id="close-puzzle-button"') && runtime.includes("ui.closePuzzle.addEventListener"),
+  "The glyph console must be closable and reopenable without losing puzzle progress.");
+
 assert.ok(html.includes('id="graphics-button"'),
   "The pause menu must expose the graphics quality control.");
 assert.ok(runtime.includes('let graphicsQuality: GraphicsQuality = "balanced"'),
