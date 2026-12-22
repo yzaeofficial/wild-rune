@@ -2,6 +2,18 @@
 
 ## Latest verified checkpoint (2026-12-23)
 
+**Branch head at checkpoint:** 988503caa7b5d708b9f78573d04d538eef789cc1.
+
+- Build #357 tested this exact commit. Native build and both CTest suites passed; glyph and runtime progression contracts passed; Emscripten build, strict TypeScript, Babylon bundle and the expanded WASM smoke test passed. The smoke test completed all three region puzzle types, restoration and transitions, round-tripped both region boundaries and the completed save, and rejected a corrupted save without changing the prior 45-word state. The build then stopped at the intentional missing authored-character gate because `wildrune_male.glb` and `wildrune_female.glb` are not yet present. [Build #357](https://github.com/yzaeofficial/wild-rune/actions/runs/51150025543).
+- Character toolchain #36 tests commit dee2dfe61d7d02a2c6dc68618a4f5f0161e9a0f7 and is still generating the final face-cycle inspection scenes and contact sheets. It has not yet produced an artifact at this checkpoint.
+- Run #31 remains the latest completed visual evidence: [character inspection artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51139340797/artifacts/17583282845). It proves four hairstyles per character and the first eye-geometry pass, but the eyes appeared too dark; the second face cycle is not yet visually verified.
+- The C++20 WorldCore and versioned `wr2_*` WebAssembly interface are now present. The headless three-region progression test passes in run #357. The browser runtime still renders only the Veiled Grove; scene switching/unload, region-specific visual puzzles and frontend full-world save integration remain unfinished.
+- Game Development Studio's installed skill was reviewed, but its required local `game-dev` CLI and plugin-specific tools are not available in this environment. No substitute project or stack was introduced. Existing GitHub Actions/Blender workflows remain the verified toolchain.
+
+**Repository review:** active work remains on `feature/v1-completion`. Open PRs #2 and #3 target older gate branches; neither was merged or changed.
+
+## Historical checkpoint (superseded)
+
 **Branch head at checkpoint:** 28eda65a019b33d7cf61c4c48dfdec2eb6835f4d.
 
 - Build #339, exact commit 28eda65a019b33d7cf61c4c48dfdec2eb6835f4d: native build/CTest, glyph contract, runtime contract, Emscripten/WASM build, npm install, strict TypeScript compile, browser bundle, and WASM smoke all passed. The release pipeline then stopped at the intentional missing-authored-character gate; browser artifact upload and preview were skipped. [Run #339](https://github.com/yzaeofficial/wild-rune/actions/runs/51135629929).
@@ -112,10 +124,10 @@ C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/ju
 9. Vercel plan/deployment allowance has not been verified. No preview until M1/M2/M3 gates pass.
 
 ## Current task and next actions
-**Current task:** final character production, with Veiled Grove completion in parallel.
-1. Complete CI verification of evaluated-bounds framing and objective compass; inspect the new artifact for all variants.
-2. Add and validate facial assets (eyes, brows) before another character approval sheet.
-3. Inspect latest character artifacts and improve Blender/MPFB2 authoring.
+**Current task:** verify the second face cycle and contact sheets, while wiring the tested multi-region core into the Babylon runtime.
+1. Finish run #36; inspect the four-shell eye diagnostics, front/three-quarter face renders, and generated contact sheets. Record results and request owner approval without marking approved.
+2. Keep the release character gate strict; author required animations, GLB export, deformation and mobile budgets after face/appearance feedback.
+3. Wire WorldCore v2 into the Babylon runtime; add one-region-at-a-time scene disposal/loading, per-region puzzle interaction and complete world saves.
 4. Produce reference-matched male/female models, materials, rigs and required animations.
 5. Export optimized GLBs and validate skeleton, skinning, animation, named customization slots, budgets and licenses.
 6. Generate front/side/three-quarter contact sheets with idle/walk frames. Obtain owner approval for each; do not mark approved without reply.
