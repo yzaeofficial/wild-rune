@@ -134,8 +134,8 @@ WR_KEEPALIVE int wr2_import_state(const float* input, int count) {
     auto integer = [&](int index, int& value) {
         const float raw = input[index];
         if (!std::isfinite(raw) || std::trunc(raw) != raw ||
-            raw < static_cast<float>(std::numeric_limits<int>::min()) ||
-            raw > static_cast<float>(std::numeric_limits<int>::max())) return false;
+            static_cast<double>(raw) < static_cast<double>(std::numeric_limits<int>::min()) ||
+            static_cast<double>(raw) > static_cast<double>(std::numeric_limits<int>::max())) return false;
         value = static_cast<int>(raw);
         return true;
     };
