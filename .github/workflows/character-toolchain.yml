@@ -121,13 +121,13 @@ jobs:
           BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
           BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
           BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
+          WILDRUNE_ASSET_DIR: ${{ runner.temp }}/character-assets
+          WILDRUNE_OUTPUT_DIR: ${{ runner.temp }}/character-inspections
         run: |
-          mkdir -p "$RUNNER_TEMP/character-inspections"
+          mkdir -p "$WILDRUNE_OUTPUT_DIR"
           blender --background --factory-startup \
-            --python scripts/characters/generate_dressed_inspections.py -- \
-            --asset-dir "$RUNNER_TEMP/character-assets" \
-            --output-dir "$RUNNER_TEMP/character-inspections"
-          cp "$RUNNER_TEMP/character-assets/archive-sha256.txt" "$RUNNER_TEMP/character-inspections/"
+            --python scripts/characters/generate_dressed_inspections.py
+          cp "$WILDRUNE_ASSET_DIR/archive-sha256.txt" "$WILDRUNE_OUTPUT_DIR/"
 
       - name: Upload dressed character inspection scenes
         uses: actions/upload-artifact@v4
