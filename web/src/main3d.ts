@@ -161,6 +161,7 @@ async function boot(): Promise<void> {
 
   let audioContext: AudioContext | null = null;
   let masterAudioGain: GainNode | null = null;
+  let footstepBuffer: AudioBuffer | null = null;
 
   function persistSettings(): void {
     try {
@@ -182,6 +183,12 @@ async function boot(): Promise<void> {
         masterAudioGain.connect(audioContext.destination);
 
         const sampleRate = audioContext.sampleRate;
+        footstepBuffer = audioContext.createBuffer(1, Math.floor(sampleRate * 0.12), sampleRate);
+        const footstepSamples = footstepBuffer.getChannelData(0);
+        for (let i = 0; i < footstepSamples.length; i++) {
+          const envelope = Math.pow(1 - i / footstepSamples.length, 2);
+          footstepSamples[i] = (Math.random() * 2 - 1) * envelope * 0.8;
+        }
         const noiseBuffer = audioContext.createBuffer(1, sampleRate * 3, sampleRate);
         const samples = noiseBuffer.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.28;
@@ -190,10 +197,10 @@ async function boot(): Promise<void> {
         wind.loop = true;
         const windFilter = audioContext.createBiquadFilter();
         windFilter.type = "lowpass";
-        windFilter.frequency.value = 360;
+        windFilter.frequency.value = ACTIVE_REGION.ambience.noiseLowpassHz;
         windFilter.Q.value = 0.35;
         const windGain = audioContext.createGain();
-        windGain.gain.value = 0.045;
+        windGain.gain.value = ACTIVE_REGION.ambience.windGain;
         wind.connect(windFilter);
         windFilter.connect(windGain);
         windGain.connect(masterAudioGain);
@@ -201,16 +208,49 @@ async function boot(): Promise<void> {
 
         const lowDrone = audioContext.createOscillator();
         lowDrone.type = "sine";
-        lowDrone.frequency.value = 54;
+        lowDrone.frequency.value = ACTIVE_REGION.ambience.droneHz;
         const droneGain = audioContext.createGain();
         droneGain.gain.value = 0.009;
         lowDrone.connect(droneGain);
         droneGain.connect(masterAudioGain);
         lowDrone.start();
+
+        const resonance = audioContext.createOscillator();
+        resonance.type = "sine";
+        resonance.frequency.value = ACTIVE_REGION.ambience.resonanceHz;
+        const resonanceGain = audioContext.createGain();
+        resonanceGain.gain.value = 0.0025;
+        resonance.connect(resonanceGain);
+        resonanceGain.connect(masterAudioGain);
+        resonance.start();
       }
       if (audioContext.state === "suspended") void audioContext.resume().catch(() => undefined);
     } catch {
       // Audio is optional; gameplay remains available when the browser blocks it.
+    }
+  }
+
+  function playFootstep(): void {
+    if (!audioEnabled || !audioContext || !masterAudioGain ||
+        audioContext.state !== "running" || !footstepBuffer) return;
+    try {
+      const now = audioContext.currentTime;
+      const source = audioContext.createBufferSource();
+      source.buffer = footstepBuffer;
+      source.playbackRate.value = 0.82 + Math.random() * 0.22;
+      const filter = audioContext.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 190 + Math.random() * 95;
+      const envelope = audioContext.createGain();
+      envelope.gain.setValueAtTime(0.075, now);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      source.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(masterAudioGain);
+      source.start(now);
+      source.stop(now + 0.12);
+    } catch {
+      // Footsteps are optional audio feedback.
     }
   }
 
@@ -818,6 +858,8 @@ async function boot(): Promise<void> {
   let lastPointerY=0;
   let previousTime = 0;
   let hudElapsed = 0;
+  let footstepsElapsed = 0;
+  let ambienceCueElapsed = 0;
   let autosaveElapsed = 0;
   let storageWarningShown = false;
   let lastSavedX = game._wr_player_x();
@@ -1384,6 +1426,23 @@ async function boot(): Promise<void> {
       const x=game._wr_player_x(),z=game._wr_player_z();
       const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
+      if (moving) {
+        footstepsElapsed += dt;
+        const interval = sprinting ? 0.34 : 0.48;
+        if (footstepsElapsed >= interval) {
+          playFootstep();
+          footstepsElapsed = 0;
+        }
+      } else {
+        footstepsElapsed = 0;
+      }
+      if (ACTIVE_REGION.ambience.dripIntervalMs !== null) {
+        ambienceCueElapsed += dt * 1000;
+        if (ambienceCueElapsed >= ACTIVE_REGION.ambience.dripIntervalMs) {
+          playTone(ACTIVE_REGION.ambience.resonanceHz * 0.5,0.22,0.018);
+          ambienceCueElapsed = 0;
+        }
+      }
       // The imported rig owns its own pelvis bob and breathing; do not layer the old
       // procedural placeholder bob on top of the authored animation.
       player.position.set(x,floorY+jumpHeight,z);

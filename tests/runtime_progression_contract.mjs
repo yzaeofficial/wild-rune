@@ -111,3 +111,12 @@ assert.ok(runtime.includes('import { REGION_BY_ID } from "./regions"') &&
   runtime.includes("ACTIVE_REGION.runestone.position") &&
   runtime.includes("ACTIVE_REGION.spiritSpawns[0]"),
   "The Veiled Grove builder must consume its region manifest rather than duplicate scene coordinates.");
+
+assert.ok(runtime.includes("footstepBuffer = audioContext.createBuffer") &&
+  runtime.includes("function playFootstep(): void") &&
+  runtime.includes("footstepsElapsed >= interval") &&
+  runtime.includes("ACTIVE_REGION.ambience.noiseLowpassHz") &&
+  runtime.includes("ACTIVE_REGION.ambience.dripIntervalMs"),
+  "Procedural footsteps and data-driven environmental ambience must be available without external audio assets.");
+assert.ok(runtime.includes("[1,2,3,4].some(style => !availableHairStyles.has(style))"),
+  "The authored character runtime must validate every one of the four hairstyle slots.");
