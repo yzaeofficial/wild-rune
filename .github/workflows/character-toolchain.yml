@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "feature/character-reference-rebuild"
+      - "feature/v1-completion"
     paths:
       - ".github/workflows/character-toolchain.yml"
       - "scripts/characters/generate_mpfb_prototypes.py"
@@ -44,7 +45,8 @@ jobs:
           BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
           BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
         run: |
-          git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git clone https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
+          git -C /tmp/mpfb2 checkout 30c159e4632ce72a6c0c6ec9650987cf432608cc
           mkdir -p /tmp/mpfb2-extension
           cp -a /tmp/mpfb2/src/mpfb/. /tmp/mpfb2-extension/
           cat > /tmp/mpfb2-extension/blender_manifest.toml <<'EOF'
@@ -109,7 +111,14 @@ jobs:
           curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/shirts01/shirts01_cc0.zip -o "$RUNNER_TEMP/shirts01_cc0.zip"
           curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/pants03/pants03_ccby.zip -o "$RUNNER_TEMP/pants03_ccby.zip"
           curl --fail --location --retry 3 https://files.makehumancommunity.org/asset_packs/shoes02/shoes02_ccby.zip -o "$RUNNER_TEMP/shoes02_ccby.zip"
-          sha256sum "$RUNNER_TEMP"/*_cc*.zip | tee "$RUNNER_TEMP/character-assets/archive-sha256.txt"
+          cat > "$RUNNER_TEMP/character-assets/expected-archive-sha256.txt" <<'EOF'
+          49445d69848a313ec41a9970f6a0fe4bcf925c9f1c6ef40a76f119c2e07940c9  hair01_cc0.zip
+          a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3  shirts01_cc0.zip
+          8753f0cd79a9987a6f490ec5621a4a392df90647ca504fa2c1a500f9c3c2f26a  pants03_ccby.zip
+          1b544d87dd8b3d3a9c8317e4f059be456491be979cbc9984fc53f403046f5061  shoes02_ccby.zip
+          EOF
+          (cd "$RUNNER_TEMP" && sha256sum -c "$RUNNER_TEMP/character-assets/expected-archive-sha256.txt")
+          cp "$RUNNER_TEMP/character-assets/expected-archive-sha256.txt" "$RUNNER_TEMP/character-assets/archive-sha256.txt"
           for archive in "$RUNNER_TEMP"/*_cc*.zip; do
             unzip -q "$archive" -d "$RUNNER_TEMP/character-assets"
           done
