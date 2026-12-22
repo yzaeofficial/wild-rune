@@ -42,6 +42,10 @@ jobs:
           zip -qr /tmp/mpfb2.zip mpfb
 
       - name: Install MPFB2 into isolated Blender profile
+        env:
+          BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
+          BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
         run: |
           mkdir -p "$RUNNER_TEMP/blender-config" "$RUNNER_TEMP/blender-scripts" "$RUNNER_TEMP/blender-data"
           blender --background --factory-startup \
