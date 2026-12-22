@@ -104,6 +104,19 @@ int main() {
     impossible_restoration.puzzle_solved = 0;
     expect(!unprepared.load_state(impossible_restoration), "restoration without a solved puzzle is rejected");
 
+    wildrune::SaveData impossible_wood = no_materials;
+    impossible_wood.collected_mask = 0x01;
+    expect(!unprepared.load_state(impossible_wood), "wood inventory without a matching collected resource is rejected");
+
+    wildrune::SaveData impossible_stone = no_materials;
+    impossible_stone.collected_mask = 0x06;
+    impossible_stone.stone = 1;
+    expect(!unprepared.load_state(impossible_stone), "stone inventory inconsistent with collected resources is rejected");
+
+    wildrune::SaveData impossible_consumption = saved;
+    impossible_consumption.runestone_restored = 0;
+    expect(!unprepared.load_state(impossible_consumption), "consumed materials without restoration are rejected");
+
     wildrune::GameCore bounds;
     bounds.reset();
     for (int step = 0; step < 100; ++step) {
