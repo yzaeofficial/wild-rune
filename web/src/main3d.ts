@@ -41,6 +41,14 @@ const ui = {
   menuContinue: required<HTMLButtonElement>("menu-continue"),
   menuSettings: required<HTMLButtonElement>("menu-settings"),
   menuCredits: required<HTMLButtonElement>("menu-credits"),
+  menuCharacter: required<HTMLButtonElement>("menu-character"),
+  characterCreationLayer: required<HTMLElement>("character-creation-layer"),
+  creationCharacter: required<HTMLButtonElement>("creation-character-button"),
+  creationSkin: required<HTMLButtonElement>("creation-skin-button"),
+  creationHair: required<HTMLButtonElement>("creation-hair-button"),
+  creationStyle: required<HTMLButtonElement>("creation-style-button"),
+  creationDone: required<HTMLButtonElement>("creation-done-button"),
+
   menuSettingsLayer: required<HTMLElement>("menu-settings-layer"),
   menuCreditsLayer: required<HTMLElement>("menu-credits-layer"),
   menuGraphics: required<HTMLButtonElement>("menu-graphics-button"),
@@ -729,6 +737,7 @@ async function boot(): Promise<void> {
       mesh.setEnabled(styleNumber===hairStyleIndex+1);
     });
     ui.hairStyle.textContent="Hair style: " + (hairStyleIndex+1);
+    ui.creationStyle.textContent=ui.hairStyle.textContent;
   }
   applyHairStyle();
 
@@ -776,6 +785,9 @@ async function boot(): Promise<void> {
     ui.character.textContent = "Character: " + (characterGender === "female" ? "Female" : "Male");
     ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
     ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
+    ui.creationCharacter.textContent=ui.character.textContent;
+    ui.creationSkin.textContent=ui.skin.textContent;
+    ui.creationHair.textContent=ui.hair.textContent;
     applyHairStyle();
     try {
       localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
@@ -1249,6 +1261,33 @@ async function boot(): Promise<void> {
     } catch {
       showMessage("Hair style changed for this session; this browser could not save it.");
     }
+  });
+  ui.menuCharacter.addEventListener("click",()=>{
+    ui.mainMenu.hidden=true;
+    ui.characterCreationLayer.hidden=false;
+    ui.creationCharacter.textContent=ui.character.textContent;
+    ui.creationSkin.textContent=ui.skin.textContent;
+    ui.creationHair.textContent=ui.hair.textContent;
+    ui.creationStyle.textContent=ui.hairStyle.textContent;
+    ui.creationCharacter.focus();
+  });
+  ui.creationCharacter.addEventListener("click",()=>ui.character.click());
+  ui.creationSkin.addEventListener("click",()=>{
+    ui.skin.click();
+    ui.creationSkin.textContent=ui.skin.textContent;
+  });
+  ui.creationHair.addEventListener("click",()=>{
+    ui.hair.click();
+    ui.creationHair.textContent=ui.hair.textContent;
+  });
+  ui.creationStyle.addEventListener("click",()=>{
+    ui.hairStyle.click();
+    ui.creationStyle.textContent=ui.hairStyle.textContent;
+  });
+  ui.creationDone.addEventListener("click",()=>{
+    ui.characterCreationLayer.hidden=true;
+    ui.mainMenu.hidden=false;
+    ui.menuCharacter.focus();
   });
   ui.menuNewGame.addEventListener("click",()=>{
     game._wr_reset();

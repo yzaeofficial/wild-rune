@@ -137,3 +137,4 @@ button { font:inherit; color:inherit; }
   .main-menu-card p { margin:6px 0; }
   .main-menu-card button { min-height:42px; margin-top:6px; }
 }
+.character-creation-layer { background:rgba(8,16,12,.76); }

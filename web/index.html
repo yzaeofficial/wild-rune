@@ -42,6 +42,7 @@
         <span class="eyebrow">A QUIET WORLD, WAITING</span>
         <h1 id="main-menu-title">WILDRUNE</h1>
         <p>Follow the old paths. Restore the runestones. Let the wild places remember.</p>
+        <button class="secondary-button" id="menu-character" type="button">Create Character</button>
         <button class="primary-button" id="menu-new-game" type="button">New Game</button>
         <button class="secondary-button" id="menu-continue" type="button" disabled>Continue</button>
         <button class="secondary-button" id="menu-settings" type="button">Settings</button>
@@ -64,6 +65,18 @@
         <p>WILDRUNE is an independent fantasy exploration game. Built with Babylon.js, WebAssembly and the Blender character toolchain.</p>
         <p>Community assets and their licenses are listed in the project attribution record.</p>
         <button class="primary-button" id="menu-credits-back" type="button">Back</button>
+      </div>
+    </section>
+    <section class="main-menu-layer character-creation-layer" id="character-creation-layer" hidden aria-labelledby="character-creation-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">YOUR TRAVELER</span>
+        <h2 id="character-creation-title">Character creation</h2>
+        <p>Choose a character and adjust the appearance. The model preview remains visible behind this panel.</p>
+        <button class="secondary-button" id="creation-character-button" type="button">Character: Male</button>
+        <button class="secondary-button" id="creation-skin-button" type="button">Skin tone: Natural</button>
+        <button class="secondary-button" id="creation-hair-button" type="button">Hair color: Dark</button>
+        <button class="secondary-button" id="creation-style-button" type="button">Hair style: 1</button>
+        <button class="primary-button" id="creation-done-button" type="button">Done</button>
       </div>
     </section>
     <div class="controls">

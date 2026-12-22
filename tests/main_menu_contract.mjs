@@ -6,15 +6,16 @@ const runtime = readFileSync("web/src/main3d.ts", "utf8");
 for (const id of [
   "main-menu-layer","menu-new-game","menu-continue","menu-settings","menu-credits",
   "menu-settings-layer","menu-credits-layer","menu-graphics-button","menu-audio-button",
-  "menu-settings-back","menu-credits-back"
+  "menu-settings-back","menu-credits-back","menu-character","character-creation-layer","creation-character-button","creation-skin-button","creation-hair-button","creation-style-button","creation-done-button"
 ]) assert.ok(html.includes('id="'+id+'"'), "menu element exists: "+id);
 for (const action of [
   "ui.menuNewGame.addEventListener","ui.menuContinue.addEventListener",
   "ui.menuSettings.addEventListener","ui.menuCredits.addEventListener",
-  "ui.menuGraphics.addEventListener","ui.menuAudio.addEventListener"
+  "ui.menuGraphics.addEventListener","ui.menuAudio.addEventListener","ui.menuCharacter.addEventListener","ui.creationCharacter.addEventListener","ui.creationSkin.addEventListener","ui.creationHair.addEventListener","ui.creationStyle.addEventListener","ui.creationDone.addEventListener"
 ]) assert.ok(runtime.includes(action), "menu action is wired: "+action);
 assert.ok(runtime.includes("hasValidSave = load()"), "Continue availability follows validated save loading");
 assert.ok(runtime.includes("ui.menuContinue.disabled = !hasValidSave"), "Continue is disabled without a valid save");
 assert.ok(runtime.includes("mainMenuOpen = true"), "game opens at the main menu");
 assert.ok(runtime.includes("resetRestorationVisuals()"), "New Game resets restored grove visuals");
+assert.ok(runtime.includes("ui.creationCharacter.textContent=ui.character.textContent"), "character creation mirrors the current character choice");
 console.log("WILDRUNE main menu contract passed.");
