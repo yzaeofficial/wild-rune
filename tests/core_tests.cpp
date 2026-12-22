@@ -73,6 +73,8 @@ int main() {
     wildrune::SaveData invalid = saved;
     invalid.player_x = std::nanf("");
     expect(!loaded.load_state(invalid), "non-finite save position is rejected");
+    expect(loaded.runestone_restored(), "rejected save does not overwrite the previously loaded progress");
+    expect(loaded.collected_mask() == 0x07, "rejected save preserves collected resource flags");
 
     wildrune::GameCore unprepared;
     wildrune::SaveData no_materials;
@@ -116,6 +118,24 @@ int main() {
     wildrune::SaveData impossible_consumption = saved;
     impossible_consumption.runestone_restored = 0;
     expect(!unprepared.load_state(impossible_consumption), "consumed materials without restoration are rejected");
+
+    wildrune::GameCore preserved;
+    wildrune::SaveData valid_partial;
+    valid_partial.player_x = -4.5F;
+    valid_partial.player_z = 5.5F;
+    valid_partial.wood = 1;
+    valid_partial.collected_mask = 0x01;
+    expect(preserved.load_state(valid_partial), "valid partial progress loads before rejection test");
+    wildrune::SaveData invalid_partial = valid_partial;
+    invalid_partial.stone = 2;
+    expect(!preserved.load_state(invalid_partial), "inconsistent partial save is rejected");
+    const wildrune::SaveData preserved_after_rejection = preserved.save_data();
+    expect(preserved_after_rejection.player_x == valid_partial.player_x &&
+           preserved_after_rejection.player_z == valid_partial.player_z &&
+           preserved_after_rejection.wood == valid_partial.wood &&
+           preserved_after_rejection.stone == valid_partial.stone &&
+           preserved_after_rejection.collected_mask == valid_partial.collected_mask,
+           "failed load is transactional and preserves all previous state");
 
     wildrune::GameCore bounds;
     bounds.reset();
