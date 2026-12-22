@@ -1,6 +1,6 @@
 # WILDRUNE Character Asset Sources
 
-**Status:** source discovery complete; asset application and visual fitting remain pending.
+**Status:** candidate source discovery complete; visual acceptance is governed by [CHARACTER-REFERENCE.md](CHARACTER-REFERENCE.md). The user-supplied reference board is authoritative. Current source-pack candidates are not accepted merely because they import.
 
 This file records candidate MakeHuman Community assets for the approved character designs. The packs are external source inputs for the Blender/MPFB2 authoring pipeline. They are not runtime-ready WILDRUNE characters and must not be copied directly into the game runtime without fitting, material work, rigging checks and visual review.
 
@@ -46,7 +46,7 @@ The required idle, walk, run, jump, fall and land clips must be authored or sour
 
 ## Important limitations
 
-- These are starting assets, not a claim that the reference has already been matched.
+- These are starting assets, not a claim that the reference has already been matched. The male shirt, both shorts, footwear, and both hairstyles must be compared directly to the supplied reference board. Replace candidates that do not reproduce the shirt fit, shorts piping/emblem, tied-back ponytail with face-framing strands, layered tousled male fringe, and matching sneaker silhouette. Do not force the reference to fit the limitations of the source packs.
 - Asset-pack thumbnails are not sufficient for acceptance; inspect the actual geometry and renders.
 - The male messy-hair asset may still be shorter or differently layered than the approved reference. The second male option is a short swept-back style, selected as a cleaner alternate to the shaggy style that looked too far from the approved character.
 - The female bun asset may not provide the required loose face-framing strands.
