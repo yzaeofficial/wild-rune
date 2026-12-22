@@ -70,6 +70,7 @@ export interface RegionDefinition {
   }[];
   readonly puzzles: readonly {
     readonly id: string;
+    readonly targetId: number;
     readonly type: PuzzleType;
     readonly name: string;
     readonly position: Vec2;
@@ -83,6 +84,7 @@ export interface RegionDefinition {
   }[];
   readonly runestone: {
     readonly id: string;
+    readonly targetId: number;
     readonly position: Vec2;
     readonly materialRequirements: Readonly<Record<ResourceKind, number>>;
   };
@@ -101,6 +103,7 @@ export interface RegionDefinition {
   }[];
   readonly discoveries: readonly {
     readonly id: string;
+    readonly targetId: number;
     readonly name: string;
     readonly position: Vec2;
     readonly description: string;
@@ -190,6 +193,7 @@ export const REGION_DEFINITIONS = [
     puzzles: [
       {
         id:"grove-glyph-sequence",
+        targetId:4,
         type:"sequence",
         name:"The River's Memory",
         position:{x:4.5,z:-0.5},
@@ -200,6 +204,7 @@ export const REGION_DEFINITIONS = [
     ],
     runestone: {
       id:"grove-runestone",
+      targetId:5,
       position:{x:8,z:-3},
       materialRequirements:{wood:1,stone:2}
     },
@@ -224,7 +229,7 @@ export const REGION_DEFINITIONS = [
       {id:"grove-restore",title:"Wake the runestone",description:"Restore the runestone and reveal the northern route.",completion:"runestone"}
     ],
     discoveries: [
-      {id:"grove-marker",name:"The Wayfarer's Mark",position:{x:-7.2,z:8.2},description:"A worn marker remembers the first travelers."},
+      {id:"grove-marker",targetId:6,name:"The Wayfarer's Mark",position:{x:-7.2,z:8.2},description:"A worn marker remembers the first travelers."},
       {id:"grove-pool",name:"Firefly Pool",position:{x:0.5,z:8.7},description:"Tiny lights gather where the old watercourse bends."},
       {id:"grove-mural",name:"Rootbound Inscription",position:{x:6.4,z:-5.2},description:"A faded carving describes the runestone's promise."}
     ],
@@ -277,12 +282,12 @@ export const REGION_DEFINITIONS = [
     ],
     puzzles:[
       {
-        id:"hollow-flow-routing",type:"flow-routing",name:"The Quiet Watercourse",
+        id:"hollow-flow-routing",targetId:6,type:"flow-routing",name:"The Quiet Watercourse",
         position:{x:4,z:0},clue:"Turn the three stone gates until the trickle reaches the sealed basin.",
         channelCount:3,targetChannel:2
       }
     ],
-    runestone:{id:"hollow-runestone",position:{x:8,z:-4},materialRequirements:{wood:2,stone:3}},
+    runestone:{id:"hollow-runestone",targetId:7,position:{x:8,z:-4},materialRequirements:{wood:2,stone:3}},
     restoration:{
       requiredDiscoveries:1,
       sproutSpots:[{x:-6,z:1},{x:-4,z:4},{x:0,z:5},{x:3,z:4},{x:6,z:1},{x:7,z:-4}],
@@ -297,8 +302,8 @@ export const REGION_DEFINITIONS = [
       {id:"hollow-restore",title:"Wake the deep runestone",description:"Restore the Hollow and open the ascent.",completion:"runestone"}
     ],
     discoveries:[
-      {id:"hollow-surveyor",name:"Surveyor's Mark",position:{x:-7,z:7},description:"An old mark maps the water's hidden route."},
-      {id:"hollow-bell",name:"Echo Bell",position:{x:0,z:-3},description:"A hollow stone rings when the watercourse flows."},
+      {id:"hollow-surveyor",targetId:8,name:"Surveyor's Mark",position:{x:-7,z:7},description:"An old mark maps the water's hidden route."},
+      {id:"hollow-bell",targetId:9,name:"Echo Bell",position:{x:0,z:-3},description:"A hollow stone rings when the watercourse flows."},
       {id:"hollow-grotto",name:"Blue Grotto",position:{x:7,z:5},description:"A mineral spring glows beneath the roots."}
     ],
     transitions:[
@@ -352,12 +357,12 @@ export const REGION_DEFINITIONS = [
     ],
     puzzles:[
       {
-        id:"reach-light-alignment",type:"light-alignment",name:"The Sunward Archive",
+        id:"reach-light-alignment",targetId:7,type:"light-alignment",name:"The Sunward Archive",
         position:{x:4,z:-2},clue:"Turn the three reflectors until their light touches the archive seal.",
         reflectorCount:3,targetAngles:[0,90,180]
       }
     ],
-    runestone:{id:"reach-runestone",position:{x:8,z:-5},materialRequirements:{wood:2,stone:4}},
+    runestone:{id:"reach-runestone",targetId:8,position:{x:8,z:-5},materialRequirements:{wood:2,stone:4}},
     restoration:{
       requiredDiscoveries:2,
       sproutSpots:[{x:-6,z:2},{x:-3,z:5},{x:0,z:7},{x:4,z:5},{x:7,z:1},{x:9,z:-4}],
@@ -372,8 +377,8 @@ export const REGION_DEFINITIONS = [
       {id:"reach-restore",title:"Restore the last runestone",description:"Complete the initial world's final restoration.",completion:"runestone"}
     ],
     discoveries:[
-      {id:"reach-inscription-a",name:"The First Record",position:{x:-7,z:8},description:"An inscription describes the three runestones."},
-      {id:"reach-inscription-b",name:"The Last Keeper",position:{x:7,z:6},description:"A keeper's note speaks of the light alignment."},
+      {id:"reach-inscription-a",targetId:9,name:"The First Record",position:{x:-7,z:8},description:"An inscription describes the three runestones."},
+      {id:"reach-inscription-b",targetId:10,name:"The Last Keeper",position:{x:7,z:6},description:"A keeper's note speaks of the light alignment."},
       {id:"reach-observatory",name:"Broken Observatory",position:{x:10,z:-2},description:"The old instruments still point toward the dawn."}
     ],
     transitions:[

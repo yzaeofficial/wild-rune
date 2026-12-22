@@ -68,6 +68,9 @@ jobs:
       - name: Verify real loading stages
         run: node tests/loading_contract.mjs
 
+      - name: Verify data-driven region scene construction and disposal
+        run: node tests/region_scene_contract.mjs
+
       - name: Configure WebAssembly build
         run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 
