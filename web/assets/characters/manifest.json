@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "runtimeFormat": "glTF 2.0 binary (GLB)",
   "character": {
-    "id": "traveler",
+    "id": "wildrune-adventurer",
     "status": "integrated-pending-visual-and-device-acceptance",
     "required": true,
     "targetHeightMeters": 1.8,
@@ -12,8 +12,8 @@
     "sourceLicenseNote": "Only generated GLB outputs licensed CC0-1.0 are copied. CharacterCreator generator source code is GPL-3.0-or-later and is not included in WILDRUNE.",
     "maxDownloadBytes": 12582912,
     "maxTriangleCount": 50000,
-    "totalBytes": 11447656,
-    "totalTriangleCount": 49664,
+    "totalBytes": 10793240,
+    "totalTriangleCount": 46258,
     "skeleton": {
       "name": "MakeHuman game_engine",
       "boneCount": 53
@@ -54,34 +54,34 @@
         "upstreamGitBlobSha1": "55243e1eb018ca44bd890f9acacb8c874eeb96f8"
       },
       {
-        "id": "coat",
-        "path": "traveler_coat.glb",
-        "bytes": 1006900,
-        "triangles": 4480,
+        "id": "shirt",
+        "path": "traveler_tshirt.glb",
+        "bytes": 388104,
+        "triangles": 1620,
         "license": "CC0-1.0",
-        "upstreamPath": "output/clothing_trenchcoat.glb",
-        "upstreamGitBlobSha1": "ea73729ee8d6215147231d900a2224399e6ca5fc"
+        "upstreamPath": "output/clothing_tshirt.glb",
+        "upstreamGitBlobSha1": "ce7966dfd52c4bc6158e1e3b21969e6a63b066da"
       },
       {
-        "id": "trousers",
-        "path": "traveler_pants.glb",
-        "bytes": 428704,
-        "triangles": 1712,
+        "id": "shorts",
+        "path": "traveler_shorts.glb",
+        "bytes": 242008,
+        "triangles": 926,
         "license": "CC0-1.0",
-        "upstreamPath": "output/clothing_jeans.glb",
-        "upstreamGitBlobSha1": "10b38785efef7196bc9903c9d8cdf236d28dc584"
+        "upstreamPath": "output/clothing_shorts.glb",
+        "upstreamGitBlobSha1": "28ad2e22376347539ebd63a6620f095241385799"
       },
       {
-        "id": "boots",
-        "path": "traveler_boots.glb",
-        "bytes": 696608,
-        "triangles": 3204,
+        "id": "shoes",
+        "path": "traveler_shoes.glb",
+        "bytes": 847684,
+        "triangles": 3444,
         "license": "CC0-1.0",
-        "upstreamPath": "output/clothing_boots.glb",
-        "upstreamGitBlobSha1": "7fea477d6496c9ccbfc4694a06ecebe9ed80abec"
+        "upstreamPath": "output/clothing_shoes.glb",
+        "upstreamGitBlobSha1": "aab06a01a235242c7e8aac4fda83278c6e0b42f4"
       }
     ],
-    "notes": "All separate meshes are rebound to the same 53-bone runtime skeleton after CI verifies bone order and inverse-bind matrices. Jump vertical translation remains controlled by the game's existing physics; matching GLB root-position tracks are removed to prevent double motion. Provisional mobile budgets are not device-performance claims."
+    "notes": "New default WILDRUNE male adventurer: male body morph, lower-weight and moderate-muscle morphs, ideal proportions, defined face, T-shirt, shorts and shoes. Character appearance and morph compatibility remain subject to visual QA."
   },
   "optionalHairStyles": [
     {
