@@ -62,8 +62,10 @@ jobs:
           import bpy, addon_utils, sys
           print("BLENDER_VERSION:", bpy.app.version_string)
           print("BACKGROUND_MODE:", bpy.app.background)
-          addon_utils.enable("mpfb", default_set=False, persistent=False)
-          import mpfb
+          addon_utils.modules(refresh=True)
+          addon_utils.enable("bl_ext.user_default.mpfb", default_set=False, persistent=False)
+          import importlib
+          mpfb = importlib.import_module("bl_ext.user_default.mpfb")
           print("MPFB_MODULE:", mpfb.__file__)
           print("MPFB_LOAD: OK")
           '
