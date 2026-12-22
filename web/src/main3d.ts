@@ -148,7 +148,6 @@ async function boot(): Promise<void> {
 
   let audioContext: AudioContext | null = null;
   let masterAudioGain: GainNode | null = null;
-  let ambientStarted = false;
 
   function persistSettings(): void {
     try {
@@ -195,7 +194,6 @@ async function boot(): Promise<void> {
         lowDrone.connect(droneGain);
         droneGain.connect(masterAudioGain);
         lowDrone.start();
-        ambientStarted = true;
       }
       if (audioContext.state === "suspended") void audioContext.resume().catch(() => undefined);
     } catch {
