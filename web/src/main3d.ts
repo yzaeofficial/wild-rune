@@ -593,14 +593,19 @@ async function boot(): Promise<void> {
   let lastPointerY=0;
   let previousTime = 0;
   let hudElapsed = 0;
+  let autosaveElapsed = 0;
+  let lastSavedX = game._wr_player_x();
+  let lastSavedZ = game._wr_player_z();
   let frameCount = 0;
   let fpsTimer = 0;
 
   function save(): void {
     try {
+      const playerX=game._wr_player_x();
+      const playerZ=game._wr_player_z();
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         version:1,
-        playerX:game._wr_player_x(), playerZ:game._wr_player_z(),
+        playerX, playerZ,
         wood:game._wr_wood(), stone:game._wr_stone(),
         collectedMask:game._wr_collected_mask(),
         puzzleStarted:game._wr_puzzle_started()===1,
@@ -608,6 +613,9 @@ async function boot(): Promise<void> {
         puzzleSolved:game._wr_puzzle_solved()===1,
         runestoneRestored:game._wr_runestone_restored()===1
       }));
+      lastSavedX=playerX;
+      lastSavedZ=playerZ;
+      autosaveElapsed=0;
     } catch {
       showMessage("Local saving is unavailable in this browser session.");
     }
@@ -670,6 +678,8 @@ async function boot(): Promise<void> {
     }
   }
   load();
+  lastSavedX=game._wr_player_x();
+  lastSavedZ=game._wr_player_z();
 
   function canMoveTo(x:number,z:number):boolean {
     if (x < -10 || x > 10 || z < -10 || z > 10) return false;
@@ -1000,6 +1010,10 @@ async function boot(): Promise<void> {
         }
       }
       game._wr_update(dt);
+      autosaveElapsed+=dt;
+      const unsavedX=game._wr_player_x()-lastSavedX;
+      const unsavedZ=game._wr_player_z()-lastSavedZ;
+      if (autosaveElapsed>=8 && unsavedX*unsavedX+unsavedZ*unsavedZ>=0.64) save();
       const wasAirborne = jumpHeight > 0 || jumpVelocity > 0;
       if(jumpHeight>0 || jumpVelocity>0){
         jumpVelocity-=13.5*dt;
