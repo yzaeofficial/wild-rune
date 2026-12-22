@@ -34,9 +34,10 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 
 ## Current verified evidence
 
-- Game build workflow [#51051932093](https://github.com/yzaeofficial/wild-rune/actions/runs/51051932093) passed native tests, glyph/runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped at the intentional authored-character gate because final male/female GLBs are still absent. No preview was deployed.
-- Character toolchain workflow [#51051932075](https://github.com/yzaeofficial/wild-rune/actions/runs/51051932075) is rerunning the Blender/MPFB2 pipeline after fixing inspection camera framing and replacing source-pack textures with deterministic WILDRUNE material colors. The prior dressed inspection artifact was reviewed: its first hairstyle variants were framed as tiny figures because outlier hair bounds distorted the orthographic camera; source textures also overrode intended clothing colors. Those outputs were rejected.
-- Diagnostic base prototypes and dressed inspection scenes remain intermediate authoring artifacts, not final runtime assets.
+- Game build workflow [#293](https://github.com/yzaeofficial/wild-rune/actions/runs/51053806287) passed native tests, glyph/runtime contracts, WebAssembly build and smoke test, strict TypeScript checks, and browser bundling. It stopped at the intentional authored-character gate because final male/female GLBs are still absent. No preview was deployed.
+- Character toolchain workflow [#18](https://github.com/yzaeofficial/wild-rune/actions/runs/51052734893) completed successfully and uploaded the revised inspection artifact. Visual review confirmed that the first hairstyle variants still render as tiny figures while the second variants fill the frame. The clothing silhouettes and face detail also remain below the supplied reference standard. These outputs are rejected as final assets.
+- Character toolchain workflow [#19](https://github.com/yzaeofficial/wild-rune/actions/runs/51063201185) is regenerating the scenes with camera bounds independent of viewport visibility, per-variant frame diagnostics, reduced inspection lighting, and front/side face close-ups. Its renders have not yet been reviewed.
+- Implementation commits `46741d9`, `3e60776`, and `7302cf2` add the inspection diagnostics, face views, and regression coverage. Diagnostic base prototypes and dressed inspection scenes remain intermediate authoring artifacts, not final runtime assets.
 
 ## Remaining implementation work
 
@@ -66,4 +67,4 @@ Multiplayer, accounts, cloud saves, monetization, procedural infinite worlds, la
 
 ## Current next action
 
-Inspect the dressed character output when the current toolchain run uploads it. Continue from that evidence to author and validate final animation-ready GLBs without bypassing the asset gate. In parallel, continue gameplay completion and integration coverage. Run CI against each implementation batch and publish no preview until all required gates pass.
+Inspect workflow #19's new full-body and face-close-up renders, identify the actual source of the inconsistent framing, and replace any hairstyles or clothing that do not match the supplied board. Only after both character designs pass visual review should the pipeline move to animation-ready GLB export and runtime validation. Keep the authored-character CI gate intact and publish no preview until all required gates pass.
