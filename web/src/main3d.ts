@@ -43,6 +43,7 @@ const ui = {
   resume: required<HTMLButtonElement>("resume-button"),
   restart: required<HTMLButtonElement>("restart-button"),
   graphics: required<HTMLButtonElement>("graphics-button"),
+  audio: required<HTMLButtonElement>("audio-button"),
   character: required<HTMLButtonElement>("character-button"),
   skin: required<HTMLButtonElement>("skin-button"),
   hair: required<HTMLButtonElement>("hair-button"),
@@ -130,18 +131,98 @@ async function boot(): Promise<void> {
   type GraphicsQuality = "low" | "balanced" | "high";
   const graphicsQualities: GraphicsQuality[] = ["low", "balanced", "high"];
   let graphicsQuality: GraphicsQuality = "balanced";
+  let audioEnabled = true;
 
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
+      if (parsed.version === 1 && typeof parsed.audio === "boolean") audioEnabled = parsed.audio;
     }
   } catch {
     // Settings are optional; use the balanced default when storage is unavailable.
   }
+
+  let audioContext: AudioContext | null = null;
+  let masterAudioGain: GainNode | null = null;
+  let ambientStarted = false;
+
+  function persistSettings(): void {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        version: 1, graphics: graphicsQuality, audio: audioEnabled
+      }));
+    } catch {
+      // Settings still apply for the current session.
+    }
+  }
+
+  function startAmbientAudio(): void {
+    if (!audioEnabled) return;
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContext();
+        masterAudioGain = audioContext.createGain();
+        masterAudioGain.gain.value = 0.62;
+        masterAudioGain.connect(audioContext.destination);
+
+        const sampleRate = audioContext.sampleRate;
+        const noiseBuffer = audioContext.createBuffer(1, sampleRate * 3, sampleRate);
+        const samples = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.28;
+        const wind = audioContext.createBufferSource();
+        wind.buffer = noiseBuffer;
+        wind.loop = true;
+        const windFilter = audioContext.createBiquadFilter();
+        windFilter.type = "lowpass";
+        windFilter.frequency.value = 360;
+        windFilter.Q.value = 0.35;
+        const windGain = audioContext.createGain();
+        windGain.gain.value = 0.045;
+        wind.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(masterAudioGain);
+        wind.start();
+
+        const lowDrone = audioContext.createOscillator();
+        lowDrone.type = "sine";
+        lowDrone.frequency.value = 54;
+        const droneGain = audioContext.createGain();
+        droneGain.gain.value = 0.009;
+        lowDrone.connect(droneGain);
+        droneGain.connect(masterAudioGain);
+        lowDrone.start();
+        ambientStarted = true;
+      }
+      if (audioContext.state === "suspended") void audioContext.resume().catch(() => undefined);
+    } catch {
+      // Audio is optional; gameplay remains available when the browser blocks it.
+    }
+  }
+
+  function playTone(frequency: number, duration = 0.14, volume = 0.045): void {
+    if (!audioEnabled || !audioContext || !masterAudioGain || audioContext.state !== "running") return;
+    try {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, now);
+      envelope.gain.setValueAtTime(volume, now);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(envelope);
+      envelope.connect(masterAudioGain);
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    } catch {
+      // A failed sound effect must never interrupt gameplay.
+    }
+  }
+
+  document.addEventListener("pointerdown", startAmbientAudio, {once:true, capture:true});
 
   function applyGraphicsQuality(): void {
     const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
@@ -152,11 +233,9 @@ async function boot(): Promise<void> {
     const label = graphicsQuality[0].toUpperCase() + graphicsQuality.slice(1);
     ui.graphics.textContent = "Graphics: " + label;
     ui.graphics.setAttribute("aria-label", "Graphics quality: " + label + ". Activate to change.");
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({version:1,graphics:graphicsQuality}));
-    } catch {
-      // The selected quality still applies for this session.
-    }
+    ui.audio.textContent = "Audio: " + (audioEnabled ? "On" : "Off");
+    ui.audio.setAttribute("aria-pressed", String(audioEnabled));
+    persistSettings();
   }
 
   applyGraphicsQuality();
@@ -889,6 +968,8 @@ async function boot(): Promise<void> {
   function interact():void {
     if (!activeTarget || paused) return;
     const result = game._wr_interact(activeTarget);
+    if (result === 1) playTone(620,0.10,0.035);
+    if (result === 3) playTone(760,0.32,0.055);
     const messages:Record<number,string> = {
       1:"Gathered. Added to your pack.",
       2:"The console opens. Choose the glyphs in the correct order.",
@@ -912,6 +993,9 @@ async function boot(): Promise<void> {
 
   function activateGlyph(value:number):void {
     const result = game._wr_activate_glyph(value);
+    if (result === 1) playTone(520,0.09,0.025);
+    if (result === 2) playTone(820,0.28,0.05);
+    if (result === 3) playTone(190,0.16,0.035);
     ui.glyphStatus.textContent = result===2 ? "Sequence complete." :
       result===3 ? "Not quite. Try the sequence again." :
       "Glyph " + (game._wr_puzzle_step()+1) + " of 3";
@@ -938,6 +1022,15 @@ async function boot(): Promise<void> {
   ui.interact.addEventListener("click",interact);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
+  ui.audio.addEventListener("click",()=>{
+    audioEnabled=!audioEnabled;
+    ui.audio.textContent="Audio: " + (audioEnabled ? "On" : "Off");
+    ui.audio.setAttribute("aria-pressed",String(audioEnabled));
+    persistSettings();
+    if(audioEnabled){startAmbientAudio();playTone(540,0.12,0.03);}
+    else if(audioContext && masterAudioGain){masterAudioGain.gain.setTargetAtTime(0,audioContext.currentTime,0.04);}
+    if(audioEnabled && masterAudioGain && audioContext){masterAudioGain.gain.setTargetAtTime(0.62,audioContext.currentTime,0.08);}
+  });
   ui.graphics.addEventListener("click",()=>{
     const currentIndex=graphicsQualities.indexOf(graphicsQuality);
     graphicsQuality=graphicsQualities[(currentIndex+1)%graphicsQualities.length];
