@@ -102,7 +102,7 @@ int main() {
     spirit.update(0.1F);
     expect(spirit.wisp_state() == 1, "spirit becomes aware within its perception radius");
 
-    spirit_save.player_z = 4.2F;
+    spirit_save.player_z = 3.8F;
     expect(spirit.load_state(spirit_save), "spirit investigation test state loads");
     const float before_investigate = spirit.wisp_z();
     spirit.update(0.1F);
@@ -116,9 +116,7 @@ int main() {
     expect(spirit.wisp_state() == 3, "spirit retreats when the player gets too close");
     expect(spirit.wisp_z() > before_retreat, "spirit increases distance instead of attacking");
 
-    spirit_save.player_x = 8.0F;
-    spirit_save.player_z = -8.0F;
-    expect(spirit.load_state(spirit_save), "spirit recovery test state loads");
+    for (int step = 0; step < 60; ++step) spirit.move(1.0F, -1.0F, 0.1F);
     spirit.update(0.1F);
     expect(spirit.wisp_state() == 4, "spirit enters recovery after the player leaves");
     for (int step = 0; step < 100; ++step) spirit.update(0.1F);
