@@ -600,7 +600,7 @@ async function boot(): Promise<void> {
   let frameCount = 0;
   let fpsTimer = 0;
 
-  function save(): void {
+  function save(): boolean {
     try {
       const playerX=game._wr_player_x();
       const playerZ=game._wr_player_z();
@@ -618,12 +618,14 @@ async function boot(): Promise<void> {
       lastSavedZ=playerZ;
       autosaveElapsed=0;
       storageWarningShown=false;
+      return true;
     } catch {
       autosaveElapsed=0;
       if (!storageWarningShown) {
         showMessage("Local saving is unavailable in this browser session.");
         storageWarningShown=true;
       }
+      return false;
     }
   }
 
@@ -850,8 +852,10 @@ async function boot(): Promise<void> {
     if (saveCleared) {
       showMessage("The grove has been reset.");
     } else {
-      save();
-      showMessage("The grove was reset for this session. Persistent storage is unavailable.");
+      const resetSaved=save();
+      showMessage(resetSaved ?
+        "The grove was reset and its fresh state was saved." :
+        "The grove was reset for this session. Persistent storage is unavailable.");
     }
   });
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
