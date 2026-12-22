@@ -56,6 +56,9 @@ jobs:
       - name: Verify restoration and graphics settings contracts
         run: node tests/runtime_progression_contract.mjs
 
+      - name: Verify three-region manifest and declared budgets
+        run: node tests/region_manifest_contract.mjs
+
       - name: Configure WebAssembly build
         run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 
