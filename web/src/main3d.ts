@@ -391,6 +391,41 @@ async function boot(): Promise<void> {
     fireflies.push({mesh:mote,x,y:0.8+(i%4)*0.32,z,phase:i*0.83});
   }
 
+  // New growth appears only after the runestone is restored. Each plant is
+  // assembled from instanced meshes to keep the effect inexpensive on mobile.
+  const sproutStemMat = material("restored grove stems", new Color3(0.24, 0.43, 0.22));
+  const sproutBloomMat = new StandardMaterial("restored grove blooms", scene);
+  sproutBloomMat.diffuseColor = new Color3(0.78, 0.72, 0.48);
+  sproutBloomMat.emissiveColor = new Color3(0.12, 0.10, 0.035);
+  const sproutStemBase = MeshBuilder.CreateCylinder("restoration sprout stem source", {
+    height:0.46, diameterTop:0.045, diameterBottom:0.075, tessellation:6
+  }, scene);
+  sproutStemBase.material = sproutStemMat;
+  sproutStemBase.position.y = -30;
+  const sproutBloomBase = MeshBuilder.CreateSphere("restoration sprout bloom source", {
+    diameter:0.22, segments:6
+  }, scene);
+  sproutBloomBase.material = sproutBloomMat;
+  sproutBloomBase.position.y = -30;
+  const restorationPlants: Array<{stem:Mesh; bloom:Mesh; x:number; z:number; groundY:number; phase:number}> = [];
+  const sproutSpots = [
+    [-5.8,3.2],[-3.4,6.3],[-1.1,5.6],[1.6,4.6],[3.2,2.4],
+    [5.3,1.8],[6.4,-0.2],[2.8,-3.5],[-2.8,-2.5],[-6.1,-1.2],
+    [-7.1,4.6],[0.2,8.0],[4.1,6.2],[7.0,-5.0]
+  ];
+  sproutSpots.forEach(([x,z],index)=>{
+    const stem=sproutStemBase.createInstance("restored sprout stem "+index);
+    const bloom=sproutBloomBase.createInstance("restored sprout bloom "+index);
+    const groundY=terrainHeight(x,z);
+    stem.position.set(x,groundY,z);
+    bloom.position.set(x,groundY+0.48,z);
+    stem.setEnabled(false);
+    bloom.setEnabled(false);
+    restorationPlants.push({stem,bloom,x,z,groundY,phase:index*0.13});
+  });
+  let restorationStartedAt=0;
+  let restorationStateInitialized=false;
+
   // Load one complete, authored WILDRUNE character asset. The old traveler
   // assembly is retired; there is deliberately no primitive or legacy fallback.
   const player = new TransformNode("wildrune player root", scene);
@@ -560,6 +595,14 @@ async function boot(): Promise<void> {
     ui.state.textContent = paused ? "Paused" : "3D world running";
     resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
     if (restored) {
+      if (!restorationStateInitialized) {
+        restorationStartedAt=performance.now()-2600;
+        restorationStateInitialized=true;
+      }
+      restorationPlants.forEach(plant=>{
+        plant.stem.setEnabled(true);
+        plant.bloom.setEnabled(true);
+      });
       runeGlow.emissiveColor = new Color3(0.25,0.95,0.72);
       runeLight.intensity = 1.2;
       groundMat.albedoColor = new Color3(0.29,0.37,0.26);
@@ -595,6 +638,8 @@ async function boot(): Promise<void> {
     if (result===2) ui.puzzle.hidden=false;
     if (result===3) {
       runeBase.scaling.y=1.04;
+      restorationStartedAt=performance.now();
+      restorationStateInitialized=true;
       showMessage("The runestone is restored. The grove has changed.");
     }
     updateHud();
@@ -820,6 +865,16 @@ async function boot(): Promise<void> {
           mote.y + Math.sin(phase * 1.7) * 0.16,
           mote.z + Math.cos(phase * 0.8) * 0.18
         );
+      }
+      if (game._wr_runestone_restored()===1) {
+        const elapsed=Math.max(0,now-restorationStartedAt);
+        restorationPlants.forEach(plant=>{
+          const growth=Math.max(0,Math.min(1,(elapsed/1900-plant.phase)*1.25));
+          plant.stem.scaling.y=growth;
+          plant.stem.position.set(plant.x,plant.groundY+0.23*growth,plant.z);
+          plant.bloom.scaling.setAll(growth);
+          plant.bloom.position.set(plant.x,plant.groundY+0.48*growth,plant.z);
+        });
       }
       runeLight.intensity=0.7+Math.sin(now*0.002)*0.12+(game._wr_runestone_restored()?0.35:0);
       hudElapsed+=dt;
