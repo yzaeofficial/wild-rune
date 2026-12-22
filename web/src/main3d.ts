@@ -9,6 +9,7 @@ import {
   Mesh,
   MeshBuilder,
   Material,
+  MultiMaterial,
   PBRMaterial,
   PointLight,
   Scene,
@@ -549,17 +550,33 @@ async function boot(): Promise<void> {
       {name:"wildrune_skin",color:skinPalette[skinIndex].color},
       {name:"wildrune_hair",color:hairPalette[hairIndex].color}
     ];
+    const colorizeMaterial = (source:Material,color:Color3):Material|null => {
+      const customized = source.clone(source.name + "_customized");
+      if (customized instanceof PBRMaterial) customized.albedoColor = color.clone();
+      else if (customized instanceof StandardMaterial) customized.diffuseColor = color.clone();
+      else return null;
+      return customized;
+    };
     for (const mesh of characterImport.meshes) {
       const source = mesh.material;
       if (!source) continue;
+      if (source instanceof MultiMaterial) {
+        const customized = source.clone(source.name + "_customized");
+        if (!(customized instanceof MultiMaterial)) continue;
+        source.subMaterials.forEach((subMaterial,index)=>{
+          if (!subMaterial) return;
+          const slot = slots.find(item => subMaterial.name.toLowerCase() === item.name);
+          if (!slot) return;
+          const colored = colorizeMaterial(subMaterial,slot.color);
+          if (colored) customized.subMaterials[index]=colored;
+        });
+        mesh.material=customized;
+        continue;
+      }
       const slot = slots.find(item => source.name.toLowerCase() === item.name);
       if (!slot) continue;
-      const customized = source.clone(source.name + "_customized");
-      if (!customized) continue;
-      if (customized instanceof PBRMaterial) customized.albedoColor = slot.color.clone();
-      else if (customized instanceof StandardMaterial) customized.diffuseColor = slot.color.clone();
-      else continue;
-      mesh.material = customized;
+      const customized = colorizeMaterial(source,slot.color);
+      if (customized) mesh.material=customized;
     }
     ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
     ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
