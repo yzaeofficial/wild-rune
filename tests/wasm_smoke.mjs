@@ -98,4 +98,20 @@ assert.equal(
 assert.equal(game._wr_runestone_restored(), 1);
 assert.equal(game._wr_collected_mask(), 7);
 
+
+game._wr2_reset();
+assert.equal(game._wr2_active_region(), 0);
+assert.equal(game._wr2_completed(), 0);
+assert.equal(game._wr2_puzzle_type(), 0);
+assert.equal(game._wr2_target_x(1), -4.5);
+assert.equal(game._wr2_target_z(1), 5.5);
+const worldSavePtr = game._malloc(45 * Float32Array.BYTES_PER_ELEMENT);
+assert.ok(worldSavePtr > 0, "WASM v2 save buffer allocates");
+assert.equal(game._wr2_export_state(worldSavePtr, 45), 45);
+game._wr2_reset();
+assert.equal(game._wr2_import_state(worldSavePtr, 45), 1);
+assert.equal(game._wr2_active_region(), 0);
+assert.equal(game._wr2_import_state(worldSavePtr, 44), 0, "truncated world saves are rejected");
+game._free(worldSavePtr);
+
 console.log("WILDRUNE WebAssembly smoke test passed");
