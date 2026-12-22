@@ -94,6 +94,36 @@ int main() {
     }
     expect(bounds.player_x() <= 10.0F, "player movement stays inside world bounds");
 
+    wildrune::GameCore spirit;
+    wildrune::SaveData spirit_save;
+    spirit_save.player_x = 0.0F;
+    spirit_save.player_z = 3.0F;
+    expect(spirit.load_state(spirit_save), "spirit awareness test state loads");
+    spirit.update(0.1F);
+    expect(spirit.wisp_state() == 1, "spirit becomes aware within its perception radius");
+
+    spirit_save.player_z = 4.2F;
+    expect(spirit.load_state(spirit_save), "spirit investigation test state loads");
+    const float before_investigate = spirit.wisp_z();
+    spirit.update(0.1F);
+    expect(spirit.wisp_state() == 2, "spirit investigates at intermediate distance");
+    expect(spirit.wisp_z() < before_investigate, "spirit cautiously approaches without contact");
+
+    spirit_save.player_z = 6.0F;
+    expect(spirit.load_state(spirit_save), "spirit retreat test state loads");
+    const float before_retreat = spirit.wisp_z();
+    spirit.update(0.1F);
+    expect(spirit.wisp_state() == 3, "spirit retreats when the player gets too close");
+    expect(spirit.wisp_z() > before_retreat, "spirit increases distance instead of attacking");
+
+    spirit_save.player_x = 8.0F;
+    spirit_save.player_z = -8.0F;
+    expect(spirit.load_state(spirit_save), "spirit recovery test state loads");
+    spirit.update(0.1F);
+    expect(spirit.wisp_state() == 4, "spirit enters recovery after the player leaves");
+    for (int step = 0; step < 100; ++step) spirit.update(0.1F);
+    expect(spirit.wisp_state() == 0, "spirit returns to its idle home position");
+
     std::cout << "WILDRUNE core tests passed\n";
     return 0;
 }
