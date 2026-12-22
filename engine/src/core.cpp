@@ -167,23 +167,48 @@ PuzzleResult GameCore::activate_glyph(int glyph) {
 }
 
 void GameCore::update_wisp(float delta_seconds) {
+    constexpr float home_x = 0.0F;
+    constexpr float home_z = 7.0F;
+    constexpr float awareness_radius = 5.0F;
+    constexpr float retreat_radius = 2.6F;
+    constexpr float investigate_stop_radius = 3.0F;
+    constexpr float recover_radius = 0.18F;
+
     const float dx = player_x_ - wisp_x_;
     const float dz = player_z_ - wisp_z_;
     const float distance = std::sqrt(dx * dx + dz * dz);
+    const float home_dx = home_x - wisp_x_;
+    const float home_dz = home_z - wisp_z_;
+    const float home_distance = std::sqrt(home_dx * home_dx + home_dz * home_dz);
 
-    if (distance < 2.6F) {
-        wisp_state_ = 2;
+    if (distance < retreat_radius) {
+        // The spirit creates space instead of attacking or blocking the player.
+        wisp_state_ = 3;
         if (distance > 0.001F) {
             const float retreat = 2.2F * delta_seconds;
             wisp_x_ -= (dx / distance) * retreat;
             wisp_z_ -= (dz / distance) * retreat;
         }
-    } else if (distance < 5.0F) {
+    } else if (distance < investigate_stop_radius + 0.5F) {
+        // It approaches cautiously, but never closes inside its personal space.
+        wisp_state_ = 2;
+        if (distance > investigate_stop_radius && distance > 0.001F) {
+            const float approach = std::min(1.0F * delta_seconds, distance - investigate_stop_radius);
+            wisp_x_ += (dx / distance) * approach;
+            wisp_z_ += (dz / distance) * approach;
+        }
+    } else if (distance < awareness_radius) {
         wisp_state_ = 1;
+    } else if (home_distance > recover_radius) {
+        // Once the player leaves, return to the ambient home position.
+        wisp_state_ = 4;
+        const float recover = std::min(1.4F * delta_seconds, home_distance);
+        wisp_x_ += (home_dx / home_distance) * recover;
+        wisp_z_ += (home_dz / home_distance) * recover;
     } else {
         wisp_state_ = 0;
-        wisp_x_ = 0.0F;
-        wisp_z_ = 7.0F;
+        wisp_x_ = home_x;
+        wisp_z_ = home_z;
     }
 
     wisp_x_ = std::clamp(wisp_x_, -9.0F, 9.0F);
