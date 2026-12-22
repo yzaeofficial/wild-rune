@@ -50,6 +50,9 @@ jobs:
       - name: Run native tests
         run: ctest --test-dir build/native --output-on-failure
 
+      - name: Verify glyph puzzle clue and gameplay sequence
+        run: node tests/glyph_puzzle_contract.mjs
+
       - name: Configure WebAssembly build
         run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 
