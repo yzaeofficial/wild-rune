@@ -124,7 +124,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/character-inspections"
           blender --background --factory-startup \\
-            --python scripts/characters/generate_dressed_inspections.py -- \\
+            --python scripts/characters/generate_dressed_inspections.py -- \
             --asset-dir "$RUNNER_TEMP/character-assets" \\
             --output-dir "$RUNNER_TEMP/character-inspections"
           cp "$RUNNER_TEMP/character-assets/archive-sha256.txt" "$RUNNER_TEMP/character-inspections/"
