@@ -1,0 +1,29 @@
+"""Static contract checks for the Blender character inspection pipeline.
+
+This test runs outside Blender in ordinary CI. It guards against regressions
+in render framing and source-material overrides before expensive render jobs.
+"""
+from pathlib import Path
+
+script = Path("scripts/characters/generate_dressed_inspections.py").read_text(encoding="utf-8")
+
+required = {
+    "camera bounds use the supplied frame meshes": "for obj in mesh_objects",
+    "frame from body and clothing, not hair bounds": "frame_meshes = [body, *clothing_objects]",
+    "render uses the stable frame mesh set": "character_id, index, frame_meshes, output_dir",
+    "replace source material slots": "obj.data.materials.clear()",
+    "assign a deterministic material": "obj.data.materials.append(material)",
+    "use a Principled material": 'nodes.new("ShaderNodeBsdfPrincipled")',
+    "retain separate named hairstyle variants": 'f"WILDRUNE_HAIR_STYLE_{index}"',
+    "keep inspection output explicitly non-runtime": '"runtimeReady": False',
+    "do not accept before animation authoring": '"animation clips: idle, walk, run, jump, fall, land"',
+}
+
+for description, fragment in required.items():
+    if fragment not in script:
+        raise SystemExit(f"Character pipeline contract failed: {description}")
+
+if "character_id, index, all_meshes, output_dir" in script:
+    raise SystemExit("Character pipeline contract failed: hair bounds must not control camera framing.")
+
+print("WILDRUNE character inspection pipeline contract passed.")
