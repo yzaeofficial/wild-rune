@@ -220,6 +220,28 @@ def render_views(character_id, style_number, mesh_objects, output_dir):
     return outputs
 
 
+def scene_mesh_diagnostics():
+    """Capture the actual MPFB scene structure before and after dressing."""
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    objects = []
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH":
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        bounds = [evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box]
+        objects.append({
+            "name": obj.name,
+            "parent": obj.parent.name if obj.parent else None,
+            "vertices": len(obj.data.vertices),
+            "dimensions": list(obj.dimensions),
+            "materials": [slot.material.name if slot.material else None for slot in obj.material_slots],
+            "boundsMin": [min(point[i] for point in bounds) for i in range(3)],
+            "boundsMax": [max(point[i] for point in bounds) for i in range(3)],
+        })
+    return objects
+
+
 def build_character(character_id, gender_value, asset_root, output_dir):
     HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
     TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
@@ -239,6 +261,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
 
     rig = HumanService.add_builtin_rig(body, "game_engine")
     rig.name = f"WILDRUNE_{character_id}_Rig"
+    base_mesh_diagnostics = scene_mesh_diagnostics()
 
     if character_id == "male":
         hair_assets = ["cortu_short_messy_hair", "culturalibre_hair_02"]
@@ -271,6 +294,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         clothing_objects.append(clothing)
 
     rename_object_materials(body, "WILDRUNE_SKIN", (0.68, 0.45, 0.32))
+    dressed_mesh_diagnostics = scene_mesh_diagnostics()
 
     all_meshes = [
         obj for obj in bpy.context.scene.objects if obj.type == "MESH"
@@ -296,6 +320,10 @@ def build_character(character_id, gender_value, asset_root, output_dir):
         "hairAssets": hair_assets,
         "clothingAssets": [item[0] for item in clothing_assets],
         "renderViews": renders,
+        "sceneDiagnostics": {
+            "afterBaseHumanAndRig": base_mesh_diagnostics,
+            "afterDressingAndMaterialOverrides": dressed_mesh_diagnostics,
+        },
         "runtimeReady": False,
         "missingRequirements": [
             "animation clips: idle, walk, run, jump, fall, land, gather, interact, puzzle_use",
