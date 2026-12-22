@@ -13,7 +13,6 @@
     "maxDownloadBytes": 12582912,
     "maxTriangleCount": 50000,
     "totalBytes": 10793240,
-    "totalTriangleCount": 46258,
     "skeleton": {
       "name": "MakeHuman game_engine",
       "boneCount": 53
@@ -39,7 +38,6 @@
         "id": "body",
         "path": "traveler_body.glb",
         "bytes": 8212156,
-        "triangles": 36924,
         "license": "CC0-1.0",
         "upstreamPath": "output/base_body_anim.glb",
         "upstreamGitBlobSha1": "bdbdab04eb85903e46c56ff56c7a1ea0cbe9c78b"
@@ -48,7 +46,6 @@
         "id": "hair",
         "path": "traveler_hair.glb",
         "bytes": 1103288,
-        "triangles": 3344,
         "license": "CC0-1.0",
         "upstreamPath": "output/hair_short02.glb",
         "upstreamGitBlobSha1": "55243e1eb018ca44bd890f9acacb8c874eeb96f8"
@@ -57,7 +54,6 @@
         "id": "shirt",
         "path": "traveler_tshirt.glb",
         "bytes": 388104,
-        "triangles": 1620,
         "license": "CC0-1.0",
         "upstreamPath": "output/clothing_tshirt.glb",
         "upstreamGitBlobSha1": "ce7966dfd52c4bc6158e1e3b21969e6a63b066da"
@@ -66,7 +62,6 @@
         "id": "shorts",
         "path": "traveler_shorts.glb",
         "bytes": 242008,
-        "triangles": 926,
         "license": "CC0-1.0",
         "upstreamPath": "output/clothing_shorts.glb",
         "upstreamGitBlobSha1": "28ad2e22376347539ebd63a6620f095241385799"
@@ -75,13 +70,12 @@
         "id": "shoes",
         "path": "traveler_shoes.glb",
         "bytes": 847684,
-        "triangles": 3444,
         "license": "CC0-1.0",
         "upstreamPath": "output/clothing_shoes.glb",
         "upstreamGitBlobSha1": "aab06a01a235242c7e8aac4fda83278c6e0b42f4"
       }
     ],
-    "notes": "New default WILDRUNE male adventurer: male body morph, lower-weight and moderate-muscle morphs, ideal proportions, defined face, T-shirt, shorts and shoes. Character appearance and morph compatibility remain subject to visual QA."
+    "notes": "New default WILDRUNE male adventurer preset: lower-weight and moderate-muscle morphs, ideal proportions, defined facial structure, T-shirt, shorts and shoes. Gender morph is not forced until the sidecar joint-offset pipeline is integrated. Appearance remains subject to visual QA."
   },
   "optionalHairStyles": [
     {
