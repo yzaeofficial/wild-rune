@@ -49,6 +49,7 @@ const ui = {
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
   glyphStatus: required<HTMLElement>("glyph-status"),
+  closePuzzle: required<HTMLButtonElement>("close-puzzle-button"),
   message: required<HTMLElement>("status-message"),
   fps: required<HTMLElement>("fps-readout"),
   joystick: required<HTMLElement>("joystick"),
@@ -944,6 +945,10 @@ async function boot(): Promise<void> {
   });
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
+  });
+  ui.closePuzzle.addEventListener("click",()=>{
+    ui.puzzle.hidden=true;
+    showMessage("The glyph console is waiting. Return when you are ready.");
   });
 
   function updateStick(event:PointerEvent):void {
