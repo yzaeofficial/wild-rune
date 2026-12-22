@@ -527,7 +527,7 @@ async function boot(): Promise<void> {
   let hairIndex = 0;
   try {
     const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
-      {version?:unknown;skin?:unknown;hair?:unknown} | null;
+      {version?:unknown;gender?:unknown;skin?:unknown;hair?:unknown} | null;
     if (savedCharacter?.version === 1) {
       if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) {
         characterGender=savedCharacter.gender;
