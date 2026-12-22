@@ -85,7 +85,7 @@ function recolor(meshes:any[],hex:string,kind:"skin"|"hair"):void{
   else if(material instanceof StandardMaterial)material.diffuseColor=color;
  }
 }
-const defaultMorphs:Record<string,number>={gender_male:1,weight_min:0.55,muscle_max:0.38,proportions_ideal:0.35,face_jaw_width_incr:0.38,face_chin_incr:0.28,face_cheekbones_incr:0.32};
+const defaultMorphs:Record<string,number>={weight_min:0.55,muscle_max:0.38,proportions_ideal:0.35,face_jaw_width_incr:0.38,face_chin_incr:0.28,face_cheekbones_incr:0.32};
 function applyMorphs():void{
  const targets=[...Object.entries(defaultMorphs).map(([name,value])=>({name,value})),...morphControls.map(control=>({name:control.dataset.morph??"",value:Number(control.value)}))];
  for(const mesh of morphMeshes){
@@ -141,7 +141,7 @@ animationSelect.addEventListener("change",()=>play(animationSelect.value));
 skinSelect.addEventListener("change",applyAppearance);hairSelect.addEventListener("change",applyAppearance);heightInput.addEventListener("input",applyAppearance);
 morphControls.forEach(control=>control.addEventListener("input",applyMorphs));
 hairStyleSelect.addEventListener("change",()=>{const file=hairStyleSelect.value==="short04"?"traveler_hair_short04.glb":"traveler_hair.glb";changeHairStyle(file).catch(reason=>{errorBox.textContent=reason instanceof Error?reason.message:String(reason);errorBox.hidden=false;});});
-document.getElementById("reset-view")?.addEventListener("click",()=>{skinSelect.selectedIndex=2;hairSelect.selectedIndex=1;hairStyleSelect.value="short02";morphControls.forEach(control=>control.value="0");heightInput.value="100";applyAppearance();setView("face");if(hairMeshes.length&&hairStyleSelect.value==="short02")changeHairStyle("traveler_hair.glb").catch(()=>{});});
+document.getElementById("reset-view")?.addEventListener("click",()=>{skinSelect.selectedIndex=2;hairSelect.selectedIndex=1;hairStyleSelect.value="short02";morphControls.forEach(control=>control.value=control.defaultValue);heightInput.value="100";applyAppearance();setView("face");if(hairMeshes.length&&hairStyleSelect.value==="short02")changeHairStyle("traveler_hair.glb").catch(()=>{});});
 let pointers=new Map<number,{x:number;y:number}>();let pinch=0;
 canvas.addEventListener("pointerdown",event=>{canvas.setPointerCapture(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.size===2)pinch=Math.hypot([...pointers.values()][0].x-[...pointers.values()][1].x,[...pointers.values()][0].y-[...pointers.values()][1].y);});
 canvas.addEventListener("pointermove",event=>{
