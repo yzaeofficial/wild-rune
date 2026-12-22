@@ -116,6 +116,9 @@ jobs:
       - name: Compile dressed inspection script
         run: python3 -m py_compile scripts/characters/generate_dressed_inspections.py
 
+      - name: Verify character inspection pipeline contract
+        run: python3 tests/character_pipeline_contract.py
+
       - name: Generate dressed male and female inspection scenes
         env:
           BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
