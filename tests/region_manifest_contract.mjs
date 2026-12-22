@@ -22,6 +22,9 @@ for (let i=0;i<ids.length;i+=1) {
     "puzzles:", "runestone:", "restoration:", "objectives:",
     "discoveries:", "transitions:", "budget:"
   ]) assert.ok(block.includes(field), ids[i]+" defines "+field);
+  assert.ok(/puzzles:\s*\[\s*\{[\s\S]*?targetId:\s*\d+/.test(block), ids[i]+" puzzle has a numeric target ID");
+  assert.ok(/runestone:\s*\{[^}]*targetId:\s*\d+/.test(block), ids[i]+" runestone has a numeric target ID");
+  assert.ok([...block.matchAll(/discoveries:\s*\[([\s\S]*?)\]/g)][0]?.[1]?.match(/targetId:\s*\d+/g)?.length >= 3, ids[i]+" discoveries have numeric target IDs");
   const puzzle = block.match(/type:\s*"(sequence|flow-routing|light-alignment)"/);
   assert.ok(puzzle, ids[i]+" defines a supported puzzle type");
   types.push(puzzle[1]);

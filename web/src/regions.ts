@@ -230,8 +230,8 @@ export const REGION_DEFINITIONS = [
     ],
     discoveries: [
       {id:"grove-marker",targetId:6,name:"The Wayfarer's Mark",position:{x:-7.2,z:8.2},description:"A worn marker remembers the first travelers."},
-      {id:"grove-pool",name:"Firefly Pool",position:{x:0.5,z:8.7},description:"Tiny lights gather where the old watercourse bends."},
-      {id:"grove-mural",name:"Rootbound Inscription",position:{x:6.4,z:-5.2},description:"A faded carving describes the runestone's promise."}
+      {id:"grove-pool",targetId:7,name:"Firefly Pool",position:{x:0.5,z:8.7},description:"Tiny lights gather where the old watercourse bends."},
+      {id:"grove-mural",targetId:8,name:"Rootbound Inscription",position:{x:6.4,z:-5.2},description:"A faded carving describes the runestone's promise."}
     ],
     transitions: [
       {destination:"forgotten-hollow",gatePosition:{x:8.5,z:-7.2},unlockCondition:"runestone-restored"}
@@ -304,7 +304,7 @@ export const REGION_DEFINITIONS = [
     discoveries:[
       {id:"hollow-surveyor",targetId:8,name:"Surveyor's Mark",position:{x:-7,z:7},description:"An old mark maps the water's hidden route."},
       {id:"hollow-bell",targetId:9,name:"Echo Bell",position:{x:0,z:-3},description:"A hollow stone rings when the watercourse flows."},
-      {id:"hollow-grotto",name:"Blue Grotto",position:{x:7,z:5},description:"A mineral spring glows beneath the roots."}
+      {id:"hollow-grotto",targetId:10,name:"Blue Grotto",position:{x:7,z:5},description:"A mineral spring glows beneath the roots."}
     ],
     transitions:[
       {destination:"veiled-grove",gatePosition:{x:-8,z:8},unlockCondition:"runestone-restored"},
@@ -379,7 +379,7 @@ export const REGION_DEFINITIONS = [
     discoveries:[
       {id:"reach-inscription-a",targetId:9,name:"The First Record",position:{x:-7,z:8},description:"An inscription describes the three runestones."},
       {id:"reach-inscription-b",targetId:10,name:"The Last Keeper",position:{x:7,z:6},description:"A keeper's note speaks of the light alignment."},
-      {id:"reach-observatory",name:"Broken Observatory",position:{x:10,z:-2},description:"The old instruments still point toward the dawn."}
+      {id:"reach-observatory",targetId:11,name:"Broken Observatory",position:{x:10,z:-2},description:"The old instruments still point toward the dawn."}
     ],
     transitions:[
       {destination:"completion",gatePosition:{x:10,z:-9},unlockCondition:"all-runestones-restored"}
