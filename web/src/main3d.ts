@@ -731,7 +731,12 @@ async function boot(): Promise<void> {
     setPaused(false);
     ui.puzzle.hidden=true;
     updateHud();
-    if (saveCleared) showMessage("The grove has been reset.");
+    if (saveCleared) {
+      showMessage("The grove has been reset.");
+    } else {
+      save();
+      showMessage("The grove was reset for this session. Persistent storage is unavailable.");
+    }
   });
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
