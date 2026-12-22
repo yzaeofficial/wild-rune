@@ -73,7 +73,9 @@ assert.ok(html.includes('id="inventory-button"') && html.includes('id="inventory
   "The player must have an inventory panel showing collected resources.");
 assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
   runtime.includes('ui.inventoryPuzzle.textContent=') && runtime.includes('ui.inventoryRunestone.textContent=') &&
-  runtime.includes("!inventoryOpen && dt>0"),
-  "Inventory must show progression state and suspend gameplay input while open.");
+  runtime.includes("!inventoryOpen && dt>0") &&
+  runtime.includes('event.key==="Escape" && inventoryOpen') &&
+  runtime.includes("ui.closeInventory.focus()") && runtime.includes("ui.inventory.focus()"),
+  "Inventory must show progression state, suspend gameplay input, and support keyboard dismissal with focus return.");
 
 console.log("WILDRUNE restoration, settings, autosave, inventory and customization contract passed.");
