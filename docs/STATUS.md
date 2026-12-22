@@ -46,6 +46,10 @@ Evidence: run #28 job 157909714676, artifact report plus SCENE_DIAGNOSTICS and I
 
 - Build #355 compiled the C++20 core, native tests, WebAssembly module, strict TypeScript and browser bundle. The three-region WASM smoke reached save round-trip, then failed because Emscripten did not export `HEAPF32` for the test's typed-memory access. The runtime method is now explicitly exported in CMake; rerun the complete smoke before treating the v2 ABI as verified.
 
+## WASM transactional-save assertion correction (2026-12-23)
+
+- Build #355 confirmed the heap export fix was necessary, then exposed a test assertion that incorrectly expected `completed=1` at every region boundary. Earlier boundaries are intentionally incomplete. The test now re-exports the live state after rejecting a corrupted import and compares all 45 words with the pre-import snapshot, which verifies transactionality at every boundary without assuming completion.
+
 ## Current implementation state and active queue
 
 - A local-only development character fallback was added in web/src/devCharacter.ts; it requires query DEV_CHARACTER_FALLBACK=1 on localhost/127.0.0.1/::1. Deployed hosts do not enable it, and the authored GLB release gate remains unchanged. CI #339 passes source compile/contracts and fails only on absent final GLBs.

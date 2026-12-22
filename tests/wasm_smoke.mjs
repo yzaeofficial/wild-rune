@@ -137,8 +137,12 @@ function roundTripWorldBoundary(expectedRegion) {
   assert.equal(game._wr2_import_state(worldSavePtr, 44), 0, "truncated world saves are rejected");
   game.HEAPF32[offset + 5] = 99;
   assert.equal(game._wr2_import_state(worldSavePtr, 45), 0, "corrupt region resources are rejected");
-  assert.equal(game._wr2_completed(), 1, "rejected world import preserves the loaded completed save");
-  game.HEAPF32.set(snapshot, offset);
+  assert.equal(game._wr2_export_state(worldSavePtr, 45), 45);
+  assert.deepEqual(
+    Array.from(game.HEAPF32.slice(offset, offset + 45)),
+    Array.from(snapshot),
+    "rejected world import preserves the complete prior state"
+  );
 }
 
 game._wr2_reset();
