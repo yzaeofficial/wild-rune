@@ -949,13 +949,14 @@ async function boot(): Promise<void> {
       showMessage("Save the grove before changing character. Local storage is unavailable.");
       return;
     }
-    characterGender=characterGender==="male"?"female":"male";
+    const nextGender=characterGender==="male"?"female":"male";
     try {
-      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
+      localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:nextGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
     } catch {
       showMessage("The character choice could not be saved in this browser.");
       return;
     }
+    characterGender=nextGender;
     const url=new URL(window.location.href);
     url.searchParams.set("character",characterGender);
     window.location.assign(url.href);
