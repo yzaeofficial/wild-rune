@@ -41,7 +41,7 @@ See [DECISIONS.md](DECISIONS.md) and [GAME-DESIGN.md](GAME-DESIGN.md) for the sc
 ## Remaining implementation work
 
 ### Required for the first complete playable release
-1. Finish reference-matched male and female characters: face/body shaping, hairstyle, clothing, footwear, materials, rig, and all required animation clips.
+1. Finish reference-matched male and female characters using [CHARACTER-REFERENCE.md](CHARACTER-REFERENCE.md): face/hair design, clothing, footwear, materials, rig, and all required animation clips. The supplied board is the visual authority; source-pack candidates must be altered or replaced where they differ.
 2. Integrate the characters and validate GLB loading, skeletons, skinning, animation switching, and mobile budgets.
 3. Complete the Veiled Grove objective loop, including readable inventory/resource feedback, puzzle feedback, restoration presentation, and a clear unlocked exit/next-zone transition.
 4. Implement and test the non-hostile creature behavior described in the game design.
