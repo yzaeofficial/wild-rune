@@ -857,6 +857,23 @@ async function boot(): Promise<void> {
       playImportedAnimation(animationKind);
       spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
       spiritLight.position.copyFrom(spirit.position);
+      const spiritState=game._wr_wisp_state();
+      if (spiritState===1) {
+        spiritMat.emissiveColor=new Color3(0.30,0.78,0.62);
+        spiritLight.intensity=0.44;
+      } else if (spiritState===2) {
+        spiritMat.emissiveColor=new Color3(0.42,0.88,0.70);
+        spiritLight.intensity=0.56;
+      } else if (spiritState===3) {
+        spiritMat.emissiveColor=new Color3(0.18,0.58,0.68);
+        spiritLight.intensity=0.24;
+      } else if (spiritState===4) {
+        spiritMat.emissiveColor=new Color3(0.28,0.70,0.58);
+        spiritLight.intensity=0.32;
+      } else {
+        spiritMat.emissiveColor=new Color3(0.22,0.70,0.52);
+        spiritLight.intensity=0.35;
+      }
       spirit.rotation.y+=dt*0.7;
       for (const mote of fireflies) {
         const phase = now * 0.00075 + mote.phase;
