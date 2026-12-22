@@ -26,6 +26,7 @@ import createWildRuneModule from "./wildrune.js";
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const SAVE_KEY = "wildrune.grove.save.v1";
+const SETTINGS_KEY = "wildrune.settings.v1";
 const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
@@ -39,6 +40,7 @@ const ui = {
   pauseLayer: required<HTMLElement>("pause-layer"),
   resume: required<HTMLButtonElement>("resume-button"),
   restart: required<HTMLButtonElement>("restart-button"),
+  graphics: required<HTMLButtonElement>("graphics-button"),
   jump: required<HTMLButtonElement>("jump-button"),
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
@@ -93,7 +95,7 @@ async function boot(): Promise<void> {
     adaptToDeviceRatio: true,
     powerPreference: "high-performance"
   });
-  engine.setHardwareScalingLevel(Math.max(1, window.devicePixelRatio / 1.35));
+
 
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0.12, 0.18, 0.15, 1);
@@ -117,6 +119,40 @@ async function boot(): Promise<void> {
   const shadows = new ShadowGenerator(1024, sun);
   shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
+
+  type GraphicsQuality = "low" | "balanced" | "high";
+  const graphicsQualities: GraphicsQuality[] = ["low", "balanced", "high"];
+  let graphicsQuality: GraphicsQuality = "balanced";
+
+  try {
+    const storedSettings = localStorage.getItem(SETTINGS_KEY);
+    if (storedSettings) {
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown};
+      if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
+        graphicsQuality = parsed.graphics as GraphicsQuality;
+      }
+    }
+  } catch {
+    // Settings are optional; use the balanced default when storage is unavailable.
+  }
+
+  function applyGraphicsQuality(): void {
+    const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+    const scalingLevel = graphicsQuality === "low" ? Math.max(1.5, pixelRatio) :
+      graphicsQuality === "high" ? Math.max(0.75, pixelRatio / 1.7) :
+      Math.max(1, pixelRatio / 1.35);
+    engine.setHardwareScalingLevel(scalingLevel);
+    const label = graphicsQuality[0].toUpperCase() + graphicsQuality.slice(1);
+    ui.graphics.textContent = "Graphics: " + label;
+    ui.graphics.setAttribute("aria-label", "Graphics quality: " + label + ". Activate to change.");
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({version:1,graphics:graphicsQuality}));
+    } catch {
+      // The selected quality still applies for this session.
+    }
+  }
+
+  applyGraphicsQuality();
 
   function material(name: string, color: Color3, roughness = 0.92): PBRMaterial {
     const mat = new PBRMaterial(name, scene);
@@ -753,6 +789,12 @@ async function boot(): Promise<void> {
   ui.interact.addEventListener("click",interact);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
+  ui.graphics.addEventListener("click",()=>{
+    const currentIndex=graphicsQualities.indexOf(graphicsQuality);
+    graphicsQuality=graphicsQualities[(currentIndex+1)%graphicsQualities.length];
+    applyGraphicsQuality();
+    showMessage("Graphics quality set to " + graphicsQuality + ".");
+  });
   ui.restart.addEventListener("click",()=>{
     game._wr_reset();
     resetRestorationVisuals();
