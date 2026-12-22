@@ -64,6 +64,25 @@ jobs:
           print("MPFB_LOAD: OK")
           '
 
+      - name: Generate diagnostic male and female base prototypes
+        env:
+          BLENDER_USER_CONFIG: ${{ runner.temp }}/blender-config
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-scripts
+          BLENDER_USER_DATAFILES: ${{ runner.temp }}/blender-data
+        run: |
+          mkdir -p "$RUNNER_TEMP/character-prototypes"
+          blender --background --factory-startup \
+            --python scripts/characters/generate_mpfb_prototypes.py -- \
+            --output-dir "$RUNNER_TEMP/character-prototypes"
+
+      - name: Upload diagnostic character prototypes
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-character-base-prototypes
+          path: ${{ runner.temp }}/character-prototypes/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Record toolchain versions
         run: |
           blender --version | head -n 3
