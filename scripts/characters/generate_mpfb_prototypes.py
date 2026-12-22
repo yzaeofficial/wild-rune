@@ -88,7 +88,7 @@ def generate_character(character_id, gender_value, output_dir):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", required=True)
-    args = parser.parse_args()
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []\n    args = parser.parse_args(argv)
     os.makedirs(args.output_dir, exist_ok=True)
 
     results = [
