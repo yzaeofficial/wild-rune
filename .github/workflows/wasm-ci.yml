@@ -62,20 +62,28 @@ jobs:
       - name: Build WebAssembly module
         run: cmake --build build/wasm --parallel 2
 
-      - name: Install pinned browser dependencies
+      - name: Generate and install pinned browser dependency lock
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund @babylonjs/core@9.40.0 @babylonjs/loaders@9.40.0 esbuild@0.28.2
-          npm install --global --no-audit --no-fund typescript@7.1.2
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Preserve generated npm lockfile for repository commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-npm-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
           mkdir -p build/site build/legacy
-          tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
-          tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/wildrune.d.ts
+          npx tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
+          npx tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/wildrune.d.ts
 
       - name: Bundle Babylon.js browser game
         run: |
-          npx esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
+          ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
           cp web/index.html web/styles.css build/site/
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
