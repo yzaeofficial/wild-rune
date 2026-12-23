@@ -359,7 +359,7 @@ export const REGION_DEFINITIONS = [
       {
         id:"reach-light-alignment",targetId:7,type:"light-alignment",name:"The Sunward Archive",
         position:{x:4,z:-2},clue:"Turn the three reflectors until their light touches the archive seal.",
-        reflectorCount:3,targetAngles:[0,90,180]
+        reflectorCount:3,targetAngles:[20,145,265]
       }
     ],
     runestone:{id:"reach-runestone",targetId:8,position:{x:8,z:-5},materialRequirements:{wood:2,stone:4}},
