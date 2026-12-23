@@ -18,7 +18,7 @@ assert.equal(loadWorld(storage)?.snapshot.words[0],0,"failed primary write leave
 saveWorld(storage,second);
 assert.equal(loadWorld(storage)?.snapshot.words[0],10);
 assert.ok(storage.getItem(WORLD_SAVE_BACKUP_KEY));
-const raw=storage.getItem(WORLD_SAVE_KEY)!;
+const raw=storage.getItem(WORLD_SAVE_KEY);
 const corrupted=JSON.parse(raw);corrupted.words[5]=999;
 storage.values.set(WORLD_SAVE_KEY,JSON.stringify(corrupted));
 const recovered=loadWorld(storage);
