@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const html=readFileSync("web/index.html","utf8");
+const start=html.indexOf("<h3>Tools and asset sources</h3>");
+const end=html.indexOf('<a class="credits-link"',start);
+assert.ok(start>=0&&end>start,"credits section exists");
+const credits=html.slice(start,end);
+for(const excluded of ["Pants 03","Shoes 02","Hair 01","MakeHuman System Assets"])assert.ok(!credits.includes(excluded),"unintegrated diagnostic asset must not appear in shipped credits: "+excluded);
+for(const current of ["Babylon.js","C++20","WebAssembly","procedural world geometry","browser-synthesized music"])assert.ok(credits.includes(current),"current runtime source is credited: "+current);
+console.log("WILDRUNE runtime credits contract passed.");

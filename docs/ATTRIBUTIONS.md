@@ -9,7 +9,7 @@ The former MPFB2/MakeHuman pipeline is retained only as a quarantined diagnostic
 - Acceptance requires verifying the actual archive contents, license text, file formats, model/rig structure, and a stable SHA-256 before recording any item as integrated.
 
 
-This ledger records asset inputs currently used by the diagnostic character authoring pipeline. Diagnostic scenes are not release-ready models. CC-BY assets require attribution in the shipped credits and distribution metadata. Do not omit these credits when exporting derived assets.
+The table below is a historical record of diagnostic-only character authoring inputs. None of these MakeHuman assets is integrated into the shipped runtime. CC-BY clothing and footwear are excluded from the v1 release path. Do not copy these diagnostic candidates into the game or the player-facing credits.
 
 ## Toolchain and source assets
 
