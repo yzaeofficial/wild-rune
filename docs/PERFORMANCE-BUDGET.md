@@ -6,12 +6,12 @@ These are initial engineering ceilings for the Android-first v1 target. They are
 
 | Metric | Initial ceiling | Enforcement status |
 |---|---:|---|
-| Rendered triangles (visible region, static + animated) | 60,000 | Declared in manifest; runtime measurement not enforced |
-| Draw calls per frame | 100 | Declared in manifest; runtime measurement not enforced |
+| Rendered triangles (visible region, static + animated) | 60,000 | Procedural region mesh indices are counted and checked in headless CI; final character GLB contribution remains unmeasured |
+| Draw calls per frame | 100 | Headless CI enforces a conservative region mesh-count ceiling; actual renderer draw calls remain unmeasured |
 | Largest texture dimension | 1024 px | Declared in manifest; asset measurement not enforced |
 | Estimated resident GPU texture memory | 32 MiB | Declared in manifest; runtime measurement not enforced |
 | Shadow-casting directional lights | 1 | Existing Grove uses one |
-| Simultaneously loaded regions | 1 | Architecture requirement; multi-region implementation pending |
+| Simultaneously loaded regions | 1 | Implemented by RegionSceneManager; unload-before-load lifecycle tested in build #430 |
 
 ## Character and package ceilings
 
@@ -40,6 +40,6 @@ These are initial engineering ceilings for the Android-first v1 target. They are
 ## Current evidence
 
 - Current character artifacts are diagnostic .blend scenes and PNG inspections, not optimized runtime GLBs.
-- `tests/region_manifest_contract.mjs` validates the complete budget schema and that each region's declared ceilings do not exceed the documented limits; run #362 passed. This validates declarations only. No rendered-scene triangle/draw-call/texture measurements or build-size enforcement exists yet.
-- No multi-region browser runtime exists yet.
+- `tests/region_manifest_contract.mjs` validates the budget schema and declared ceilings. `tests/region_scene_manager.mjs` measures procedural region mesh indices and mesh counts in a Babylon NullEngine, checks those against each region's ceilings, and verifies the previous region is disposed before the next activates; build #430 passed. This does not measure actual GPU frame cost or final character GLBs.
+- Multi-region runtime wiring, scene transitions and three-region WorldCore progression pass headless integration contracts in build #430. A real browser/Android playthrough is still unverified.
 - No physical-device p95, 30-minute stability or transition-memory measurements have been supplied; these remain untested.

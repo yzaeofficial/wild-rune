@@ -45,7 +45,7 @@ undefined
 - 3.8 camera rotation — **Not started**; no acceptance evidence recorded yet.
 undefined
 undefined
-- 3.11 ground detection — **Not started**; no acceptance evidence recorded yet.
+- 3.11 ground detection — **Done with evidence**; Region terrain vertices match ground-height queries and player Y tracks ground plus jump height in build #430; `tests/ground_detection.mjs`.
 - 3.12 interaction controls — **Not started**; no acceptance evidence recorded yet.
 - 3.13 keyboard and mouse (lowest priority) — **Not started**; no acceptance evidence recorded yet.
 - 3.14 mobile touch — **In progress**; Virtual joystick and camera drag exist; reference-phone testing is pending.

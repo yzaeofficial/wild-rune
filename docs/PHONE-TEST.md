@@ -14,7 +14,7 @@
 1. Fresh launch in a new tab; check landscape behavior, safe areas and clipped UI.
 2. Tap once; check audio unlock and music/effects/mute.
 3. Test joystick movement and right-side camera drag; check the camera does not clip through nearby scenery.
-4. Test jump and sprint; check touch reach and overlap. In Forgotten Hollow and Ancient Reach, walk into tree trunks and rock outcrops to confirm collision prevents passing through them.
+4. Test jump and sprint; check touch reach and overlap, and confirm the character lands on slopes without sinking or floating. In Forgotten Hollow and Ancient Reach, walk into tree trunks and rock outcrops to confirm collision prevents passing through them.
 5. Gather a resource; verify feedback and inventory count.
 6. Start/solve a glyph puzzle; close/reopen without losing progress.
 7. Open inventory, objectives, pause and settings; verify movement stops.
