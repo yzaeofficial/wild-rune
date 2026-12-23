@@ -361,8 +361,12 @@ def configure_eye_materials(eye_parts, asset_root, rig):
         points = [sclera.matrix_world @ Vector(corner) for corner in sclera.bound_box]
         center_x = (min(point.x for point in points) + max(point.x for point in points)) * 0.5
         center_z = (min(point.z for point in points) + max(point.z for point in points)) * 0.5
-        front_y = min(point.y for point in points) - 0.0007
-        iris_radius = 0.0058
+        eye_width = max(point.x for point in points) - min(point.x for point in points)
+        # Scale iris details from the fitted eye dimensions instead of using
+        # one fixed radius for both character rigs.
+        iris_radius = max(0.0065, min(eye_width * 0.25, 0.008))
+        iris_depth = iris_radius * 0.22
+        front_y = min(point.y for point in points) - iris_depth * 0.95
         iris = create_eye_detail_mesh(
             f"WILDRUNE_EYE_{side.upper()}_IRIS",
             (center_x, front_y, center_z),
@@ -372,20 +376,28 @@ def configure_eye_materials(eye_parts, asset_root, rig):
             rig,
             head_bone,
         )
+        pupil_radius = iris_radius * 0.4
+        pupil_depth = pupil_radius * 0.24
         pupil = create_eye_detail_mesh(
             f"WILDRUNE_EYE_{side.upper()}_PUPIL",
-            (center_x, front_y - 0.0008, center_z),
-            0.00235,
+            (center_x, front_y - iris_depth - pupil_depth * 0.9, center_z),
+            pupil_radius,
             0.24,
             pupil_material,
             rig,
             head_bone,
         )
         highlight_direction = -1.0 if side == "right" else 1.0
+        highlight_radius = iris_radius * 0.16
+        highlight_depth = highlight_radius * 0.35
         highlight = create_eye_detail_mesh(
             f"WILDRUNE_EYE_{side.upper()}_CATCHLIGHT",
-            (center_x + highlight_direction * 0.0017, front_y - 0.00135, center_z + 0.0021),
-            0.00095,
+            (
+                center_x + highlight_direction * iris_radius * 0.28,
+                front_y - iris_depth - highlight_depth * 0.9,
+                center_z + iris_radius * 0.34,
+            ),
+            highlight_radius,
             0.35,
             highlight_material,
             rig,
