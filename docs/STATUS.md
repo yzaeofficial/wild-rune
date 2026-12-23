@@ -1,5 +1,12 @@
 # WILDRUNE v1 Status
 
+## Verified environment build checkpoint (2026-12-24)
+
+- **CI #462 core:** passed on exact code SHA `ccd93c5eb6fe1ff53f22bdfc02d073bddc8bc2f3`. Native tests, region lifecycle/geometry budgets, camera/player collision, ground tracking, touch/keyboard controls, WorldCore v2 browser adapter, save backup/corruption recovery, three-region integration, strict TypeScript compilation, browser bundle, WASM smoke test, lighting-cycle contract and rain-effect contract all passed.
+- **Browser job:** queued after core success; screenshot/playthrough acceptance is not yet claimed. Character-render remains skipped because no verified active CC0 base is installed.
+- **Environment features:** three slow-cycling lighting presets with persisted toggle; 28 instanced rain streaks restricted to Ancient Reach and disabled for low-memory/reduced-motion configurations. Rain instances are disposed on region changes.
+
+
 ## CI correction checkpoint (2026-12-24)
 
 - Run #460 failed only because the lighting contract asserted the old one-line clock call after the implementation combined the lighting and rain updates in a pause-aware block. The code path remained pause-gated; the assertion was corrected in `2751be827673415c6375448029f10bdb6c9a9b95` to match the combined block. Run #461 is testing the corrected contract and the new rain contract.

@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #459 core passed on lighting code SHA `0a8d4c8db6f27468474813a7eab7bd9c88c98050`. CI #460 failed on a stale lighting-contract assertion after the lighting/rain clock was combined; the assertion was corrected on `2751be827673415c6375448029f10bdb6c9a9b95`, and CI #461 is running the corrected lighting and new rain contracts. Browser screenshot acceptance and character-render remain pending.
+- 1.10 automated build and CI checks — **In progress**; CI #462 core passed on exact code SHA `ccd93c5eb6fe1ff53f22bdfc02d073bddc8bc2f3`, including native/WASM/strict TypeScript/browser bundle, three-region integration, geometry budgets, lighting and rain contracts. Browser screenshot/playthrough job is queued; character-render remains skipped until a verified active CC0 character base is installed.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -61,8 +61,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 4.8 paths — **Not started**; no acceptance evidence recorded yet.
 - 4.9 ruins — **Done with evidence**; each region now builds a bounded procedural ruin arch (two pillars and lintel), with broken/intact variants; manifest, scene metadata/disposal, three-region integration and unchanged 100 draw-call budget passed in CI #457 core on `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`.
 - 4.10 day/night — **Not started**; no acceptance evidence recorded yet.
-- 4.11 weather — **In progress**; bounded Ancient Reach rain instances are implemented with low-memory and reduced-motion safeguards; CI #460 pending, no runtime acceptance claimed yet.
-- 4.12 lighting — **In progress**; Dawn/Daylight/Dusk presets cycle every two minutes with a persisted settings toggle; lighting contract passed in CI #459 core, visual/browser acceptance remains pending.
+- 4.11 weather — **In progress**; bounded 28-instance Ancient Reach rain effect is implemented with low-memory and reduced-motion safeguards; rain contract, strict TypeScript compile and browser bundle passed in CI #462 core. Browser visual/runtime acceptance remains pending.
+- 4.12 lighting — **In progress**; Dawn/Daylight/Dusk presets cycle every two minutes with a persisted settings toggle; lighting contract, strict TypeScript compile and browser bundle passed in CI #462 core. Visual/browser acceptance remains pending.
 - 4.13 world bounds — **Not started**; no acceptance evidence recorded yet.
 - 4.14 zone transitions — **Not started**; no acceptance evidence recorded yet.
 - 4.15 hidden locations — **Not started**; no acceptance evidence recorded yet.
