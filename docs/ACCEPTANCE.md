@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #462 core passed on exact code SHA `ccd93c5eb6fe1ff53f22bdfc02d073bddc8bc2f3`, including native/WASM/strict TypeScript/browser bundle, three-region integration, geometry budgets, lighting and rain contracts. Browser screenshot/playthrough job is queued; character-render remains skipped until a verified active CC0 character base is installed.
+- 1.10 automated build and CI checks — **In progress**; CI #464 core passed on exact code/workflow SHA `536c4371bddba17590761a44b1f17cd3efa8d8e3`, including native/WASM/strict TypeScript (including inventory.ts), browser bundle, inventory, three-region integration, geometry budgets, lighting and rain contracts. Browser screenshot/playthrough job is queued; character-render remains skipped until a verified active CC0 character base is installed.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -80,18 +80,18 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 5.10 resource storage — **Not started**; no acceptance evidence recorded yet.
 
 ## 6 Inventory and crafting
-- 6.1 inventory — **In progress**; Inventory foundation exists; complete crafting loop is unfinished.
-- 6.2 item definitions — **Not started**; no acceptance evidence recorded yet.
+- 6.1 inventory — **In progress**; bounded inventory data model passes CI #464; runtime UI, gathering, crafting integration and canonical save remain unfinished.
+- 6.2 item definitions — **Done with evidence**; nine material/crafted item definitions are typed and validated by inventory contract in CI #464.
 - 6.3 icons and descriptions — **Not started**; no acceptance evidence recorded yet.
-- 6.4 slots — **Not started**; no acceptance evidence recorded yet.
-- 6.5 stacking — **Not started**; no acceptance evidence recorded yet.
-- 6.6 limits — **Not started**; no acceptance evidence recorded yet.
-- 6.7 transfer — **Not started**; no acceptance evidence recorded yet.
-- 6.8 removal — **Not started**; no acceptance evidence recorded yet.
-- 6.9 recipes — **Not started**; no acceptance evidence recorded yet.
+- 6.4 slots — **Done with evidence**; inventory model enforces exactly 24 slots and rejects oversized saves; CI #464.
+- 6.5 stacking — **Done with evidence**; model enforces a 20-item stack cap and fills partial stacks before empty slots; CI #464.
+- 6.6 limits — **Done with evidence**; capacity overflow is returned as unadded quantity without discarding items; CI #464.
+- 6.7 transfer — **Done with evidence**; bounded slot transfer rejects invalid indices, incompatible items and stack overflow; CI #464.
+- 6.8 removal — **Done with evidence**; item and slot removal are all-or-nothing and preserve state on insufficient quantity; CI #464.
+- 6.9 recipes — **Done with evidence**; six recipe definitions and ingredient/result transactions pass CI #464; runtime integration remains separate.
 - 6.10 crafting UI — **Not started**; no acceptance evidence recorded yet.
-- 6.11 requirements — **Not started**; no acceptance evidence recorded yet.
-- 6.12 output — **Not started**; no acceptance evidence recorded yet.
+- 6.11 requirements — **In progress**; model checks ingredient availability and requires a crafting-station flag; world station and UI interaction remain unfinished.
+- 6.12 output — **In progress**; craft output capacity is checked transactionally in the model; in-game feedback and UI remain unfinished.
 - 6.13 crafting stations — **Not started**; no acceptance evidence recorded yet.
 - 6.14 save inventory — **Not started**; no acceptance evidence recorded yet.
 

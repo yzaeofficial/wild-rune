@@ -1,5 +1,13 @@
 # WILDRUNE v1 Status
 
+## Inventory model checkpoint (2026-12-24)
+
+- **CI #464 core:** passed on exact code/workflow SHA `536c4371bddba17590761a44b1f17cd3efa8d8e3`. The new inventory contract passed, and `web/src/inventory.ts` was included in strict TypeScript compilation. Existing native/WASM, three-region, lighting, rain, save recovery, controls, collision, integration and browser-bundle checks also passed.
+- **Inventory model:** 24 slots; 20 items per stack; wood, stone, herb and six craftable item definitions; bounded add/remove/slot removal/transfer operations; six recipes; crafting requires a station flag; serialization validation rejects unknown items and invalid slot counts.
+- **Not yet integrated:** live herb gathering, 24-slot inventory screen, crafting station in the world, runtime crafting, and inclusion in the canonical application save. Do not mark these complete based on the model-only tests.
+- **Browser job:** queued after core success; no screenshots or browser playthrough are claimed yet.
+
+
 ## Verified environment build checkpoint (2026-12-24)
 
 - **CI #462 core:** passed on exact code SHA `ccd93c5eb6fe1ff53f22bdfc02d073bddc8bc2f3`. Native tests, region lifecycle/geometry budgets, camera/player collision, ground tracking, touch/keyboard controls, WorldCore v2 browser adapter, save backup/corruption recovery, three-region integration, strict TypeScript compilation, browser bundle, WASM smoke test, lighting-cycle contract and rain-effect contract all passed.
