@@ -9,7 +9,7 @@ const fake={
  _wr2_target_x(){return 4;},_wr2_target_z(){return 5;},_wr2_can_interact(){return 1;},_wr2_interact(){return 1;},_wr2_activate_glyph(){return 2;},_wr2_set_flow_gate(){return 2;},_wr2_set_reflector_angle(){return 2;},_wr2_transition_to_next(){activeRegion++;return 1;},
  _wr2_export_state(p:number,n:number){if(n!==45)return 0;for(let i=0;i<45;i++)memory[(p>>>2)+i]=i+.25;return 45;},
  _wr2_import_state(p:number,n:number){if(n!==45)return 0;for(let i=0;i<45;i++)saved[i]=memory[(p>>>2)+i];imported=true;return 1;}
-} as unknown as import("../web/src/wildrune").WildRuneModule;
+};
 const world=new WorldRuntime(fake);
 assert.equal(world.status.regionId,"veiled-grove");assert.equal(world.status.x,2.5);assert.deepEqual(world.targetPosition(1),{x:4,z:5});
 assert.equal(world.canInteract(1),true);assert.equal(world.interact(1),1);assert.equal(world.activateGlyph(2),2);

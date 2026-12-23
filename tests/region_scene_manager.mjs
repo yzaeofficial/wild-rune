@@ -5,7 +5,7 @@ import { RegionSceneManager } from "../web/src/regionSceneManager";
 const engine = new NullEngine();
 const scene = new Scene(engine);
 const manager = new RegionSceneManager(scene);
-const measurements: Array<{region:string;triangles:number;meshCount:number}> = [];
+const measurements = [];
 for (const regionId of REGION_ORDER) {
   const region = REGION_BY_ID[regionId];
   const handle = manager.activate(regionId);
