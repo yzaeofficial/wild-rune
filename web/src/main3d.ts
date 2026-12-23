@@ -481,6 +481,7 @@ async function boot(): Promise<void> {
     persistSettings();
   }
   applyLightingPreset(1);
+  updateLightingCycle(0);
 
   function applyGraphicsQuality(): void {
     const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
