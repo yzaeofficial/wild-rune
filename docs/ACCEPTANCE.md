@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #453 core passed on exact code SHA `14ba8cc5c91ce6ef02050e260c776664d559285a`, including native/WASM/TypeScript/bundle and three-region integration; browser screenshot job is queued and character-render remains skipped until a verified active CC0 character base is installed.
+- 1.10 automated build and CI checks — **In progress**; CI #457 core passed on exact code SHA `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`, including native/WASM/TypeScript/bundle, geometry budgets and three-region integration; browser screenshot job is queued and character-render remains skipped until a verified active CC0 character base is installed.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -59,7 +59,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 4.6 rocks and props — **Not started**; no acceptance evidence recorded yet.
 - 4.7 rivers and water — **Done with evidence**; one bounded flat water surface is defined and rendered in each of the three regions; manifest bounds, scene construction/disposal and full three-region integration assertions passed in CI #453 core on `14ba8cc5c91ce6ef02050e260c776664d559285a`.
 - 4.8 paths — **Not started**; no acceptance evidence recorded yet.
-- 4.9 ruins — **Not started**; no acceptance evidence recorded yet.
+- 4.9 ruins — **Done with evidence**; each region now builds a bounded procedural ruin arch (two pillars and lintel), with broken/intact variants; manifest, scene metadata/disposal, three-region integration and unchanged 100 draw-call budget passed in CI #457 core on `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`.
 - 4.10 day/night — **Not started**; no acceptance evidence recorded yet.
 - 4.11 weather — **Not started**; no acceptance evidence recorded yet.
 - 4.12 lighting — **Not started**; no acceptance evidence recorded yet.

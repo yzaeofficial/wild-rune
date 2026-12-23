@@ -1,5 +1,14 @@
 # WILDRUNE v1 Status
 
+## Active execution checkpoint (2026-12-24, environment geometry pass)
+
+- **Code SHA tested:** `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`; documentation-only HEAD will advance separately.
+- **CI run #457 core:** passed on the code SHA above. The single-active-region lifecycle and geometry-budget test passed with the original 100 draw-call ceiling; region manifest, scene construction/disposal, camera/collision, touch controls, WorldCore/Babylon three-region integration, TypeScript, browser bundle, browser-script syntax and WASM smoke checks passed. Browser screenshot job is queued; character-render remains skipped because no verified CC0 base is integrated.
+- **Ruins:** two-pillar/lintel structures now exist in all three regions, with broken variants in the first two and a more intact archive arch in the third. The decorative fallen-stone mesh was removed after run #456 measured 101/100 draw calls; run #457 passed the unchanged budget.
+- **Water:** all three bounded water surfaces remain verified by run #453 core.
+- **Character/release gates:** no final character approval, P1/P2 preview, owner phone test, production publish, or merge to `main` has occurred.
+
+
 ## Active execution checkpoint (2026-12-24, ruin budget correction)
 
 - **Branch code HEAD:** `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52` on `feature/v1-completion`.
