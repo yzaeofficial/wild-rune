@@ -22,9 +22,9 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 2.2 female model — **Blocked**; Diagnostic base meshes exist, but final authored GLB, required animations, runtime validation and owner approval are absent.
 - 2.3 body and proportions — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.4 skin color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
-- 2.5 hairstyle — **In progress**; Four hairstyle candidates per character are generated; latest render verification and final GLB integration are pending.
+- 2.5 hairstyle — **Deferred**; two character inspection cycles have been consumed and run #40 timed out before producing current hairstyle sheets. See `LATER.md`; no third visual-fix cycle.
 - 2.6 hair color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
-- 2.7 face — **In progress**; Layered eye geometry/material changes are in progress; latest CI render and owner review are pending.
+- 2.7 face — **Deferred**; procedural eye geometry/material changes passed the asset contract, but run #40 timed out before close-up inspection. See `LATER.md`; no third visual-fix cycle.
 - 2.8 clothing — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.9 pants — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.10 shoes — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
@@ -48,8 +48,8 @@ undefined
 - 3.11 ground detection — **Done with evidence**; Region terrain vertices match ground-height queries and player Y tracks ground plus jump height in build #430; `tests/ground_detection.mjs`.
 - 3.12 interaction controls — **Done with evidence**; Contextual target selection, accessible action labels, puzzle-panel input suspension and puzzle dismissal passed in build #435; `tests/runtime_progression_contract.mjs`.
 - 3.13 keyboard and mouse (lowest priority) — **Done with evidence**; WASD/arrow movement, normalized diagonals, Space jump, Shift sprint, mouse orbit and wheel zoom passed in build #435; `tests/keyboard_mouse.mjs`.
-- 3.14 mobile touch — **In progress**; Virtual joystick and camera drag exist; reference-phone testing is pending.
-- 3.15 remapping and sensitivity — **Not started**; no acceptance evidence recorded yet.
+- 3.14 mobile touch — **In progress**; existing virtual joystick, touch camera drag/pinch, jump, sprint and interaction handlers are present. Automated input-normalization contract and phone pass are pending.
+- 3.15 remapping and sensitivity — **In progress**; WASD/arrow preset switching and Low/Standard/High camera sensitivity persist locally; tests passed in build #437, but required 720×1576 CI screenshots are pending.
 
 ## 4 World
 - 4.1 The Veiled Grove — **In progress**; Veiled Grove prototype exists; end-to-end browser acceptance is pending.

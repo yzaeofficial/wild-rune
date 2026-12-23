@@ -30,3 +30,18 @@ These are implementation defaults, not deferred v1 features. They are recorded h
 - Music must be CC0 or original; if no verified asset is available, use WebAudio synthesis.
 - Multiplayer, accounts, cloud saves, ads, real-money purchases and new game genres are excluded from v1.
 - Cosmetics are earned through gameplay only. Paid cosmetics, premium currency and pay-to-win systems are excluded.
+
+
+## Character visual gate after two inspection cycles (2026-12-23)
+
+- Run #36 produced diagnostic sheets, but the eyes remained pale/featureless and the male fringe obscured the eye line. Artifact: https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135. This is historical evidence only, not owner approval.
+- Run #40 passed the updated procedural eye contract but its dressed-scene render was cancelled at the 35-minute workflow limit. No front/side/three-quarter contact sheets or face close-ups were uploaded.
+- The two visual inspection cycles are consumed. Do not start a third eye/face correction cycle in this backlog pass. Defer visual acceptance of 2.5 (hairstyles) and 2.7 (face) until a separately approved render strategy is available.
+- Final male/female production GLBs, body/proportion acceptance, character preview and owner approval remain blocked by missing current visual evidence. Keep `DEV_CHARACTER_FALLBACK` restricted to local/CI development.
+- Continue independent gameplay, save, world, UI and QA systems. Character approval is not a reason to pause unrelated backlog work.
+
+## CI screenshot pipeline (2026-12-23)
+
+- Screenshot pipeline attempt #438 was cancelled while the combined Playwright/browser installation step ran too long.
+- Attempt #439 separates the pinned Playwright package install from Chromium installation. It is still running; no screenshot artifact is available yet.
+- Do not mark visual UI items Done until a CI artifact contains the required 720×1576 screenshots. If the second actual attempt fails, park the screenshot pipeline and affected visual acceptance items here with the failure evidence rather than claiming a pass.

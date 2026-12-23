@@ -3,32 +3,32 @@
 ## Active execution checkpoint (2026-12-23)
 
 **Branch:** `feature/v1-completion`  
-**Current HEAD:** `f13c326beeec20d1d74d58208fd3dffe4e3e2e9f`  
-**Previous supplied HEAD:** `2885575919d11e9cfba89ed9652329b7aca1e885` (superseded).
+**Current HEAD:** pending this documentation commit; branch head before it is `db0d5088907bdc48a9eb74d1b0034d1567703683`.
 
 ### Current CI evidence
-- Build #435 tested `f13c326beeec20d1d74d58208fd3dffe4e3e2e9f`. Native tests, gameplay contracts, region scene lifecycle/budgets, camera collision, player collision, terrain/ground tracking, keyboard/mouse controls, region runtime wiring, WorldCore adapter, save recovery, three-region progression, strict TypeScript and Babylon bundling passed. It stopped only at the intentional missing authored-character GLB gate; browser artifact upload was skipped. [Build #435](https://github.com/yzaeofficial/wild-rune/actions/runs/51294369103).
-- Build #430 tested `c29a5a3378ca7d6d99dcca52759ed21e9379c345`; camera collision, regional player collision and ground tracking all passed. [Build #430](https://github.com/yzaeofficial/wild-rune/actions/runs/51292567871).
-- Character toolchain #40 tested `645ad68b075aa599aedd4cdcfe79f08ca99c0c70`. Blender/MPFB2 setup, base prototypes, asset downloads, Python compilation and the updated layered-eye contract passed; dressed scene rendering remains in progress. No new contact-sheet artifact is available yet.
-- Character toolchain #39 on `e0dff9af7610e2f651892909e459b3199830d91b` failed its older contract because it still required a brown-eye texture-map path. The current contract validates procedural iris/pupil/catchlight meshes and separate specular materials; #40 passed the corrected contract.
-- Run #333 (ID `51122125835`) was cancelled during Emscripten SDK installation and has no artifacts. It is not scene-diagnostics evidence. The relevant historical scene diagnosis is run #28, recorded below.
+- Build #437 tested the control-settings implementation. Automated native, gameplay, region, collision, ground tracking, control-settings, keyboard/mouse, save-recovery, TypeScript and Babylon bundling checks passed; the build stopped at the intentional missing-authored-character GLB gate. [Build #437](https://github.com/yzaeofficial/wild-rune/actions/runs/51295147905).
+- Build #435 passed contextual interaction, puzzle input suspension, keyboard/mouse controls and browser bundling before the same character gate. [Build #435](https://github.com/yzaeofficial/wild-rune/actions/runs/51294369103).
+- Character toolchain #40 (run ID `51290775849`, commit `645ad68b075aa599aedd4cdcfe79f08ca99c0c70`) reached the dressed-scene inspection render but was cancelled at its 35-minute job limit. No contact-sheet or face-close-up artifact was uploaded. This was the second visual inspection cycle; no third face/eye fix cycle will be started.
+- Character toolchain #39 failed the older eye texture-map contract. The current procedural eye-geometry/material contract passed in #40 before the render timeout.
+- Screenshot pipeline attempt #438 was cancelled while the combined Playwright/browser installation step was taking too long. Attempt #439 is currently installing the pinned Chromium browser; no screenshot artifact is available yet.
+- Run #333 was cancelled during Emscripten SDK installation and has no scene-diagnostic artifacts. Run #28 remains the source of the original scene diagnosis.
 
-### Character diagnosis and current changes
-- Run #28 diagnostics found no separately authored eye/brow/lash/teeth meshes; a flattened replacement skin material; default face morphology; and a stale male hair object leaking into the female scene. The source evidence and diagnosis are retained in the historical section below.
-- Run #36 produced diagnostic contact sheets on commit `dee2dfe61d7d02a2c6dc68618a4f5f0161e9a0f7`: [character inspection artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135). These sheets showed pale, nearly featureless eyes and male fringe styles obscuring the eye line. They predate the current procedural eye overlays and must not be used for approval.
-- Current face code creates separate sclera, brown iris, dark pupil and catchlight meshes/materials, parents overlays to the head bone, and scales geometry to measured eye width with depth-based offsets intended to avoid z-fighting. Implementation commit: `e0dff9af7610e2f651892909e459b3199830d91b`. Run #40 is rendering visual evidence.
-- Four diagnostic hairstyle candidates per character are generated. Latest silhouette and face-clearance review is pending run #40. They are candidates, not accepted production hairstyles.
-- Neither character is approved. Final runtime GLBs, required animation clips, deformation validation and owner contact-sheet approval remain release gates.
+### Character gate
+- Run #28 found no separate eye/brow/lash/teeth meshes, a flattened skin material, default face morphology and a stale male hair object in the female scene.
+- Run #36 produced [historical character inspection sheets](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135). They showed pale, nearly featureless eyes and male fringe styles obscuring the eye line. These sheets predate the current eye overlays and are **not approval material**.
+- Current code creates separate sclera, iris, pupil and catchlight geometry/materials, parented to the head bone with measured sizing and depth offsets. The current visual result remains unverified because run #40 timed out.
+- Four hairstyle candidates per character were generated, but no current rendered comparison was uploaded. Do not claim the hairstyle improvement is visually accepted.
+- Neither character is approved. No approval request is being made without current contact sheets.
+- Final production GLBs, animation/deformation validation and owner approval remain release gates. `DEV_CHARACTER_FALLBACK` remains development-only.
 
 ### Gameplay changes
-- Third-person camera obstruction uses a scene raycast that excludes the player rig and clamps both desired and smoothed camera positions. Regression: `tests/camera_collision.mjs`; build #435 passed.
-- Forgotten Hollow and Ancient Reach block movement through tree trunks and rock outcrops while preserving entry/open traversal and bounds. Regression: `tests/world_collision.mjs`; build #435 passed. The Veiled Grove retains its existing obstacle map.
-- Ground tracking compares generated region terrain vertices with runtime ground-height queries and checks player Y follows ground plus jump height. Regression: `tests/ground_detection.mjs`; build #435 passed.
-- Contextual interaction controls now have explicit target-selection, accessible-label, puzzle suspension and puzzle-close assertions. Keyboard/mouse support adds normalized WASD/arrow movement, Space jump, Shift sprint, mouse orbit and wheel zoom; focused UI controls retain native key behavior. Tests: `tests/runtime_progression_contract.mjs` and `tests/keyboard_mouse.mjs`; build #435 passed.
-- Application save schema v1 is defined in [SAVE-SCHEMA.md](SAVE-SCHEMA.md). It is a design baseline only; the active browser save format has not been replaced and no player save was migrated.
+- Camera collision, environmental player collision and terrain ground tracking passed build #435; see the acceptance entries and their test paths.
+- Contextual interaction controls, puzzle-panel input suspension, keyboard/mouse controls and settings persistence are covered by automated tests. Build #437 passed the latest settings tests.
+- Camera sensitivity is Low/Standard/High; keyboard layout can switch between WASD and arrow-key presets. These settings persist locally. Item 3.15 remains in progress until the required 720×1576 CI screenshots are produced.
+- Application save schema v1 is documented in [SAVE-SCHEMA.md](SAVE-SCHEMA.md). It is a design baseline; the live browser save format has not been replaced and no player save has been migrated.
 
-### Owner decisions (defaults applied; approval still required where stated)
-- Male and female contact sheets: pending owner approval; continue implementation without approval.
+### Owner decisions
+- Male and female character sheets: pending; keep building independent systems. No approval request until current sheets exist.
 - Release price: free; commercial-use/redistribution-compatible assets only.
 - Repository visibility: private by default; no visibility change made.
 - Production publish and merge to `main`: not authorized.
