@@ -4,7 +4,7 @@ Updated: 2026-12-23
 Branch: `feature/v1-completion`
 Current HEAD before this update: `0b98b696337c122103b8cfdd5b956a3a4ff3b46a`
 Current milestone: **M1**
-Next item: **Finish browser-level acceptance and character gate work.** The new headless WorldCore + Babylon integration test now completes all three regions, puzzles, restorations, scene disposal and boundary save/import round-trips. Next add browser-runtime restore assertions, inspect/fix the current character asset blocker, then prepare revised contact sheets for owner approval. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
+Next item: **Fix character eye geometry using the Run #36 measured bounds.** The headless WorldCore + Babylon integration test now completes all three regions, puzzles, restorations, scene disposal and boundary save/import round-trips. The Run #36 report shows source iris shells are almost full-size eye shells and sit behind the sclera; add explicit iris/pupil/catchlight overlays parented to the head bone, then fix female camisole gaps and re-render evidence. Do not request owner approval on current sheets.
 
 Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverified includes owner-only approvals and physical-device evidence.
 

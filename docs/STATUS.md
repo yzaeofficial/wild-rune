@@ -143,3 +143,21 @@ C++20/WASM core; Babylon.js 3D Veiled Grove prototype; joystick/camera/sprint/ju
 
 ## Constraints
 No merge to main, production deploy, paid service/API, new license decision, Git LFS, untested destructive save migration, combat, multiplayer, accounts, monetization, or other out-of-scope feature. Put deferred ideas in LATER.md. Physical-device claims require owner screenshots/logs.
+
+
+## Run #36 eye geometry diagnosis (2026-12-23)
+
+Artifact: [run #36 character inspection](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135).
+
+Measured eye bounds from `dressed-prototype-report.json`:
+
+| Character | Eye part | Dimensions (X/Y/Z) | Front Y minimum |
+|---|---|---|---:|
+| Male | Sclera | 0.030393 / 0.022299 / 0.029541 | -0.110322 |
+| Male | Source iris shell | 0.029612 / 0.019837 / 0.028806 | -0.108043 |
+| Female | Sclera | 0.030798 / 0.023845 / 0.029611 | -0.138550 |
+| Female | Source iris shell | 0.029982 / 0.021448 / 0.028804 | -0.136356 |
+
+The source iris shells are almost the same size as the sclera shells and sit about 0.0022 Blender units behind the sclera along the front-facing negative-Y axis. The front renders show only blank ivory sclera. This is a geometry occlusion/incorrect source-shell assumption, not a missing material slot: the report confirms the brown-eye texture is assigned to the source iris material.
+
+Next evidence-based face fix: retain the fitted sclera, hide the incorrectly classified full-eye source iris shell, and author small explicit iris, pupil and catchlight geometry on the negative-Y eye surface. Parent the new details to the rig head bone so they follow head deformation. Validate bounds, visibility and front/three-quarter closeups for both characters. Also inspect and fix female camisole shoulder/strap gaps. Do not request owner approval until new contact sheets visibly pass.
