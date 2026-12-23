@@ -1656,6 +1656,7 @@ async function boot(): Promise<void> {
         now < landingAnimationUntil ? "land" :
         moving ? (sprinting ? "run" : "walk") : "idle";
       playImportedAnimation(animationKind);
+      if(activeRegionDefinition.id==="veiled-grove"){
       const spiritDistance=Math.hypot(world.status.x-spiritSpawn.position.x,world.status.z-spiritSpawn.position.z);
       const spiritState=spiritDistance<1.8?2:spiritDistance<3.4?1:0;
       spirit.position.set(spiritSpawn.position.x,spiritSpawn.height+Math.sin(now*0.0018)*0.16,spiritSpawn.position.z);
@@ -1663,10 +1664,6 @@ async function boot(): Promise<void> {
       spiritMat.emissiveColor.copyFrom(spiritStateColors[spiritState]);
       spiritLight.intensity=spiritStateLightLevels[spiritState];
       spirit.rotation.y+=dt*0.7;
-      regionSceneManager.current?.spiritMeshes.forEach((mote,index)=>{
-        const spawn=activeRegionDefinition.spiritSpawns[index];
-        if(spawn)mote.position.y=terrainHeight(spawn.position.x,spawn.position.z)+spawn.height+Math.sin(now*0.0015+index)*0.12;
-      });
       for (const mote of fireflies) {
         const phase = now * 0.00075 + mote.phase;
         mote.mesh.position.set(
@@ -1686,6 +1683,12 @@ async function boot(): Promise<void> {
         });
       }
       runeLight.intensity=0.7+Math.sin(now*0.002)*0.12+(world.status.runestoneRestored?0.35:0);
+      }else{
+        regionSceneManager.current?.spiritMeshes.forEach((mote,index)=>{
+          const spawn=activeRegionDefinition.spiritSpawns[index];
+          if(spawn)mote.position.y=terrainHeight(spawn.position.x,spawn.position.z)+spawn.height+Math.sin(now*0.0015+index)*0.12;
+        });
+      }
       hudElapsed+=dt;
       if(hudElapsed>=0.15){updateHud();hudElapsed=0;}
     }
