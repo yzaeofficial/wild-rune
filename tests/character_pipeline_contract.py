@@ -33,19 +33,19 @@ required = {
     "split eye pair into four source shells": 'len(components) != 4',
     "pair two shells per eye": 'if len(shells) != 2:',
     "name the left sclera separately": 'sclera.name = f"WILDRUNE_EYE_{side.upper()}_SCLERA"',
-    "name the right iris separately": 'iris.name = f"WILDRUNE_EYE_{side.upper()}_IRIS"',
-    "load CC0 brown iris map": 'find_file(asset_root, "brown_eye.png")',
-    "assign separate iris texture": 'iris_material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])',
-    "use glossy iris roughness": 'shader.inputs["Roughness"].default_value = 0.18',
-    "use iris clearcoat": 'shader.inputs["Coat Weight"].default_value = 0.3',
     "load brows": 'add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")',
     "load lashes": 'add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")',
     "render three-quarter full body": '"threequarter":',
     "render three-quarter face": '"threequarter_face":',
     "generate full-body contact sheet": 'save_contact_sheet(\n            character_id, renders, ("front", "side", "threequarter")',
     "generate face contact sheet": 'character_id, renders, ("front_face", "threequarter_face")',
-    "give each eye distinct sclera and iris meshes": 'sclera.name = f"WILDRUNE_EYE_{side.upper()}_SCLERA"',
-    "keep the brown map on iris only": 'iris.data.materials.append(iris_material)',
+    "create visible iris overlays": 'f"WILDRUNE_EYE_{side.upper()}_IRIS"',
+    "create dark pupil overlays": 'f"WILDRUNE_EYE_{side.upper()}_PUPIL"',
+    "create eye catchlights": 'f"WILDRUNE_EYE_{side.upper()}_CATCHLIGHT"',
+    "hide occluded source iris shells": "source_iris.hide_render = True",
+    "place iris in front of sclera": "front_y = min(point.y for point in points) - 0.0007",
+    "parent overlays to head bone": 'obj.parent_type = "BONE"',
+    "bind overlays to head bone": "obj.parent_bone = head_bone_name",
     "generate four hairstyle options": '"elvs_french_braid_variation"',
     "record face stage diagnostics": '"afterFaceParts": face_mesh_diagnostics',
     "keep inspection output explicitly non-runtime": '"runtimeReady": False',
@@ -67,8 +67,8 @@ if 'rename_object_materials(body, "WILDRUNE_SKIN"' in script:
 
 print("WILDRUNE character inspection pipeline contract passed.")
 assert 'sclera.name = f"WILDRUNE_EYE_{side.upper()}_SCLERA"' in script
-assert 'iris.name = f"WILDRUNE_EYE_{side.upper()}_IRIS"' in script
-assert 'sclera_shader.inputs["Base Color"].default_value = (0.78, 0.73, 0.66, 1.0)' in script
-assert 'shader.inputs["Coat Weight"].default_value = 0.3' in script
-assert "shells.sort(key=bounds_volume, reverse=True)" in script
+assert 'f"WILDRUNE_EYE_{side.upper()}_PUPIL"' in script
+assert 'f"WILDRUNE_EYE_{side.upper()}_CATCHLIGHT"' in script
+assert "source_iris.hide_render = True" in script
+assert 'obj.parent_type = "BONE"' in script
 assert 'frame_meshes = [body, *clothing_objects, *eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]' in script
