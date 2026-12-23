@@ -2,15 +2,15 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-Current HEAD before this update: `72127d39cff41cf201abee80f47eee3c21e74028`
+Current HEAD before this update: `fa04fa9fc77971252d4d2ecbe0e413f3a30ef872`
 Current milestone: **M1**
-Next item: **Integrate RegionSceneManager and WorldCore v2 region transitions into the live Babylon runtime.** The current runtime now uses v2 for Grove movement/progression and multi-region saves, but still renders only the Grove scene. Add activation/unloading for Hollow and Reach, region-specific objectives/discoveries, puzzle controls, transition UI, and restore visual state after Continue. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
+Next item: **Complete region residency and progression presentation.** Dispose the legacy Grove environment safely when leaving it, verify scene restoration after Continue, add a dedicated transition card and proper completion/credits sequence, then run a complete headless browser playthrough. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
 
 Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverified includes owner-only approvals and physical-device evidence.
 
 ## Evidence checkpoint
 
-- CI #393 tested `72127d39cff41cf201abee80f47eee3c21e74028`: native build, CTest, all gameplay/UI contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #393](https://github.com/yzaeofficial/wild-rune/actions/runs/51220696421). Earlier test-only failures and syntax corrections are retained in branch history.
+- CI #400 tested `fa04fa9fc77971252d4d2ecbe0e413f3a30ef872`: native build, CTest, gameplay/UI/region runtime contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #400](https://github.com/yzaeofficial/wild-rune/actions/runs/51222032437). Earlier test-only failures and syntax corrections are retained in branch history.
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
@@ -28,7 +28,7 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 | Engineering | Expanded three-region WASM smoke | Done | CI #373: `node tests/wasm_smoke.mjs build/wasm/wildrune.js` succeeded; see `tests/wasm_smoke.mjs`. |
 | Engineering | Strict TypeScript and browser bundle | Done | CI #373: strict `tsc` commands and esbuild bundle succeeded; see `.github/workflows/wasm-ci.yml`. |
 | Engineering | Toolchain versions pinned | Done | `package.json`, lockfile, `.github/workflows/wasm-ci.yml`, `.github/workflows/character-toolchain.yml`; pinned Node 26.13.0, Emscripten 7.0.5, Blender 4.2.3 and MPFB2 commit. |
-| Engineering | Region budgets actually measured/enforced | Missing | Manifest ceilings exist; rendered triangle/draw-call/texture/build-size measurement and enforcement absent. `tests/region_manifest_contract.mjs`, `docs/PERFORMANCE-BUDGET.md`. |
+| Engineering | Region geometry budgets measured/enforced | Partial | CI #400 NullEngine measurement: Veiled Grove 18,386 triangles / 99 mesh upper-bound; Forgotten Hollow 12,366 / 57; Ancient Reach 13,178 / 59. `tests/region_scene_manager.mjs` enforces declared triangle and mesh-count ceilings. Actual GPU draw calls, texture memory and runtime timings remain unmeasured. |
 | Engineering | Main menu New Game/Continue/Settings/Credits | Done | CI #373 menu contract passed; `tests/main_menu_contract.mjs`, `web/index.html`, `web/src/main3d.ts`. |
 | Engineering | Credits attribution disclosure | Done | CI #373 menu contract passed; `docs/ATTRIBUTIONS.md`, `web/index.html`. |
 | Engineering | Character creation entry and current customization controls | Partial | Contract passes; final GLBs and complete live-preview options absent. `web/src/main3d.ts`, `tests/main_menu_contract.mjs`. |
@@ -51,9 +51,9 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 | Regions | Forgotten Hollow full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Ancient Reach full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Region scene builder and disposal contract | Done | CI #378 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region lifecycle and geometry budget test | Done | CI #387 passed `tests/region_scene_manager.mjs`: activation, previous-region disposal, idempotent activation, final disposal and declared triangle/draw-call ceilings. `web/src/regionSceneManager.ts`, `tests/region_scene_manager.mjs`. |\n| Regions | WorldCore v2 browser adapter | Partial | CI #393 passed `tests/world_runtime_contract.mjs`; `web/src/worldRuntime.ts` wraps region state, target queries, interactions, puzzles, transitions and 45-word save import/export. `main3d.ts` now uses it for Grove movement/progression, but region scene transitions and puzzle-type UI remain incomplete. |
-| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Missing | Standalone lifecycle manager only; `web/src/main3d.ts` still uses legacy Grove-only `_wr_*` API. No browser region transition integration. |
+| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Partial | `main3d.ts` now uses `RegionSceneManager`, WorldCore v2 transitions and region-specific scene visuals. Hollow/Reach activate and the previous managed region is disposed. Legacy Grove meshes are currently hidden rather than disposed, so strict one-region memory residency is not met; transition card and browser boundary-save playthrough remain unverified. |
 | Regions | Per-region budgets enforced in CI | Missing | No measured geometry/render budgets. |
-| Regions | Three runestones trigger ending, completion and credits | Missing | Core has completion state; browser ending sequence/UI absent. |
+| Regions | Three runestones trigger ending, completion and credits | Partial | Runtime calls `world.transitionToNext()` and detects final completion; current response is a status message and objective update, not the finished ending/credits sequence. |
 | Regions | Continue restores completed save | Unverified | Menu gating exists; full browser multi-region restore not demonstrated. |
 | Saves | Existing local validation/autosave foundations | Partial | `web/src/main3d.ts`, `engine/src/core.cpp`; not full schema. |
 | Saves | Versioned browser world-save envelope, checksum and last-known-good backup | Partial | CI #393 passed `tests/world_save_contract.mjs`; live `main3d.ts` now calls `saveWorld` and `loadWorld` using WorldRuntime export/import. `web/src/worldSave.ts` handles schema v2, FNV-1a checksum, backup-before-primary replacement and corruption fallback. Full appearance/region objective integration still incomplete. |
@@ -67,7 +67,7 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 | UI/audio | Character live preview, all options, confirm/persist | Partial | Basic controls exist; final GLBs and full preview flow absent. |
 | UI/audio | Real staged loading screen | Done | CI #373 `tests/loading_contract.mjs`. |
 | UI/audio | Camera-relative objective compass | Unverified | Source and contract assertions exist; no visual/on-device evidence. |
-| UI/audio | Region transition card/completion screen/credits sequence | Missing | Credits panel exists; transition and ending flow absent. |
+| UI/audio | Region transition card/completion screen/credits sequence | Partial | Region entry message and final completion state are wired in `main3d.ts`; dedicated transition card and full completion/credits sequence remain missing. |
 | UI/audio | Complete graphics/audio/controls/text settings | Partial | Graphics/audio and accessibility foundations exist; controls and complete settings flow not verified. |
 | UI/audio | Gesture-unlocked procedural ambience and tones | Partial | Existing WebAudio in `web/src/main3d.ts`; full audio set absent. |
 | UI/audio | Footsteps/environment/interaction audio and vibration | Missing | Footsteps and full ambience absent; vibration waits for phone verification. |
