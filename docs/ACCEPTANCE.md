@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #479 core passed on exact code SHA `ea2bde4146b7017fbbab8fac2e786018b758e0c8`, including native/CTest, WASM, strict TypeScript, browser bundle, all gameplay/region/inventory/crafting/herb/music/credits contracts and three-region integration. Browser screenshot/playthrough job is queued; character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #481 core passed on exact code SHA `fe01fadb04bac578dda4e7cd450ea721ce5951f4`, including native/CTest, WASM, strict TypeScript, browser bundle, all region/inventory/crafting/herb/music/credits/quest contracts and three-region integration. Browser screenshot/playthrough job is still running; character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -121,19 +121,19 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 8.11 save progress — **Not started**; no acceptance evidence recorded yet.
 
 ## 9 NPCs, dialogue, quests
-- 9.1 NPC models — **Not started**; no acceptance evidence recorded yet.
+- 9.1 NPC models — **In progress**; each region's existing guide spirit is now tagged and interactable as a guide NPC without adding draw calls. Final authored humanoid NPC models/animations are not present.
 - 9.2 NPC animations — **Not started**; no acceptance evidence recorded yet.
 - 9.3 placement — **Not started**; no acceptance evidence recorded yet.
 - 9.4 interaction — **Not started**; no acceptance evidence recorded yet.
-- 9.5 dialogue system — **Not started**; no acceptance evidence recorded yet.
-- 9.6 dialogue UI — **Not started**; no acceptance evidence recorded yet.
-- 9.7 quest definitions — **Not started**; no acceptance evidence recorded yet.
+- 9.5 dialogue system — **In progress**; each region has three guide dialogue stages with two explicit choices per stage (continue, accept, open journal or leave); contract passed CI #481. Richer branching and browser QA remain pending.
+- 9.6 dialogue UI — **In progress**; accessible dialogue overlay, two choice buttons, focus handling and Escape dismissal are implemented; quest contract passed CI #481. Browser interaction acceptance remains pending.
+- 9.7 quest definitions — **Done with evidence**; each region defines one restoration quest with its objective list; the journal derives objective completion from WorldCore/inventory state; contract passed CI #481.
 - 9.8 acceptance — **Not started**; no acceptance evidence recorded yet.
 - 9.9 objectives — **Not started**; no acceptance evidence recorded yet.
 - 9.10 tracking — **Not started**; no acceptance evidence recorded yet.
 - 9.11 completion — **Not started**; no acceptance evidence recorded yet.
 - 9.12 rewards — **Not started**; no acceptance evidence recorded yet.
-- 9.13 quest saving — **Not started**; no acceptance evidence recorded yet.
+- 9.13 quest saving — **In progress**; accepted region quest IDs persist in a validated versioned localStorage record and clear on New Game/save deletion; contract passed CI #481. Canonical application save schema v1 is still unfinished.
 
 ## 10 Progression and rewards
 - 10.1 experience — **Not started**; no acceptance evidence recorded yet.
@@ -157,7 +157,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 11.7 health/status (if applicable) — **Not started**; no acceptance evidence recorded yet.
 - 11.8 inventory — **Not started**; no acceptance evidence recorded yet.
 - 11.9 crafting — **Not started**; no acceptance evidence recorded yet.
-- 11.10 quest journal — **Not started**; no acceptance evidence recorded yet.
+- 11.10 quest journal — **In progress**; a region journal displays objective descriptions and live completion states; the quest contract passed CI #481. Browser/mobile usability acceptance remains pending.
 - 11.11 map — **Not started**; no acceptance evidence recorded yet.
 - 11.12 settings — **In progress**; existing controls plus persisted lighting-cycle toggle are wired; lighting contract passed in CI #459 core, complete accessibility/audio and browser acceptance remains pending.
 - 11.13 pause menu — **In progress**; Pause menu exists; phone pause/resume evidence is pending.

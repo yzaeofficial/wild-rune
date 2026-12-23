@@ -2,14 +2,15 @@
 
 ## Latest verified checkpoint (2026-12-24)
 
-- **Branch:** `feature/v1-completion`; verified code SHA: `ea2bde4146b7017fbbab8fac2e786018b758e0c8`.
-- **CI #479 core:** **passed** on that exact SHA. Native C++ build/CTest, WASM build and smoke, strict TypeScript, Babylon bundle, browser-script syntax, region lifecycle and 100-draw-call budget, three-region WorldCore/Babylon playthrough, player/camera collision, terrain tracking, mobile touch, save recovery, inventory, crafting, herb respawn persistence, procedural music, inventory tile icons, runtime credits, lighting, rain and accessibility contracts all passed.
-- **CI #479 browser:** queued after core success. Chromium installation and responsive screenshots/browser checks have not passed yet. Character-render is skipped because no verified final CC0 player-character GLBs are integrated.
-- **Audio:** original WebAudio themes now cover the main menu and all three regions. The existing ambient wind/drone and interaction/footstep effects remain synthesized. Automated music contract passed in core CI; actual browser playback remains unverified.
-- **Inventory/gathering:** 24 slots, 20-item stacks, nine item definitions, six recipes, one Grove crafting station, station-gated crafting, reserved runestone materials, flat tile glyphs, six herb nodes and validated persistent 45-second herb regrowth timers. The core contracts passed in #479.
-- **Credits and provenance:** player-facing credits now list only technologies and original procedural/audio work currently in the runtime. Diagnostic MakeHuman and CC-BY candidate assets are not presented as shipped content.
-- **Character candidate:** Quaternius Universal Base Characters Standard remains a CC0 candidate only. Its actual archive/license has not been downloaded and inspected; no final character is integrated.
-- **Still open:** canonical application save schema v1, guide NPC/dialogue/quest system, XP/currency and rewards, final authored character GLBs and animation validation, browser screenshots/full playthrough, ending/credits QA, P1/P2 previews, and owner phone tests.
+- **Branch:** `feature/v1-completion`; code SHA verified by CI #481: `fe01fadb04bac578dda4e7cd450ea721ce5951f4`.
+- **CI #481 core:** **passed** on the exact SHA. Native C++ build/CTest, WASM build and smoke, strict TypeScript, Babylon bundle, browser-script syntax, region lifecycle and 100-draw-call budget, three-region WorldCore/Babylon playthrough, player/camera collision, terrain tracking, mobile touch, save recovery, inventory, crafting, herb respawn persistence, procedural music, inventory tile icons, runtime credits, guide dialogue/quest journal, lighting, rain and accessibility contracts all passed.
+- **CI #481 browser:** running; Chromium installation is in progress. Responsive screenshots and browser interaction checks are not yet verified. Character-render is skipped because final CC0 player-character GLBs are not integrated.
+- **Guide/quest implementation:** each region uses its existing guide spirit as a non-combat guide NPC, with three dialogue stages and two choices per stage. Quest acceptance persists locally; the journal derives objective completion from the live WorldCore and inventory state. Quest contract passed in #481. No XP/currency rewards yet.
+- **Audio:** original WebAudio themes cover the main menu and all three regions. Ambient wind/drone and interaction/footstep effects remain synthesized. Music contract passed; actual browser playback remains unverified.
+- **Inventory/gathering:** 24 slots, 20-item stacks, nine item definitions, six recipes, one Grove crafting station, station-gated crafting, reserved runestone materials, flat tile glyphs, six herb nodes and validated persistent 45-second herb regrowth timers. Core contracts passed in #481.
+- **Credits/provenance:** player-facing credits list only technologies and original procedural/audio work currently in the runtime. Diagnostic MakeHuman and CC-BY candidates are not presented as shipped assets.
+- **Character candidate:** Quaternius Universal Base Characters Standard remains a CC0 candidate only. Its actual archive/license has not been downloaded and inspected; no model is integrated.
+- **Still open:** canonical application save schema v1, XP/currency and quest rewards, final authored character GLBs and animation validation, browser screenshots/full playthrough, ending/credits QA, P1/P2 previews, and owner phone tests.
 - **Release state:** no preview or production deployment, no merge to `main`, and no publish authorization.
 
 ## Current implementation checkpoint (2026-12-24)
