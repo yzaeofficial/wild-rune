@@ -119,6 +119,11 @@ button { font:inherit; color:inherit; }
 .inventory-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:10px; }
 .inventory-slot { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:58px; padding:6px 3px; border:1px solid rgba(228,205,151,.24); border-radius:5px; background:rgba(12,22,17,.62); color:var(--text); }
 .inventory-slot[aria-pressed="true"] { border-color:var(--gold); background:rgba(102,84,48,.38); outline:2px solid rgba(228,205,151,.25); }
+.inventory-slot-icon { display:grid; place-items:center; width:27px; height:24px; margin-bottom:1px; border:1px solid rgba(228,205,151,.28); border-radius:3px; background:rgba(94,116,82,.20); color:#e5d2a1; font:700 18px/1 Georgia,serif; text-shadow:0 1px 0 rgba(0,0,0,.45); }
+.inventory-slot-icon[data-item="wood"] { color:#c99a68; }
+.inventory-slot-icon[data-item="stone"], .inventory-slot-icon[data-item="stone-lantern"] { color:#b9c3bd; }
+.inventory-slot-icon[data-item="herb"], .inventory-slot-icon[data-item="herbal-salve"], .inventory-slot-icon[data-item="wild-dye"] { color:#a9c58b; }
+.inventory-slot-icon[data-item="rune-charm"], .inventory-slot-icon[data-item="traveler-kit"] { color:#d8c38c; }
 .inventory-slot-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; }
 .inventory-slot-quantity { position:absolute; right:5px; bottom:3px; color:var(--gold); font:700 11px ui-monospace,monospace; }
 .inventory-slot-empty { color:var(--muted); font-size:9px; }

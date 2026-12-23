@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+const styles=readFileSync("web/styles.css","utf8");
+const ids=["wood","stone","herb","herbal-salve","rune-charm","carved-totem","stone-lantern","wild-dye","traveler-kit"];
+for(const id of ids)assert.ok(runtime.includes('"'+id+'":')||runtime.includes(id+':'),"item has a glyph: "+id);
+assert.ok(runtime.includes('icon.className="inventory-slot-icon"'),"inventory renders a visual tile for filled slots");
+assert.ok(runtime.includes('icon.setAttribute("aria-hidden","true")'),"decorative tile glyph does not pollute screen-reader label");
+assert.ok(styles.includes(".inventory-slot-icon"),"inventory tile has dedicated styling");
+assert.ok(styles.includes('data-item="herb"'),"material types have distinct tile treatments");
+console.log("WILDRUNE inventory tile icon contract passed.");

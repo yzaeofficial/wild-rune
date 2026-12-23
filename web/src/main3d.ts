@@ -33,9 +33,15 @@ import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
-import { Inventory, ITEMS, RECIPES } from "./inventory";
+import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
+
+const ITEM_GLYPHS:Readonly<Record<ItemId,string>>={
+  wood:"▥",stone:"◆",herb:"✿",
+  "herbal-salve":"✚","rune-charm":"◇","carved-totem":"▤",
+  "stone-lantern":"▣","wild-dye":"✧","traveler-kit":"⬡"
+};
 
 const ACTIVE_REGION = REGION_BY_ID["veiled-grove"];
 const LEGACY_SAVE_KEY = "wildrune.grove.save.v1";
@@ -1622,13 +1628,18 @@ async function boot(): Promise<void> {
         ?ITEMS[slot.itemId].name+", "+slot.quantity+" items, slot "+(index+1)
         :"Empty slot "+(index+1));
       if(slot){
+        const icon=document.createElement("span");
+        icon.className="inventory-slot-icon";
+        icon.dataset.item=slot.itemId;
+        icon.setAttribute("aria-hidden","true");
+        icon.textContent=ITEM_GLYPHS[slot.itemId];
         const name=document.createElement("span");
         name.className="inventory-slot-name";
         name.textContent=ITEMS[slot.itemId].name;
         const quantity=document.createElement("b");
         quantity.className="inventory-slot-quantity";
         quantity.textContent=String(slot.quantity);
-        button.append(name,quantity);
+        button.append(icon,name,quantity);
       }else{
         const empty=document.createElement("span");
         empty.className="inventory-slot-empty";
