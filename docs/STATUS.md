@@ -1,5 +1,11 @@
 # WILDRUNE v1 Status
 
+## CI correction checkpoint (2026-12-24)
+
+- Run #460 failed only because the lighting contract asserted the old one-line clock call after the implementation combined the lighting and rain updates in a pause-aware block. The code path remained pause-gated; the assertion was corrected in `2751be827673415c6375448029f10bdb6c9a9b95` to match the combined block. Run #461 is testing the corrected contract and the new rain contract.
+- No lighting visual acceptance or rain runtime acceptance is claimed until the current CI and browser checks complete.
+
+
 ## Active execution checkpoint (2026-12-24, lighting and rain implementation)
 
 - **Latest code SHA:** `b7c66756d140817d150b2c2f99b188f4f6254eaa` on `feature/v1-completion`.
