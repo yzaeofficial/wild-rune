@@ -15,6 +15,7 @@ assert.deepEqual(keyboardMovementAxes(new Set(["shift"])), { x: 0, y: 0 });
 const runtime = readFileSync("web/src/main3d.ts", "utf8");
 for (const marker of [
   "keyboardMovementAxes(keyboardKeys)",
+  "event.target instanceof HTMLElement && event.target.closest(\"button, a, input, textarea, select, [contenteditable='true']\")",
   'document.addEventListener("keyup"',
   'event.code==="Space"',
   'keyboardKeys.has("shift")',

@@ -1329,6 +1329,7 @@ async function boot(): Promise<void> {
       if(!mainMenuOpen){event.preventDefault();setPaused(!paused);}
       return;
     }
+    if(event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea, select, [contenteditable='true']"))return;
     const key=event.key.toLowerCase();
     if(movementKeys.has(key)){
       if(!paused&&!inventoryOpen&&!puzzlePanelOpen){event.preventDefault();keyboardKeys.add(key);}
