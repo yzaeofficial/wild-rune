@@ -1428,7 +1428,7 @@ async function boot(): Promise<void> {
     nearCraftingStation=region.id==="veiled-grove"&&Math.hypot(state.x-craftingStationPosition.x,state.z-craftingStationPosition.z)<=2.0;
     syncHerbMeshes();
     const regularTarget=targetIds.find(id=>world.canInteract(id))??0;
-    const now=performance.now();
+    const now=Date.now();
     const herbTarget=regularTarget===0?(region.herbNodes.find(node=>now>=(herbRespawnAt.get(node.targetId)??0)&&Math.hypot(state.x-node.position.x,state.z-node.position.z)<=1.75)?.targetId??0):0;
     activeTarget=nearExit?-1:nearCraftingStation?-2:(regularTarget||herbTarget);
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;

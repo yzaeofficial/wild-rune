@@ -17,5 +17,6 @@ assert.ok(runtime.includes("herbRespawnAt.clear()"),"starting a new game clears 
 assert.ok(runtime.includes('pending.add("herb",herbNode.yield)'),"herb gathering adds items transactionally");
 assert.ok(runtime.includes("now+herbNode.respawnSeconds*1000"),"herbs receive a respawn deadline");
 assert.ok(runtime.includes("now>=(herbRespawnAt.get(node.targetId)??0)"),"herbs become interactable after regrowth");
+assert.ok(runtime.includes("const now=Date.now();\n    const herbTarget=regularTarget===0?"),"availability checks use the same wall-clock time base as persisted respawn deadlines");
 assert.ok(runtime.includes('herbTargetActive?"Gather herb"'),"herb interaction is distinct from other targets");
 console.log("WILDRUNE herb gathering and respawn contract passed.");
