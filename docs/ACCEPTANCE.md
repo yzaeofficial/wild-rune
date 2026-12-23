@@ -1,0 +1,226 @@
+# WILDRUNE v1 Acceptance Ledger
+
+One line per requested checklist item. Status is evidence-based; a prototype or static assertion alone is not full acceptance.
+
+Status key: **Done with evidence**, **In progress**, **Not started**, **Pending owner approval**, **Blocked**, **Deferred**.
+
+## 1 Foundation
+- 1.1 repo inventory and docs — **Done with evidence**; Repo/branch inventory and project docs verified from GitHub branch/tree and docs; current branch HEAD is recorded in STATUS.md.
+- 1.2 C++20 core — **Done with evidence**; Native C++20 build and CTest passed in build #416.
+- 1.3 WASM build — **Done with evidence**; Emscripten/WASM configure and build passed in build #416.
+- 1.4 TypeScript integration — **Done with evidence**; Strict TypeScript compile passed in build #416.
+- 1.5 Babylon rendering — **Done with evidence**; Babylon bundle and scene/runtime contracts passed in build #416.
+- 1.6 WASM↔browser messaging — **Done with evidence**; WASM v2 browser adapter and gameplay smoke passed in build #416.
+- 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
+- 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
+- 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
+- 1.10 automated build and CI checks — **Done with evidence**; Automated CI workflow executed through all build/test steps in build #416; final asset gate correctly stopped release artifact upload.
+- 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
+
+## 2 Character
+- 2.1 male model — **Blocked**; Diagnostic base meshes exist, but final authored GLB, required animations, runtime validation and owner approval are absent.
+- 2.2 female model — **Blocked**; Diagnostic base meshes exist, but final authored GLB, required animations, runtime validation and owner approval are absent.
+- 2.3 body and proportions — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.4 skin color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.5 hairstyle — **In progress**; previous MPFB2 inspection cycles did not produce approvable current sheets. Reopened under the required character-method switch; no current visual evidence or owner approval.
+- 2.6 hair color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.7 face — **In progress**; separate eye geometry/material contracts exist, but current close-up visual acceptance is absent. Reopened under the required character-method switch; no owner approval.
+- 2.8 clothing — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.9 pants — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.10 shoes — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
+- 2.11 preview — **In progress**; Diagnostic previews exist, but approved in-game model preview is unfinished.
+- 2.12 customization UI — **In progress**; Character selection/appearance controls exist; full live-preview/options flow is unfinished.
+- 2.13 model loading — **In progress**; Diagnostic model pipeline exists; production GLB loader integration is unfinished.
+
+
+## 3 Controls and animation
+- 3.1 third-person movement — **In progress**; Third-person controls exist in the Grove prototype; complete acceptance and visual evidence are pending.
+- 3.2 walk — **Not started**; no acceptance evidence recorded yet.
+- 3.3 run — **Not started**; no acceptance evidence recorded yet.
+- 3.4 jump — **Not started**; no acceptance evidence recorded yet.
+- 3.5 idle — **Not started**; no acceptance evidence recorded yet.
+- 3.6 animation blending — **Not started**; no acceptance evidence recorded yet.
+- 3.7 camera follow — **Not started**; no acceptance evidence recorded yet.
+- 3.8 camera rotation — **Not started**; no acceptance evidence recorded yet.
+
+
+- 3.11 ground detection — **Done with evidence**; Region terrain vertices match ground-height queries and player Y tracks ground plus jump height in build #430; `tests/ground_detection.mjs`.
+- 3.12 interaction controls — **Done with evidence**; Contextual target selection, accessible action labels, puzzle-panel input suspension and puzzle dismissal passed in build #435; `tests/runtime_progression_contract.mjs`.
+- 3.13 keyboard and mouse (lowest priority) — **Done with evidence**; WASD/arrow movement, normalized diagonals, Space jump, Shift sprint, mouse orbit and wheel zoom passed in build #435; `tests/keyboard_mouse.mjs`.
+- 3.14 mobile touch — **In progress**; bounded joystick normalization, dead zone and pointer capture/cancel are covered by `tests/touch_controls.mjs`; latest CI evidence is pending. Owner phone pass is untested.
+- 3.15 remapping and sensitivity — **In progress**; WASD/arrow preset switching and Low/Standard/High camera sensitivity persist locally; settings tests passed in build #437, but screenshots on current HEAD are pending.
+
+## 4 World
+- 4.1 The Veiled Grove — **In progress**; Veiled Grove prototype exists; end-to-end browser acceptance is pending.
+
+
+- 4.4 terrain — **Not started**; no acceptance evidence recorded yet.
+- 4.5 trees and vegetation — **Not started**; no acceptance evidence recorded yet.
+- 4.6 rocks and props — **Not started**; no acceptance evidence recorded yet.
+- 4.7 rivers and water — **Not started**; no acceptance evidence recorded yet.
+- 4.8 paths — **Not started**; no acceptance evidence recorded yet.
+- 4.9 ruins — **Not started**; no acceptance evidence recorded yet.
+- 4.10 day/night — **Not started**; no acceptance evidence recorded yet.
+- 4.11 weather — **Not started**; no acceptance evidence recorded yet.
+- 4.12 lighting — **Not started**; no acceptance evidence recorded yet.
+- 4.13 world bounds — **Not started**; no acceptance evidence recorded yet.
+- 4.14 zone transitions — **Not started**; no acceptance evidence recorded yet.
+- 4.15 hidden locations — **Not started**; no acceptance evidence recorded yet.
+
+## 5 Gathering
+- 5.1 resource system — **In progress**; Gathering/resource logic exists in the prototype; complete persistence/respawn acceptance is pending.
+- 5.2 wood — **Not started**; no acceptance evidence recorded yet.
+- 5.3 stone — **Not started**; no acceptance evidence recorded yet.
+- 5.4 plants and herbs — **Not started**; no acceptance evidence recorded yet.
+- 5.5 respawn — **Not started**; no acceptance evidence recorded yet.
+- 5.6 interaction detection — **Not started**; no acceptance evidence recorded yet.
+- 5.7 prompts — **Not started**; no acceptance evidence recorded yet.
+- 5.8 gathering animations — **Not started**; no acceptance evidence recorded yet.
+- 5.9 collection feedback — **Not started**; no acceptance evidence recorded yet.
+- 5.10 resource storage — **Not started**; no acceptance evidence recorded yet.
+
+## 6 Inventory and crafting
+- 6.1 inventory — **In progress**; Inventory foundation exists; complete crafting loop is unfinished.
+- 6.2 item definitions — **Not started**; no acceptance evidence recorded yet.
+- 6.3 icons and descriptions — **Not started**; no acceptance evidence recorded yet.
+- 6.4 slots — **Not started**; no acceptance evidence recorded yet.
+- 6.5 stacking — **Not started**; no acceptance evidence recorded yet.
+- 6.6 limits — **Not started**; no acceptance evidence recorded yet.
+- 6.7 transfer — **Not started**; no acceptance evidence recorded yet.
+- 6.8 removal — **Not started**; no acceptance evidence recorded yet.
+- 6.9 recipes — **Not started**; no acceptance evidence recorded yet.
+- 6.10 crafting UI — **Not started**; no acceptance evidence recorded yet.
+- 6.11 requirements — **Not started**; no acceptance evidence recorded yet.
+- 6.12 output — **Not started**; no acceptance evidence recorded yet.
+- 6.13 crafting stations — **Not started**; no acceptance evidence recorded yet.
+- 6.14 save inventory — **Not started**; no acceptance evidence recorded yet.
+
+## 7 Creatures (light)
+- 7.1 models — **Not started**; no acceptance evidence recorded yet.
+- 7.2 animations — **Not started**; no acceptance evidence recorded yet.
+- 7.3 movement — **Not started**; no acceptance evidence recorded yet.
+- 7.4 behavior — **Not started**; no acceptance evidence recorded yet.
+- 7.5 detection — **Not started**; no acceptance evidence recorded yet.
+- 7.6 encounter triggers — **Not started**; no acceptance evidence recorded yet.
+- 7.7 basic encounter mechanics — **Not started**; no acceptance evidence recorded yet.
+- 7.8 rewards — **Not started**; no acceptance evidence recorded yet.
+- 7.9 spawning — **Not started**; no acceptance evidence recorded yet.
+- 7.10 despawning — **Not started**; no acceptance evidence recorded yet.
+
+## 8 Runestones
+- 8.1 models — **Not started**; no acceptance evidence recorded yet.
+- 8.2 locations — **Not started**; no acceptance evidence recorded yet.
+- 8.3 interaction — **Not started**; no acceptance evidence recorded yet.
+- 8.4 restoration requirements — **Not started**; no acceptance evidence recorded yet.
+- 8.5 resource requirements — **Not started**; no acceptance evidence recorded yet.
+- 8.6 restoration animation — **Not started**; no acceptance evidence recorded yet.
+- 8.7 restoration effects — **Not started**; no acceptance evidence recorded yet.
+- 8.8 progression — **In progress**; WorldCore progression/restoration contracts pass in build #416; browser runtime integration is incomplete.
+- 8.9 zone unlocks — **Not started**; no acceptance evidence recorded yet.
+- 8.10 rewards — **Not started**; no acceptance evidence recorded yet.
+- 8.11 save progress — **Not started**; no acceptance evidence recorded yet.
+
+## 9 NPCs, dialogue, quests
+- 9.1 NPC models — **Not started**; no acceptance evidence recorded yet.
+- 9.2 NPC animations — **Not started**; no acceptance evidence recorded yet.
+- 9.3 placement — **Not started**; no acceptance evidence recorded yet.
+- 9.4 interaction — **Not started**; no acceptance evidence recorded yet.
+- 9.5 dialogue system — **Not started**; no acceptance evidence recorded yet.
+- 9.6 dialogue UI — **Not started**; no acceptance evidence recorded yet.
+- 9.7 quest definitions — **Not started**; no acceptance evidence recorded yet.
+- 9.8 acceptance — **Not started**; no acceptance evidence recorded yet.
+- 9.9 objectives — **Not started**; no acceptance evidence recorded yet.
+- 9.10 tracking — **Not started**; no acceptance evidence recorded yet.
+- 9.11 completion — **Not started**; no acceptance evidence recorded yet.
+- 9.12 rewards — **Not started**; no acceptance evidence recorded yet.
+- 9.13 quest saving — **Not started**; no acceptance evidence recorded yet.
+
+## 10 Progression and rewards
+- 10.1 experience — **Not started**; no acceptance evidence recorded yet.
+- 10.2 levels — **Not started**; no acceptance evidence recorded yet.
+- 10.3 progression rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.4 currency — **Not started**; no acceptance evidence recorded yet.
+- 10.5 cosmetic unlocks — **Not started**; no acceptance evidence recorded yet.
+- 10.6 clothing rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.7 exploration rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.8 quest rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.9 event rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.10 reward tracking — **Not started**; no acceptance evidence recorded yet.
+
+## 11 UI
+- 11.1 main menu — **Done with evidence**; Main menu actions contract passed in build #416.
+- 11.2 new game — **Done with evidence**; New Game action/reset contract passed in build #416.
+- 11.3 continue — **Done with evidence**; Continue save-gating contract passed in build #416.
+- 11.4 character creation — **In progress**; Character creation entry exists; final model and save integration are unfinished.
+- 11.5 customization screen — **Not started**; no acceptance evidence recorded yet.
+- 11.6 HUD — **Not started**; no acceptance evidence recorded yet.
+- 11.7 health/status (if applicable) — **Not started**; no acceptance evidence recorded yet.
+- 11.8 inventory — **Not started**; no acceptance evidence recorded yet.
+- 11.9 crafting — **Not started**; no acceptance evidence recorded yet.
+- 11.10 quest journal — **Not started**; no acceptance evidence recorded yet.
+- 11.11 map — **Not started**; no acceptance evidence recorded yet.
+- 11.12 settings — **In progress**; Settings controls exist; complete controls/text-size/audio/accessibility acceptance is pending.
+- 11.13 pause menu — **In progress**; Pause menu exists; phone pause/resume evidence is pending.
+- 11.14 save/load UI — **Not started**; no acceptance evidence recorded yet.
+- 11.15 notifications and prompts — **Not started**; no acceptance evidence recorded yet.
+
+## 12 Audio and VFX
+- 12.1 music — **Not started**; no acceptance evidence recorded yet.
+- 12.2 ambience — **Not started**; no acceptance evidence recorded yet.
+- 12.3 footsteps — **Not started**; no acceptance evidence recorded yet.
+- 12.4 gathering sounds — **Not started**; no acceptance evidence recorded yet.
+- 12.5 crafting sounds — **Not started**; no acceptance evidence recorded yet.
+- 12.6 interaction sounds — **Not started**; no acceptance evidence recorded yet.
+- 12.7 creature sounds — **Not started**; no acceptance evidence recorded yet.
+- 12.8 runestone sounds — **Not started**; no acceptance evidence recorded yet.
+- 12.9 particles — **Not started**; no acceptance evidence recorded yet.
+- 12.10 environmental effects — **Not started**; no acceptance evidence recorded yet.
+- 12.11 lighting polish — **Not started**; no acceptance evidence recorded yet.
+- 12.12 animation polish — **Not started**; no acceptance evidence recorded yet.
+
+## 13 Save system
+- 13.1 player info — **Not started**; no acceptance evidence recorded yet.
+- 13.2 character — **Not started**; no acceptance evidence recorded yet.
+- 13.3 inventory — **Not started**; no acceptance evidence recorded yet.
+- 13.4 quests — **Not started**; no acceptance evidence recorded yet.
+- 13.5 runestones — **Not started**; no acceptance evidence recorded yet.
+- 13.6 unlocked zones — **Not started**; no acceptance evidence recorded yet.
+- 13.7 progression — **Not started**; no acceptance evidence recorded yet.
+- 13.8 autosave — **Not started**; no acceptance evidence recorded yet.
+- 13.9 manual save — **Not started**; no acceptance evidence recorded yet.
+- 13.10 loading and recovery — **In progress**; WASM save round-trips and corrupt-import rejection pass in build #416; full browser recovery flow remains incomplete.
+- 13.11 validation — **In progress**; Core save validation/corruption checks pass in build #416; full v1 browser schema validation remains incomplete.
+- 13.12 corrupted saves — **Not started**; no acceptance evidence recorded yet.
+
+## 14 Performance and QA
+- 14.1 models — **Not started**; no acceptance evidence recorded yet.
+- 14.2 textures — **Not started**; no acceptance evidence recorded yet.
+- 14.3 draw calls — **Not started**; no acceptance evidence recorded yet.
+- 14.4 LOD — **Not started**; no acceptance evidence recorded yet.
+- 14.5 asset loading — **Not started**; no acceptance evidence recorded yet.
+- 14.6 memory — **Not started**; no acceptance evidence recorded yet.
+- 14.7 desktop browsers (headless CI only) — **Not started**; no acceptance evidence recorded yet.
+- 14.8 mobile browsers — **Not started**; no acceptance evidence recorded yet.
+- 14.9 touch controls — **Not started**; no acceptance evidence recorded yet.
+- 14.10 character tests — **Not started**; no acceptance evidence recorded yet.
+- 14.11 inventory and crafting tests — **Not started**; no acceptance evidence recorded yet.
+- 14.12 quest and reward tests — **Not started**; no acceptance evidence recorded yet.
+- 14.13 save/load tests — **Not started**; no acceptance evidence recorded yet.
+- 14.14 zone transition tests — **Not started**; no acceptance evidence recorded yet.
+- 14.15 gameplay bugs — **Not started**; no acceptance evidence recorded yet.
+- 14.16 accessibility — **In progress**; reduced-motion setting and 44×44 px minimum HUD/close button CSS are implemented; browser-measured visible touch-target and 4.5:1 core text contrast checks await CI #446.
+- 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; automated test and 720×1576 screenshot await CI #444.
+
+## 15 Release
+- 15.1 final build — **Not started**; no acceptance evidence recorded yet.
+- 15.2 automated tests — **Not started**; no acceptance evidence recorded yet.
+- 15.3 production build validation — **Not started**; no acceptance evidence recorded yet.
+- 15.4 license verification — **Not started**; no acceptance evidence recorded yet.
+- 15.5 core systems verification — **Not started**; no acceptance evidence recorded yet.
+- 15.6 milestone previews — **Not started**; no acceptance evidence recorded yet.
+- 15.7 test deployed versions — **Not started**; no acceptance evidence recorded yet.
+- 15.8 deployment fixes — **Not started**; no acceptance evidence recorded yet.
+- 15.9 release prep — **Not started**; no acceptance evidence recorded yet.
+- 15.10 production approval (STOP) — **Pending owner approval**; Stop point after 15.9; do not request production approval until all earlier items are Done or Deferred.
+- 15.11 publish after approval — **Pending owner approval**; only after explicit publish approval; never merge to `main`.
+- 15.12 post-release verification — **Pending owner approval**; only after 15.11 is explicitly authorized and performed.

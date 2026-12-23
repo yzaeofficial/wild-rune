@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#18251f">
+  <meta name="description" content="WILDRUNE: explore the Veiled Grove in a third-person fantasy adventure.">
+  <title>WILDRUNE | The Veiled Grove</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game-canvas" aria-label="WILDRUNE 3D game world"></canvas>
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-symbol">ᚱ</span>
+        <div><span class="eyebrow">THE VEILED GROVE</span><strong>WILDRUNE</strong></div>
+      </div>
+      <div class="hud-right">
+        <div class="fps" id="fps-readout">-- FPS</div>
+        <div class="resources">
+          <span aria-label="Wood"><i class="wood-dot" aria-hidden="true"></i><b id="wood-count">0</b><span class="sr-only"> wood</span></span>
+          <span aria-label="Stone"><i class="stone-dot" aria-hidden="true"></i><b id="stone-count">0</b><span class="sr-only"> stone</span></span>
+        </div>
+        <button class="icon-button pack-button" id="inventory-button" type="button" aria-label="Open inventory" aria-expanded="false">PACK</button>
+        <button class="icon-button" id="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
+      </div>
+    </header>
+    <section class="objective">
+      <span class="eyebrow">CURRENT JOURNEY</span>
+      <h1 id="objective-title">A quiet light waits beyond the trees.</h1>
+      <p id="objective-copy">Gather one wood and two stones. Read the glyph console, then restore the runestone.</p>
+      <div class="objective-guidance">
+        <span class="objective-compass" aria-hidden="true"><i id="objective-compass-arrow"></i></span>
+        <span><small>NEXT DESTINATION</small><b id="objective-distance">-- m</b></span>
+      </div>
+    </section>
+    <section class="loading-layer" id="loading-layer" aria-live="polite" aria-label="Loading WILDRUNE">
+      <div class="loading-card">
+        <span class="eyebrow">PREPARING THE JOURNEY</span>
+        <strong>WILDRUNE</strong>
+        <p id="loading-status">Starting the world…</p>
+        <div class="loading-track" role="progressbar" aria-label="World loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loading-progress">
+          <span id="loading-bar"></span>
+        </div>
+      </div>
+    </section>
+    <div class="runtime-state" id="runtime-state">Loading 3D world…</div>
+    <aside class="performance-overlay" id="performance-overlay" aria-label="Performance diagnostics" aria-live="polite" hidden>
+      <strong>PERFORMANCE</strong>
+      <span>FPS <b id="performance-fps">--</b></span>
+      <span>Frame p50 <b id="performance-p50">-- ms</b></span>
+      <span>Frame p95 <b id="performance-p95">-- ms</b></span>
+      <span>JS heap <b id="performance-memory">Unavailable</b></span>
+    </aside>
+    <div class="toast" id="status-message" role="status" aria-live="polite"></div>
+    <section class="main-menu-layer" id="main-menu-layer" aria-labelledby="main-menu-title">
+      <div class="main-menu-card">
+        <span class="eyebrow">A QUIET WORLD, WAITING</span>
+        <h1 id="main-menu-title">WILDRUNE</h1>
+        <p>Follow the old paths. Restore the runestones. Let the wild places remember.</p>
+        <button class="secondary-button" id="menu-character" type="button">Create Character</button>
+        <button class="primary-button" id="menu-new-game" type="button">New Game</button>
+        <button class="secondary-button" id="menu-continue" type="button" disabled>Continue</button>
+        <button class="secondary-button" id="menu-settings" type="button">Settings</button>
+        <button class="secondary-button" id="menu-credits" type="button">Credits</button>
+      </div>
+    </section>
+    <section class="main-menu-layer" id="menu-settings-layer" hidden aria-labelledby="menu-settings-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">PREFERENCES</span>
+        <h2 id="menu-settings-title">Settings</h2>
+        <button class="secondary-button" id="menu-graphics-button" type="button">Graphics: Balanced</button>
+        <button class="secondary-button" id="menu-audio-button" type="button" aria-pressed="true">Audio: On</button>
+        <button class="secondary-button" id="menu-text-size-button" type="button">Text size: Standard</button>
+        <button class="secondary-button" id="menu-contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
+        <button class="secondary-button" id="menu-reduced-motion-button" type="button" aria-pressed="false">Reduced motion: Off</button>
+        <button class="secondary-button" id="menu-camera-sensitivity-button" type="button">Camera sensitivity: Standard</button>
+        <button class="secondary-button" id="menu-keyboard-layout-button" type="button">Keyboard layout: WASD</button>
+        <button class="secondary-button" id="menu-debug-overlay-button" type="button" aria-pressed="false">Performance overlay: Off</button>
+        <button class="primary-button" id="menu-settings-back" type="button">Back</button>
+      </div>
+    </section>
+    <section class="main-menu-layer" id="menu-credits-layer" hidden aria-labelledby="menu-credits-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">THE PEOPLE AND TOOLS BEHIND THE JOURNEY</span>
+        <h2 id="menu-credits-title">Credits</h2>
+        <p>WILDRUNE is an independent fantasy exploration game, built with Babylon.js, C++20 and WebAssembly.</p>
+        <h3>Tools and asset sources</h3>
+        <ul class="credits-list">
+          <li>Babylon.js runtime</li>
+          <li>MakeHuman System Assets (CC0)</li>
+          <li>Hair 01 and Shirts 01 asset packs (CC0)</li>
+          <li>Pants 03 and Shoes 02 asset packs (CC-BY)</li>
+        </ul>
+        <a class="credits-link" href="https://github.com/yzaeofficial/wild-rune/blob/feature/v1-completion/docs/ATTRIBUTIONS.md" target="_blank" rel="noreferrer">Full credits and license notices</a>
+        <button class="primary-button" id="menu-credits-back" type="button">Back</button>
+      </div>
+    </section>
+    <section class="main-menu-layer character-creation-layer" id="character-creation-layer" hidden aria-labelledby="character-creation-title">
+      <div class="main-menu-card menu-subcard">
+        <span class="eyebrow">YOUR TRAVELER</span>
+        <h2 id="character-creation-title">Character creation</h2>
+        <p>Choose a character and adjust the appearance. The model preview remains visible behind this panel.</p>
+        <button class="secondary-button" id="creation-character-button" type="button">Character: Male</button>
+        <button class="secondary-button" id="creation-skin-button" type="button">Skin tone: Natural</button>
+        <button class="secondary-button" id="creation-hair-button" type="button">Hair color: Dark</button>
+        <button class="secondary-button" id="creation-style-button" type="button">Hair style: 1</button>
+        <button class="primary-button" id="creation-done-button" type="button">Done</button>
+      </div>
+    </section>
+    <div class="controls">
+      <div class="joystick-wrap">
+        <div class="joystick" id="joystick" aria-label="Movement joystick">
+          <div class="joystick-ring"></div>
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <span class="control-label">MOVE</span>
+      </div>
+      <div class="action-controls">
+        <button class="action-button interact" id="interact-button" type="button" aria-label="Interact" hidden>✧</button>
+        <div class="action-row">
+          <button class="action-button" id="sprint-button" type="button" aria-label="Sprint">ϟ</button>
+          <button class="action-button jump" id="jump-button" type="button" aria-label="Jump">↑</button>
+        </div>
+      </div>
+    </div>
+    <section class="inventory-layer" id="inventory-layer" hidden aria-labelledby="inventory-title">
+      <div class="inventory-card" role="dialog" aria-modal="true">
+        <div class="inventory-heading">
+          <div><span class="eyebrow">TRAVELER'S PACK</span><h2 id="inventory-title">Inventory</h2></div>
+          <button class="inventory-close" id="close-inventory-button" type="button" aria-label="Close inventory">×</button>
+        </div>
+        <div class="inventory-items">
+          <div class="inventory-item"><span class="inventory-item-icon wood-icon" aria-hidden="true"></span><div><strong>Wood</strong><small>Gathered material</small></div><b id="inventory-wood-count">0</b></div>
+          <div class="inventory-item"><span class="inventory-item-icon stone-icon" aria-hidden="true"></span><div><strong>Stone</strong><small>Gathered material</small></div><b id="inventory-stone-count">0</b></div>
+        </div>
+        <div class="inventory-progress">
+          <span class="eyebrow">GROVE PROGRESS</span>
+          <p id="inventory-puzzle-status">Glyph console: undiscovered</p>
+          <p id="inventory-runestone-status">Runestone: dormant</p>
+        </div>
+        <button class="primary-button" id="inventory-done-button" type="button">Return to journey</button>
+      </div>
+    </section>
+    <section class="story-layer" id="region-transition-layer" hidden>
+      <div class="story-card">
+        <span class="eyebrow">A NEW REGION</span>
+        <h2 id="region-transition-title">Forgotten Hollow</h2>
+        <p id="region-transition-copy">A new region awaits discovery.</p>
+        <button class="primary-button" id="region-transition-continue" type="button">Enter region</button>
+      </div>
+    </section>
+    <section class="story-layer" id="completion-layer" hidden>
+      <div class="story-card">
+        <span class="eyebrow">THE WORLD RESTORED</span>
+        <h2>Journey complete</h2>
+        <p>The three runestones are restored. The quiet light has returned to every region.</p>
+        <button class="primary-button" id="completion-credits-button" type="button">View credits</button>
+        <button class="secondary-button" id="completion-menu-button" type="button">Return to title</button>
+      </div>
+    </section>
+    <section class="puzzle-layer" id="puzzle-layer" hidden>
+      <div class="puzzle-card">
+        <span class="eyebrow">ANCIENT GLYPH CONSOLE</span>
+        <h2 id="puzzle-title">Remember the sequence</h2>
+        <p id="puzzle-clue">The old verse reads: “The river greets the dawn; the mountain keeps its light.” River means wave, dawn means sun, and mountain means stone.</p>
+        <div class="glyph-row" id="glyph-row">
+          <button type="button" data-glyph="0" aria-label="Sun glyph">☼</button>
+          <button type="button" data-glyph="1" aria-label="Wave glyph">⌁</button>
+          <button type="button" data-glyph="2" aria-label="Stone glyph">◇</button>
+        </div>
+        <div id="glyph-status">Glyph 1 of 3</div>
+        <button class="secondary-button" id="close-puzzle-button" type="button">Close console</button>
+      </div>
+    </section>
+    <section class="pause-layer" id="pause-layer" hidden>
+      <div class="pause-card">
+        <span class="eyebrow">TAKE YOUR TIME</span>
+        <h2>Journey paused</h2>
+        <p>Your progress is saved on this device.</p>
+        <button class="primary-button" id="resume-button" type="button">Resume journey</button>
+        <button class="secondary-button" id="restart-button" type="button">Restart grove</button>
+        <button class="secondary-button" id="graphics-button" type="button">Graphics: Balanced</button>
+        <button class="secondary-button" id="audio-button" type="button" aria-pressed="true">Audio: On</button>
+        <button class="secondary-button" id="text-size-button" type="button">Text size: Standard</button>
+        <button class="secondary-button" id="contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
+        <button class="secondary-button" id="reduced-motion-button" type="button" aria-pressed="false">Reduced motion: Off</button>
+        <button class="secondary-button" id="camera-sensitivity-button" type="button">Camera sensitivity: Standard</button>
+        <button class="secondary-button" id="keyboard-layout-button" type="button">Keyboard layout: WASD</button>
+        <button class="secondary-button" id="debug-overlay-button" type="button" aria-pressed="false">Performance overlay: Off</button>
+        <button class="secondary-button" id="character-button" type="button">Character: Male</button>
+        <button class="secondary-button" id="skin-button" type="button">Skin tone: Natural</button>
+        <button class="secondary-button" id="hair-button" type="button">Hair color: Dark</button>
+        <button class="secondary-button" id="hair-style-button" type="button">Hair style: 1</button>
+      </div>
+    </section>
+  </main>
+  <div class="orientation-overlay" id="orientation-overlay" role="status" aria-live="polite"><span class="rotate-symbol" aria-hidden="true">↻</span><strong>Rotate your device</strong><span>WILDRUNE is designed for landscape play.</span></div>
+  <script>
+    document.addEventListener("pointerdown", async function requestLandscape() {
+      try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch {}
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); } catch {}
+    }, { once: true, capture: true });
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
