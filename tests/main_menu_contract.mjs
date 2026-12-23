@@ -15,7 +15,8 @@ for (const action of [
 ]) assert.ok(runtime.includes(action), "menu action is wired: "+action);
 assert.ok(runtime.includes("hasValidSave = load()"), "Continue availability follows validated save loading");
 assert.ok(runtime.includes("ui.menuContinue.disabled = !hasValidSave"), "Continue is disabled without a valid save");
-assert.ok(runtime.includes("mainMenuOpen = true"), "game opens at the main menu");
+assert.ok(runtime.includes("let mainMenuOpen = !launchDirectly") && runtime.includes("START_AFTER_RELOAD_KEY"), "game opens at the main menu unless a deliberate restart is resuming directly.");
+assert.ok(runtime.includes("window.location.reload()") && runtime.includes("world.reset()"), "New Game and Restart rebuild the Grove after unloading its previous scene.");
 assert.ok(runtime.includes("resetRestorationVisuals()"), "New Game resets restored grove visuals");
 assert.ok(html.includes("Pants 03 and Shoes 02 asset packs (CC-BY)"), "credits disclose CC-BY asset packs");
 assert.ok(html.includes("docs/ATTRIBUTIONS.md"), "credits link to complete license notices");

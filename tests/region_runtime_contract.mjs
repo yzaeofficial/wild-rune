@@ -19,4 +19,5 @@ for(const source of [
 assert.ok(html.includes('id="puzzle-title"')&&html.includes('id="puzzle-clue"')&&html.includes('id="glyph-row"'));
 assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))")&&styles.includes("max-height:34vh"));
 assert.ok(runtime.includes("scene.fogColor.copyFrom(groveFogColor)") && runtime.includes("ui.closePuzzle.addEventListener") && runtime.includes('activateRegion("veiled-grove")'), "Restart and puzzle dismissal must restore a consistent region UI and scene.");
+assert.ok(runtime.includes("disposeGroveWorld()") && runtime.includes("groveWorldDisposed") && runtime.includes("shadows.dispose()"), "Leaving Grove must unload its meshes, lights, materials and shadow resources.");
 console.log("WILDRUNE region runtime contract passed: switching, saved visual state, transitions, three puzzle types and compact mobile controls.");
