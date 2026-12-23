@@ -90,6 +90,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/world_runtime_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-runtime-test.mjs
           node build/world-runtime-test.mjs
 
+      - name: Test browser save backup and corruption recovery
+        run: |
+          ./node_modules/.bin/esbuild tests/world_save_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-save-test.mjs
+          node build/world-save-test.mjs
+
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
           mkdir -p build/site build/legacy
