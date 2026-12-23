@@ -85,6 +85,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/region_scene_manager.mjs --bundle --platform=node --format=esm --outfile=build/region-scene-manager-test.mjs
           node build/region-scene-manager-test.mjs
 
+      - name: Test WorldCore v2 browser adapter
+        run: |
+          ./node_modules/.bin/esbuild tests/world_runtime_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-runtime-test.mjs
+          node build/world-runtime-test.mjs
+
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
           mkdir -p build/site build/legacy
