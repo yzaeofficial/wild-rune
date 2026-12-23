@@ -26,6 +26,7 @@ import createWildRuneModule from "./wildrune.js";
 import { createDevCharacter, type DevCharacterController } from "./devCharacter";
 import { REGION_BY_ID } from "./regions";
 import { WorldRuntime } from "./worldRuntime";
+import { RegionSceneManager } from "./regionSceneManager";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -97,6 +98,9 @@ const ui = {
   sprint: required<HTMLButtonElement>("sprint-button"),
   puzzle: required<HTMLElement>("puzzle-layer"),
   glyphStatus: required<HTMLElement>("glyph-status"),
+  puzzleTitle: required<HTMLElement>("puzzle-title"),
+  puzzleClue: required<HTMLElement>("puzzle-clue"),
+  glyphRow: required<HTMLElement>("glyph-row"),
   closePuzzle: required<HTMLButtonElement>("close-puzzle-button"),
   message: required<HTMLElement>("status-message"),
   fps: required<HTMLElement>("fps-readout"),
@@ -162,6 +166,8 @@ async function boot(): Promise<void> {
 
 
   const scene = new Scene(engine);
+  const regionSceneManager = new RegionSceneManager(scene);
+  let activeRegionDefinition = ACTIVE_REGION;
   setLoadingStage("Creating the world scene…", 38);
   scene.clearColor = new Color4(0.12, 0.18, 0.15, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
@@ -290,7 +296,7 @@ async function boot(): Promise<void> {
 
         const resonance = audioContext.createOscillator();
         resonance.type = "sine";
-        resonance.frequency.value = ACTIVE_REGION.ambience.resonanceHz;
+        resonance.frequency.value = activeRegionDefinition.ambience.resonanceHz;
         const resonanceGain = audioContext.createGain();
         resonanceGain.gain.value = 0.0025;
         resonance.connect(resonanceGain);
@@ -387,7 +393,8 @@ async function boot(): Promise<void> {
   runeGlow.emissiveColor = new Color3(0.12, 0.65, 0.52);
 
   function terrainHeight(x:number,z:number):number {
-    const profile = ACTIVE_REGION.terrain.height;
+    if(regionSceneManager.current)return regionSceneManager.current.terrainHeight(x,z);
+    const profile = activeRegionDefinition.terrain.height;
     const broad = Math.sin(x * profile.broadX + z * profile.broadZ) *
       Math.cos(z * profile.ridgeFrequency * 1.4) * profile.broadAmplitude;
     const ridge = Math.sin((x - z) * profile.ridgeFrequency) * profile.ridgeAmplitude;
@@ -713,6 +720,13 @@ async function boot(): Promise<void> {
 
   // Load one complete, authored WILDRUNE character asset. The old traveler
   // assembly is retired; there is deliberately no primitive or legacy fallback.
+  const groveWorldMeshes = [...scene.meshes];
+  const groveWorldLights = [...scene.lights];
+  function setGroveWorldVisible(visible:boolean):void {
+    groveWorldMeshes.forEach(mesh=>mesh.setEnabled(visible));
+    groveWorldLights.forEach(light=>light.setEnabled(visible));
+  }
+
   const player = new TransformNode("wildrune player root", scene);
   type CharacterImport = Awaited<ReturnType<typeof SceneLoader.ImportMeshAsync>>;
   let characterMeshes: CharacterImport["meshes"] = [];
@@ -1010,8 +1024,39 @@ async function boot(): Promise<void> {
   lastSavedX=world.status.x;
   lastSavedZ=world.status.z;
 
-    function canMoveTo(x:number,z:number):boolean {
-    if (x < -10 || x > 10 || z < -10 || z > 10) return false;
+    function syncRegionSceneVisuals():void {
+    const handle=regionSceneManager.current;
+    if(!handle)return;
+    const status=world.status;
+    activeRegionDefinition.resourceNodes.forEach((node,index)=>{
+      handle.resourceMeshes.get(node.targetId)?.setEnabled((status.collectedMask&(1<<index))===0);
+    });
+    activeRegionDefinition.discoveries.forEach((node,index)=>{
+      handle.discoveryMeshes.get(node.targetId)?.setEnabled((status.discoveryMask&(1<<index))===0);
+    });
+    handle.setRestored(status.runestoneRestored);
+    handle.setRouteOpen(status.runestoneRestored);
+  }
+
+  function activateRegion(regionId:typeof ACTIVE_REGION.id):void {
+    activeRegionDefinition=REGION_BY_ID[regionId];
+    if(regionId==="veiled-grove"){
+      regionSceneManager.dispose();
+      setGroveWorldVisible(true);
+    }else{
+      setGroveWorldVisible(false);
+      regionSceneManager.activate(regionId);
+      syncRegionSceneVisuals();
+    }
+    const state=world.status;
+    player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
+  }
+
+  activateRegion(world.status.regionId);
+
+  function canMoveTo(x:number,z:number):boolean {
+    if (x < -activeRegionDefinition.terrain.width/2+1 || x > activeRegionDefinition.terrain.width/2-1 || z < -activeRegionDefinition.terrain.depth/2+1 || z > activeRegionDefinition.terrain.depth/2-1) return false;
+    if(activeRegionDefinition.id!=="veiled-grove")return true;
     return !obstacles.some(o => {
       const dx=x-o.x, dz=z-o.z;
       return dx*dx+dz*dz < o.radius*o.radius;
@@ -1019,102 +1064,74 @@ async function boot(): Promise<void> {
   }
 
   function updateHud():void {
-    ui.wood.textContent = String(world.status.wood);
-    ui.stone.textContent = String(world.status.stone);
-    const restored = world.status.runestoneRestored;
-    const solved = world.status.puzzleSolved;
-    ui.objective.textContent = restored ? "The grove remembers its light." :
-      solved ? "The glyphs have answered." : "A quiet light waits beyond the trees.";
-    const wood = world.status.wood;
-    const stone = world.status.stone;
-    const hasMaterials = wood >= 1 && stone >= 2;
-    const puzzleStarted = world.status.puzzleStarted;
-    const playerX = world.status.x;
-    const playerZ = world.status.z;
-    const collected = world.status.collectedMask;
-    let destinationX = 4.5;
-    let destinationZ = -0.5;
-    if (restored) {
-      destinationX = 8.5;
-      destinationZ = -7.2;
-    } else if (solved) {
-      destinationX = 8;
-      destinationZ = -3;
-    } else if (!hasMaterials) {
-      if (wood < 1 && (collected & 1) === 0) {
-        destinationX = -4.5;
-        destinationZ = 5.5;
-      } else {
-        const remainingStoneNodes = [
-          {id:2,x:-1.5,z:2.5},
-          {id:3,x:1.5,z:0.5}
-        ].filter(node => (collected & (1 << (node.id - 1))) === 0);
-        const nearestStone = remainingStoneNodes.sort((a,b) =>
-          Math.hypot(a.x-playerX,a.z-playerZ)-Math.hypot(b.x-playerX,b.z-playerZ)
-        )[0];
-        if (nearestStone) {
-          destinationX = nearestStone.x;
-          destinationZ = nearestStone.z;
-        }
+    const state=world.status;
+    const region=activeRegionDefinition;
+    const wood=state.wood,stone=state.stone;
+    const materialsReady=wood>=region.runestone.materialRequirements.wood&&stone>=region.runestone.materialRequirements.stone;
+    const discoveriesFound=region.discoveries.reduce((n,_d,index)=>n+((state.discoveryMask&(1<<index))?1:0),0);
+    let destination={x:region.runestone.position.x,z:region.runestone.position.z};
+    let targetIds:number[]=[];
+    if(!materialsReady){
+      const remaining=region.resourceNodes.filter((_node,index)=>(state.collectedMask&(1<<index))===0);
+      targetIds=remaining.map(node=>node.targetId);
+      if(remaining.length){
+        const nearest=remaining.map(node=>({node,d:Math.hypot(node.position.x-state.x,node.position.z-state.z)})).sort((a,b)=>a.d-b.d)[0].node;
+        destination={x:nearest.position.x,z:nearest.position.z};
       }
+      ui.objective.textContent=region.name+" supplies";
+      ui.objectiveCopy.textContent="Gather wood "+Math.min(wood,region.runestone.materialRequirements.wood)+"/"+region.runestone.materialRequirements.wood+" and stone "+Math.min(stone,region.runestone.materialRequirements.stone)+"/"+region.runestone.materialRequirements.stone+".";
+    }else if(discoveriesFound<region.restoration.requiredDiscoveries){
+      const remaining=region.discoveries.filter((_node,index)=>(state.discoveryMask&(1<<index))===0);
+      targetIds=remaining.map(node=>node.targetId);
+      if(remaining.length){const nearest=remaining.map(node=>({node,d:Math.hypot(node.position.x-state.x,node.position.z-state.z)})).sort((a,b)=>a.d-b.d)[0].node;destination={x:nearest.position.x,z:nearest.position.z};}
+      ui.objective.textContent="Discover "+region.name;
+      ui.objectiveCopy.textContent="Find the remaining traces before restoring this region.";
+    }else if(!state.puzzleSolved){
+      destination={x:region.puzzles[0].position.x,z:region.puzzles[0].position.z};
+      targetIds=[region.puzzles[0].targetId];
+      ui.objective.textContent=region.puzzles[0].name;
+      ui.objectiveCopy.textContent=region.puzzles[0].clue;
+    }else if(!state.runestoneRestored){
+      destination={x:region.runestone.position.x,z:region.runestone.position.z};
+      targetIds=[region.runestone.targetId];
+      ui.objective.textContent="Restore the runestone";
+      ui.objectiveCopy.textContent="Return to the runestone and restore the light.";
+    }else{
+      destination={x:region.exitPoint.x,z:region.exitPoint.z};
+      ui.objective.textContent="The region is restored";
+      ui.objectiveCopy.textContent="Follow the awakened marker to continue your journey.";
     }
-    const destinationDx = destinationX-playerX;
-    const destinationDz = destinationZ-playerZ;
-    const destinationDistance = Math.hypot(destinationDx,destinationDz);
-    const relativeBearing = Math.atan2(destinationDx,destinationDz)-cameraYaw;
-    ui.objectiveArrow.style.transform = "rotate(" + (relativeBearing*180/Math.PI) + "deg)";
-    ui.objectiveDistance.textContent = destinationDistance.toFixed(1) + " m";
-    ui.objectiveCopy.textContent = restored ?
-      "The route marker is awake. The next region lies beyond the grove." :
-      solved ?
-        "The glyph sequence is complete. Return to the runestone and restore it." :
-      puzzleStarted ?
-        "Glyph sequence in progress. Complete all three symbols to unlock the runestone." :
-      hasMaterials ?
-        "Supplies ready. Find the ancient glyph console and learn its sequence." :
-        "Gather supplies: wood " + Math.min(wood, 1) + "/1, stone " + Math.min(stone, 2) + "/2. Then find the glyph console.";
-    const targets = [1,2,3,4,5];
-    activeTarget = targets.find(id=>world.canInteract(id)) ?? 0;
-    ui.interact.hidden = activeTarget===0 || paused || inventoryOpen;
+    const dx=destination.x-state.x,dz=destination.z-state.z;
+    const distance=Math.hypot(dx,dz);
+    const bearing=Math.atan2(dx,dz)-cameraYaw;
+    ui.objectiveArrow.style.transform="rotate("+(bearing*180/Math.PI)+"deg)";
+    ui.objectiveDistance.textContent=distance.toFixed(1)+" m";
+
+    const nearExit=state.runestoneRestored&&distance<=1.7;
+    activeTarget=nearExit?-1:(targetIds.find(id=>world.canInteract(id))??0);
+    ui.interact.hidden=activeTarget===0||paused||inventoryOpen;
+    ui.interact.textContent=activeTarget===-1?"➜":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
+    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
+    ui.wood.textContent=String(wood);
+    ui.stone.textContent=String(stone);
     ui.inventoryWood.textContent=String(wood);
     ui.inventoryStone.textContent=String(stone);
-    ui.inventoryPuzzle.textContent=world.status.puzzleSolved ? "Glyph console: sequence complete" :
-      world.status.puzzleStarted ? "Glyph console: sequence in progress" : "Glyph console: undiscovered";
-    ui.inventoryRunestone.textContent=restored ? "Runestone: restored" : "Runestone: dormant";
+    ui.inventoryPuzzle.textContent=state.puzzleSolved?"Puzzle: complete":state.puzzleStarted?"Puzzle: in progress":"Puzzle: undiscovered";
+    ui.inventoryRunestone.textContent=state.runestoneRestored?"Runestone: restored":"Runestone: dormant";
     ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
-    ui.inventory.setAttribute("aria-label",inventoryOpen ? "Close inventory" : "Open inventory");
-    ui.interact.textContent = activeTarget<=3 ? "✚" : activeTarget===4 ? "⌖" : "✧";
-    ui.interact.setAttribute("aria-label", activeTarget<=3 ? "Gather resource" : activeTarget===4 ? "Read glyphs" : "Restore runestone");
-    ui.state.textContent = paused ? "Paused" : inventoryOpen ? "Inventory open" : "3D world running";
-    resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((world.status.collectedMask & (1<<(id-1)))===0));
-    if (restored) {
-      routeMarkerRoot.setEnabled(true);
-      routeLight.intensity=0.82;
-      if (!restorationStateInitialized) {
-        restorationStartedAt=performance.now()-2600;
-        restorationStateInitialized=true;
-      }
-      restorationPlants.forEach(plant=>{
-        plant.stem.setEnabled(true);
-        plant.bloom.setEnabled(true);
-      });
-      runeGlow.emissiveColor = new Color3(0.25,0.95,0.72);
-      runeLight.intensity = 1.2;
-      groundMat.albedoColor = new Color3(0.29,0.37,0.26);
-      leafMats[0].albedoColor = new Color3(0.23,0.40,0.23);
-      leafMats[1].albedoColor = new Color3(0.16,0.32,0.20);
-      leafMats[2].albedoColor = new Color3(0.34,0.48,0.27);
-      fernMat.albedoColor = new Color3(0.34,0.52,0.29);
-      mossMat.albedoColor = new Color3(0.20,0.34,0.19);
-      pathMat.albedoColor = new Color3(0.34,0.39,0.27);
-      runeLight.intensity = 1.25;
-      spiritLight.intensity = 0.62;
-      scene.fogColor = new Color3(0.20,0.29,0.22);
-      scene.fogDensity = 0.008;
-      sun.intensity = 1.28;
-      fireflies.forEach(mote => mote.mesh.isVisible = true);
+    ui.inventory.setAttribute("aria-label",inventoryOpen?"Close inventory":"Open inventory");
+    ui.state.textContent=paused?"Paused":inventoryOpen?"Inventory open":region.name;
+    const sceneHandle=regionSceneManager.current;
+    if(sceneHandle){
+      region.resourceNodes.forEach((node,index)=>sceneHandle.resourceMeshes.get(node.targetId)?.setEnabled((state.collectedMask&(1<<index))===0));
+      region.discoveries.forEach((node,index)=>sceneHandle.discoveryMeshes.get(node.targetId)?.setEnabled((state.discoveryMask&(1<<index))===0));
+      sceneHandle.setRestored(state.runestoneRestored);
+      sceneHandle.setRouteOpen(state.runestoneRestored);
+    }else{
+      resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((state.collectedMask&(1<<(id-1)))===0));
+      if(state.runestoneRestored)routeMarkerRoot.setEnabled(true);
     }
-    ui.puzzle.hidden = !world.status.puzzleStarted || solved || paused;
+    ui.puzzle.hidden=!state.puzzleStarted||state.puzzleSolved||paused;
   }
 
   function resetRestorationVisuals(): void {
@@ -1149,6 +1166,21 @@ async function boot(): Promise<void> {
 
   function interact():void {
     if (!activeTarget || paused) return;
+    if(activeTarget===-1){
+      const transition=world.transitionToNext();
+      if(transition===1){
+        activateRegion(world.status.regionId);
+        showMessage("Entering "+activeRegionDefinition.name+".");
+        save();
+        updateHud();
+      }else if(transition===2){
+        showMessage("All three runestones are restored. Your journey is complete.");
+        setPaused(true);
+        ui.objective.textContent="Journey complete";
+        ui.objectiveCopy.textContent="The three regions have been restored.";
+      }
+      return;
+    }
     const result = world.interact(activeTarget);
     if (result === 1) playTone(620,0.10,0.035);
     if (result === 3) playTone(760,0.32,0.055);
@@ -1162,9 +1194,11 @@ async function boot(): Promise<void> {
       8:"This resource has already been collected."
     };
     showMessage(messages[result] ?? "Nothing happens.");
-    if (result===2) ui.puzzle.hidden=false;
+    if (result===2) openPuzzle();
+    if (result===9) playTone(880,0.18,0.035);
     if (result===3) {
-      runeBase.scaling.y=1.04;
+      if(activeRegionDefinition.id==="veiled-grove")runeBase.scaling.y=1.04;
+      else syncRegionSceneVisuals();
       restorationStartedAt=performance.now();
       restorationStateInitialized=true;
       showMessage("The runestone is restored. The grove has changed.");
@@ -1173,15 +1207,45 @@ async function boot(): Promise<void> {
     save();
   }
 
-  function activateGlyph(value:number):void {
-    const result = world.activateGlyph(value);
-    if (result === 1) playTone(520,0.09,0.025);
-    if (result === 2) playTone(820,0.28,0.05);
-    if (result === 3) playTone(190,0.16,0.035);
-    ui.glyphStatus.textContent = result===2 ? "Sequence complete." :
-      result===3 ? "Not quite. Try the sequence again." :
-      "Glyph " + (world.status.puzzleStep+1) + " of 3";
-    if (result===2) showMessage("The glyph sequence is complete.");
+  function openPuzzle():void {
+    const puzzleDefinition=activeRegionDefinition.puzzles[0];
+    const type=world.status.puzzleType;
+    ui.puzzleTitle.textContent=puzzleDefinition.name;
+    ui.puzzleClue.textContent=puzzleDefinition.clue;
+    ui.glyphRow.replaceChildren();
+    const addButton=(label:string,aria:string,action:()=>void):void=>{
+      const button=document.createElement("button");
+      button.type="button";button.textContent=label;button.setAttribute("aria-label",aria);
+      button.addEventListener("click",action);ui.glyphRow.append(button);
+    };
+    if(type===0){
+      ["☼","⌁","◇"].forEach((glyph,index)=>addButton(glyph,["Sun glyph","Wave glyph","Stone glyph"][index],()=>handlePuzzleInput({kind:"sequence",value:index})));
+    }else if(type===1){
+      const labels=["Left","Straight","Right"];
+      for(let gate=0;gate<3;gate++)for(let orientation=0;orientation<3;orientation++){
+        addButton("G"+(gate+1)+" · "+labels[orientation],"Gate "+(gate+1)+", "+labels[orientation],()=>handlePuzzleInput({kind:"flow",gate,orientation}));
+      }
+    }else{
+      const targets=puzzleDefinition.targetAngles??[20,145,265];
+      for(let reflector=0;reflector<3;reflector++)for(const offset of [-15,0,15]){
+        const degrees=(targets[reflector]+offset+360)%360;
+        addButton("R"+(reflector+1)+" · "+degrees+"°","Reflector "+(reflector+1)+" at "+degrees+" degrees",()=>handlePuzzleInput({kind:"light",reflector,degrees}));
+      }
+    }
+    ui.glyphStatus.textContent=type===0?"Glyph 1 of 3":type===1?"Set each flow gate to route the water.":"Align each reflector with the light.";
+    ui.puzzle.hidden=false;
+  }
+
+  function handlePuzzleInput(input:{kind:"sequence";value:number}|{kind:"flow";gate:number;orientation:number}|{kind:"light";reflector:number;degrees:number}):void {
+    let result:number;
+    if(input.kind==="sequence")result=world.activateGlyph(input.value);
+    else if(input.kind==="flow")result=world.setFlowGate(input.gate,input.orientation);
+    else result=world.setReflectorAngle(input.reflector,input.degrees);
+    if(result===1)playTone(520,0.09,0.025);
+    if(result===2)playTone(820,0.28,0.05);
+    if(result===3)playTone(190,0.16,0.035);
+    ui.glyphStatus.textContent=result===2?"Puzzle complete.":result===3?"Not aligned. Adjust the controls and try again.":world.status.puzzleType===0?"Glyph "+(world.status.puzzleStep+1)+" of 3":"Adjust the remaining puzzle pieces.";
+    if(result===2)showMessage("The region puzzle is complete.");
     updateHud();
     save();
   }
@@ -1312,6 +1376,7 @@ async function boot(): Promise<void> {
   });
   ui.menuNewGame.addEventListener("click",()=>{
     world.reset();
+    activateRegion("veiled-grove");
     resetRestorationVisuals();
     ui.puzzle.hidden=true;
     const persisted=save();
@@ -1373,9 +1438,7 @@ async function boot(): Promise<void> {
     const resetSaved=save();
     showMessage(resetSaved ? "The grove was reset and its fresh state was saved." : "The grove was reset for this session. Persistent storage is unavailable.");
   });
-  document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
-    button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
-  });
+
   ui.closePuzzle.addEventListener("click",()=>{
     ui.puzzle.hidden=true;
     showMessage("The glyph console is waiting. Return when you are ready.");
@@ -1564,9 +1627,9 @@ async function boot(): Promise<void> {
       } else {
         footstepsElapsed = 0;
       }
-      if (ACTIVE_REGION.ambience.dripIntervalMs !== null) {
+      if (activeRegionDefinition.ambience.dripIntervalMs !== null) {
         ambienceCueElapsed += dt * 1000;
-        if (ambienceCueElapsed >= ACTIVE_REGION.ambience.dripIntervalMs) {
+        if (ambienceCueElapsed >= activeRegionDefinition.ambience.dripIntervalMs) {
           playTone(ACTIVE_REGION.ambience.resonanceHz * 0.5,0.22,0.018);
           ambienceCueElapsed = 0;
         }
