@@ -31,16 +31,15 @@ The full game save defined here is **application schema version 1**. It wraps th
     "character": {
       "archetype": "male",
       "appearance": {
-        "skinToneId": "default",
-        "hairStyleId": "style-1",
-        "hairColorId": "default",
-        "topId": "starter-top",
-        "pantsId": "starter-pants",
-        "shoesId": "starter-shoes"
+        "skinToneId": "registered-option-id",
+        "hairStyleId": "registered-option-id",
+        "hairColorId": "registered-option-id",
+        "topId": "registered-option-id",
+        "pantsId": "registered-option-id",
+        "shoesId": "registered-option-id"
       }
     },
     "inventory": {
-      "capacity": 24,
       "slots": []
     },
     "quests": {
@@ -73,7 +72,7 @@ The single-element `stateWords` above is illustrative only. A valid runtime v1 s
 - `worldCore.abiVersion` is independent of `schemaVersion`; schema v1 initially stores ABI v2's 45 finite numeric words.
 - `player.regionId` must be one of `veiled-grove`, `forgotten-hollow`, or `ancient-reach`; position must be finite and within that region's declared world bounds.
 - `character.archetype` is `male` or `female`. Appearance IDs must resolve to installed, licensed options. Missing appearance fields use the documented starter defaults; unknown IDs fall back safely without deleting the save.
-- Inventory slots contain a known `itemId` and a positive integer quantity within the item's stack limit. Slot count cannot exceed capacity.
+- Inventory slots contain a known `itemId` and a positive integer quantity within the item's stack limit. Slot count cannot exceed the capacity configured and accepted by inventory item 6.6; the schema does not hard-code a capacity.
 - Quest and runestone identifiers must resolve to registered definitions. Objective progress is finite, non-negative and bounded by the objective definition.
 - `zones.unlockedRegionIds` contains unique valid region IDs and must include the Veiled Grove.
 - `progression.experience` and `currency` are non-negative integers. Level is 1–10 and is derived/validated against the experience thresholds. Currency is gameplay-earned and only funds cosmetic unlocks.

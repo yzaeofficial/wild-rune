@@ -31,8 +31,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 2.11 preview — **In progress**; Diagnostic previews exist, but approved in-game model preview is unfinished.
 - 2.12 customization UI — **In progress**; Character selection/appearance controls exist; full live-preview/options flow is unfinished.
 - 2.13 model loading — **In progress**; Diagnostic model pipeline exists; production GLB loader integration is unfinished.
-- 2.14 save appearance — **Blocked**; Wait for save schema v1 and final character integration; no destructive migration is permitted.
-- 2.15 restore on load — **Blocked**; Wait for save schema v1 and final character integration; no destructive migration is permitted.
+undefined
+undefined
 
 ## 3 Controls and animation
 - 3.1 third-person movement — **In progress**; Third-person controls exist in the Grove prototype; complete acceptance and visual evidence are pending.
@@ -43,8 +43,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 3.6 animation blending — **Not started**; no acceptance evidence recorded yet.
 - 3.7 camera follow — **Not started**; no acceptance evidence recorded yet.
 - 3.8 camera rotation — **Not started**; no acceptance evidence recorded yet.
-- 3.9 camera collision — **Not started**; no acceptance evidence recorded yet.
-- 3.10 character collision — **Not started**; no acceptance evidence recorded yet.
+undefined
+undefined
 - 3.11 ground detection — **Not started**; no acceptance evidence recorded yet.
 - 3.12 interaction controls — **Not started**; no acceptance evidence recorded yet.
 - 3.13 keyboard and mouse (lowest priority) — **Not started**; no acceptance evidence recorded yet.
@@ -53,8 +53,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 
 ## 4 World
 - 4.1 The Veiled Grove — **In progress**; Veiled Grove prototype exists; end-to-end browser acceptance is pending.
-- 4.2 Forgotten Hollow — **Not started**; no acceptance evidence recorded yet.
-- 4.3 Ancient Reach — **Not started**; no acceptance evidence recorded yet.
+undefined
+undefined
 - 4.4 terrain — **Not started**; no acceptance evidence recorded yet.
 - 4.5 trees and vegetation — **Not started**; no acceptance evidence recorded yet.
 - 4.6 rocks and props — **Not started**; no acceptance evidence recorded yet.
