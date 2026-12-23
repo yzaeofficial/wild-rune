@@ -1,4 +1,5 @@
 import type { WorldSnapshot } from "./worldRuntime";
+import { Inventory, type InventorySaveData } from "./inventory";
 
 export const WORLD_SAVE_KEY = "wildrune.world.save.v2";
 export const WORLD_SAVE_BACKUP_KEY = WORLD_SAVE_KEY + ".backup";
@@ -9,6 +10,8 @@ interface SaveEnvelope {
   readonly schema: number;
   readonly words: number[];
   readonly checksum: string;
+  readonly inventory?: InventorySaveData;
+  readonly inventoryChecksum?: string;
 }
 export interface SaveStorage {
   getItem(key:string):string|null;
@@ -16,15 +19,17 @@ export interface SaveStorage {
 }
 export interface LoadedWorldSave {
   readonly snapshot:WorldSnapshot;
+  readonly inventory:InventorySaveData|null;
   readonly source:"primary"|"backup";
 }
 
-function checksum(words:readonly number[]):string {
-  const input=JSON.stringify(words);
+function checksumText(input:string):string {
   let hash=0x811c9dc5;
   for(let i=0;i<input.length;i++){hash^=input.charCodeAt(i);hash=Math.imul(hash,0x01000193);}
   return (hash>>>0).toString(16).padStart(8,"0");
 }
+function checksum(words:readonly number[]):string{return checksumText(JSON.stringify(words));}
+function inventoryChecksum(inventory:InventorySaveData):string{return checksumText(JSON.stringify(inventory));}
 function isFutureEnvelope(raw:string|null):boolean {
   if(!raw)return false;
   try {
@@ -39,19 +44,30 @@ function parseEnvelope(raw:string|null):SaveEnvelope|null {
     if(value.schema!==SAVE_SCHEMA||!Array.isArray(value.words)||value.words.length!==WORD_COUNT||
       !value.words.every(item=>typeof item==="number"&&Number.isFinite(item))||
       typeof value.checksum!=="string"||checksum(value.words)!==value.checksum)return null;
+    if(value.inventory!==undefined){
+      if(typeof value.inventoryChecksum!=="string"||inventoryChecksum(value.inventory as InventorySaveData)!==value.inventoryChecksum||
+        !Inventory.fromJSON(value.inventory))return null;
+    }else if(value.inventoryChecksum!==undefined)return null;
     return value as SaveEnvelope;
   }catch{return null;}
 }
-function encode(snapshot:WorldSnapshot):string {
+function encode(snapshot:WorldSnapshot,inventory?:InventorySaveData):string {
   if(!(snapshot.words instanceof Float32Array)||snapshot.words.length!==WORD_COUNT||
     !Array.from(snapshot.words).every(Number.isFinite))throw new Error("Invalid WorldCore save snapshot.");
   const words=Array.from(snapshot.words);
-  return JSON.stringify({schema:SAVE_SCHEMA,words,checksum:checksum(words)} satisfies SaveEnvelope);
+  const envelope:SaveEnvelope={schema:SAVE_SCHEMA,words,checksum:checksum(words)};
+  if(inventory!==undefined){
+    const validated=Inventory.fromJSON(inventory);
+    if(!validated)throw new Error("Invalid inventory save data.");
+    const normalized=validated.toJSON();
+    return JSON.stringify({...envelope,inventory:normalized,inventoryChecksum:inventoryChecksum(normalized)} satisfies SaveEnvelope);
+  }
+  return JSON.stringify(envelope);
 }
 
 /** Writes a verified last-known-good backup before atomically replacing the primary key. */
-export function saveWorld(storage:SaveStorage,snapshot:WorldSnapshot):void {
-  const next=encode(snapshot);
+export function saveWorld(storage:SaveStorage,snapshot:WorldSnapshot,inventory?:InventorySaveData):void {
+  const next=encode(snapshot,inventory);
   const current=storage.getItem(WORLD_SAVE_KEY);
   const backup=storage.getItem(WORLD_SAVE_BACKUP_KEY);
   // A newer application may have written either slot. Never downgrade or erase it.
@@ -61,7 +77,8 @@ export function saveWorld(storage:SaveStorage,snapshot:WorldSnapshot):void {
   if(parseEnvelope(current))storage.setItem(WORLD_SAVE_BACKUP_KEY,current!);
   storage.setItem(WORLD_SAVE_KEY,next);
   const verified=parseEnvelope(storage.getItem(WORLD_SAVE_KEY));
-  if(!verified||verified.words.some((word,index)=>word!==JSON.parse(next).words[index])) {
+  if(!verified||verified.words.some((word,index)=>word!==JSON.parse(next).words[index])||
+    (inventory!==undefined&&JSON.stringify(verified.inventory)!==JSON.stringify(Inventory.fromJSON(inventory)?.toJSON()))) {
     throw new Error("WILDRUNE save verification failed; the previous backup was preserved.");
   }
 }
@@ -69,9 +86,9 @@ export function saveWorld(storage:SaveStorage,snapshot:WorldSnapshot):void {
 /** Loads primary first, then the last-known-good backup if primary is malformed or corrupt. */
 export function loadWorld(storage:Pick<SaveStorage,"getItem">):LoadedWorldSave|null {
   const primary=parseEnvelope(storage.getItem(WORLD_SAVE_KEY));
-  if(primary)return{snapshot:{words:Float32Array.from(primary.words)},source:"primary"};
+  if(primary)return{snapshot:{words:Float32Array.from(primary.words)},inventory:primary.inventory??null,source:"primary"};
   const backup=parseEnvelope(storage.getItem(WORLD_SAVE_BACKUP_KEY));
-  if(backup)return{snapshot:{words:Float32Array.from(backup.words)},source:"backup"};
+  if(backup)return{snapshot:{words:Float32Array.from(backup.words)},inventory:backup.inventory??null,source:"backup"};
   return null;
 }
 

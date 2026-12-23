@@ -33,6 +33,7 @@ import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
+import { Inventory } from "./inventory";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -1083,6 +1084,7 @@ async function boot(): Promise<void> {
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
   let inventoryOpen = false;
+  let inventory = new Inventory();
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -1107,7 +1109,7 @@ async function boot(): Promise<void> {
   function save(): boolean {
     try {
       const snapshot=world.exportState();
-      saveWorld(localStorage,snapshot);
+      saveWorld(localStorage,snapshot,inventory.toJSON());
       lastSavedX=world.status.x;
       lastSavedZ=world.status.z;
       autosaveElapsed=0;
@@ -1142,14 +1144,21 @@ async function boot(): Promise<void> {
     world.reset();
     try {
       const stored=loadWorld(localStorage);
-      if(stored&&world.importState(stored.snapshot))return true;
+      if(stored&&world.importState(stored.snapshot)){
+        inventory=stored.inventory?Inventory.fromJSON(stored.inventory)??new Inventory():new Inventory();
+        if(!stored.inventory){inventory.add("wood",world.status.wood);inventory.add("stone",world.status.stone);}
+        return true;
+      }
       const legacyRaw=localStorage.getItem(LEGACY_SAVE_KEY);
       if(legacyRaw){
         let legacy:unknown;
         try{legacy=JSON.parse(legacyRaw);}catch{legacy=null;}
         const migrated=migrateLegacyGroveSave(legacy);
         if(migrated&&world.importState(migrated)){
-          saveWorld(localStorage,migrated);
+          inventory=new Inventory();
+          inventory.add("wood",world.status.wood);
+          inventory.add("stone",world.status.stone);
+          saveWorld(localStorage,migrated,inventory.toJSON());
           const verified=loadWorld(localStorage);
           if(verified&&world.importState(verified.snapshot))return true;
           world.reset();
@@ -1313,10 +1322,10 @@ async function boot(): Promise<void> {
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
     ui.interact.textContent=activeTarget===-1?"➜":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
     ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
-    ui.wood.textContent=String(wood);
-    ui.stone.textContent=String(stone);
-    ui.inventoryWood.textContent=String(wood);
-    ui.inventoryStone.textContent=String(stone);
+    ui.wood.textContent=String(inventory.count("wood"));
+    ui.stone.textContent=String(inventory.count("stone"));
+    ui.inventoryWood.textContent=String(inventory.count("wood"));
+    ui.inventoryStone.textContent=String(inventory.count("stone"));
     ui.inventoryPuzzle.textContent=state.puzzleSolved?"Puzzle: complete":state.puzzleStarted?"Puzzle: in progress":"Puzzle: undiscovered";
     ui.inventoryRunestone.textContent=state.runestoneRestored?"Runestone: restored":"Runestone: dormant";
     ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
@@ -1387,7 +1396,21 @@ async function boot(): Promise<void> {
       }
       return;
     }
+    const resourceNode=activeRegionDefinition.resourceNodes.find(node=>node.targetId===activeTarget);
+    const pendingInventory=resourceNode?Inventory.fromJSON(inventory.toJSON()):null;
+    if(resourceNode&&pendingInventory&&pendingInventory.add(resourceNode.kind,resourceNode.yield)>0){
+      showMessage("Your pack is full. Make room before gathering more.");
+      return;
+    }
+    if(activeTarget===activeRegionDefinition.runestone.targetId){
+      const requirements=activeRegionDefinition.runestone.materialRequirements;
+      if(inventory.count("wood")<requirements.wood||inventory.count("stone")<requirements.stone){
+        showMessage("Your pack is missing the materials needed for this runestone.");
+        return;
+      }
+    }
     const result = world.interact(activeTarget);
+    if(result===1&&pendingInventory)inventory=pendingInventory;
     if (result === 1) playTone(620,0.10,0.035);
     if (result === 3) playTone(760,0.32,0.055);
     const messages:Record<number,string> = {
@@ -1406,6 +1429,8 @@ async function boot(): Promise<void> {
     if (result===2) openPuzzle();
     if (result===9) playTone(880,0.18,0.035);
     if (result===3) {
+      inventory.remove("wood",activeRegionDefinition.runestone.materialRequirements.wood);
+      inventory.remove("stone",activeRegionDefinition.runestone.materialRequirements.stone);
       if(activeRegionDefinition.id==="veiled-grove")runeBase.scaling.y=1.04;
       else syncRegionSceneVisuals();
       restorationStartedAt=performance.now();
@@ -1608,6 +1633,7 @@ async function boot(): Promise<void> {
   });
   ui.menuNewGame.addEventListener("click",()=>{
     world.reset();
+    inventory=new Inventory();
     puzzlePanelOpen=false;
     const persisted=save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}
@@ -1670,6 +1696,7 @@ async function boot(): Promise<void> {
   });
   ui.restart.addEventListener("click",()=>{
     world.reset();
+    inventory=new Inventory();
     puzzlePanelOpen=false;
     save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}

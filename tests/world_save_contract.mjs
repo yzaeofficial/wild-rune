@@ -45,6 +45,18 @@ assert.equal(storage.getItem(WORLD_SAVE_BACKUP_KEY),futureBackup,"future backup 
 
 console.log("World save storage passed: checksum validation, last-known-good backup, interrupted write and corruption fallback.");
 
+const inventorySave={version:1,slots:Array.from({length:24},(_,index)=>index===0?{itemId:"wood",quantity:7}:null)};
+const inventoryStorage=new MemoryStorage();
+saveWorld(inventoryStorage,first,inventorySave);
+const inventoryLoaded=loadWorld(inventoryStorage);
+assert.deepEqual(inventoryLoaded?.inventory,inventorySave,"inventory is stored and restored with the world snapshot");
+const invalidInventoryEnvelope=JSON.parse(inventoryStorage.getItem(WORLD_SAVE_KEY));
+invalidInventoryEnvelope.inventory.slots[0].quantity=99;
+inventoryStorage.values.set(WORLD_SAVE_KEY,JSON.stringify(invalidInventoryEnvelope));
+assert.equal(loadWorld(inventoryStorage),null,"corrupt inventory invalidates the matching save candidate");
+assert.throws(()=>saveWorld(inventoryStorage,first,{version:1,slots:[]}),/Invalid inventory/);
+
+
 const migrated=migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:1,stone:2,collectedMask:7,puzzleStarted:true,puzzleStep:0,puzzleSolved:true,runestoneRestored:false});
 assert.ok(migrated);
 assert.equal(migrated.words.length,45);
