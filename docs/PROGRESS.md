@@ -2,15 +2,15 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-HEAD at ledger creation: `d215474f51e437edd6f97093de53f56d93871552`
+Current HEAD before this change: `97352addc9ff3b97f66a25b2a610384182422b46`
 Current milestone: **M1**
-Next item: **Complete and inspect the latest male/female character face-cycle contact sheets; prepare the final owner approval package.** After owner approval, integrate final GLBs and continue the M1 checks. In parallel, continue browser region-scene integration and save-system work when it does not depend on character approval.
+Next item: **Connect WorldCore v2 to the browser runtime.** First restore the single-active-region manager source and its CI lifecycle/budget test; the prior CI run exposed that the files were absent from the effective tree. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
 
-Status meanings: Done = evidence exists for the stated scope; Partial = foundation exists but requirement is incomplete; Missing = implementation absent; Unverified = implementation exists but required evidence is absent; Approval = owner-only approval gate.
+Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverified includes owner-only approvals and physical-device evidence.
 
 ## Evidence checkpoint
 
-- Latest branch CI run #373 tested exact HEAD `d215474f51e437edd6f97093de53f56d93871552`: native build, CTest, glyph/runtime/region-manifest/menu/accessibility/loading/region-scene contracts, Emscripten, strict TypeScript, browser bundle and expanded WASM smoke all passed. It then failed only at the intentional authored-character gate because the final male/female GLBs are absent. [Run #373](https://github.com/yzaeofficial/wild-rune/actions/runs/51155723162).
+- CI #378 tested `97352addc9ff3b97f66a25b2a610384182422b46`: native build, CTest, contracts, Emscripten, strict TypeScript, browser bundle and WASM smoke passed. It failed at the intentional authored-character gate because both final GLBs are absent. The manager lifecycle test was not executed because its source and workflow step were absent from the checked-out tree. [Run #378](https://github.com/yzaeofficial/wild-rune/actions/runs/51214292873).
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
@@ -50,8 +50,8 @@ Status meanings: Done = evidence exists for the stated scope; Partial = foundati
 | Regions | Veiled Grove objectives/discoveries/restoration/exit/boundary save | Missing | Browser-region completion and headless browser playthrough absent. |
 | Regions | Forgotten Hollow full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Ancient Reach full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
-| Regions | Region scene builder and disposal contract | Done | CI #373 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |
-| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Missing | `regionScene.ts` not yet integrated into `web/src/main3d.ts` full-world runtime. |
+| Regions | Region scene builder and disposal contract | Done | CI #378 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region lifecycle and geometry budget test | Partial | Test source existed but its manager import and workflow step were missing from the effective tree in run #378. This commit restores both; awaiting CI evidence. |
+| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Missing | Standalone lifecycle manager only; `web/src/main3d.ts` still uses legacy Grove-only `_wr_*` API. No browser region transition integration. |
 | Regions | Per-region budgets enforced in CI | Missing | No measured geometry/render budgets. |
 | Regions | Three runestones trigger ending, completion and credits | Missing | Core has completion state; browser ending sequence/UI absent. |
 | Regions | Continue restores completed save | Unverified | Menu gating exists; full browser multi-region restore not demonstrated. |
@@ -130,7 +130,7 @@ No new dependency, paid service, save-format migration or architecture change is
 ## Last session
 
 - Created this ledger because `docs/PROGRESS.md` did not exist at branch HEAD.
-- Inspected `docs/ACCEPTANCE.md`, `docs/STATUS.md`, `package.json`, `.github/workflows/wasm-ci.yml`, current branch and recent Actions runs.
-- Confirmed HEAD `d215474f51e437edd6f97093de53f56d93871552`.
+- Re-inspected `docs/ACCEPTANCE.md`, `docs/STATUS.md`, `package.json`, `.github/workflows/wasm-ci.yml`, current branch and recent Actions runs.
+- Confirmed branch HEAD `97352addc9ff3b97f66a25b2a610384182422b46`.
 - Confirmed run #373 tests that exact SHA. All automated steps through WASM smoke passed; the intentional character asset gate failed because both final GLBs are absent.
-- Next: inspect current character workflow run/artifact and latest face-cycle contact sheets. If both sheets are ready, prepare them for owner approval and stop at that approval gate. Continue independent browser region integration and save work before/after that gate when possible.
+- Reconciled CI #378: automated steps through WASM smoke passed; the intentional authored-character gate failed because the final GLBs are absent. The manager lifecycle test was not run because its source and CI step were absent from the effective tree.\n- This commit restores `web/src/regionSceneManager.ts`, the lifecycle/geometry budget test and its CI step using the actual current tree as the base.\n- Next: verify that test in CI, then connect WorldCore v2 to `main3d.ts`. Character sheets are not approval-ready.

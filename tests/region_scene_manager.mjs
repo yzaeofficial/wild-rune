@@ -2,40 +2,31 @@ import assert from "node:assert/strict";
 import { NullEngine, Scene } from "@babylonjs/core";
 import { REGION_BY_ID, REGION_ORDER } from "../web/src/regions";
 import { RegionSceneManager } from "../web/src/regionSceneManager";
-
 const engine = new NullEngine();
 const scene = new Scene(engine);
 const manager = new RegionSceneManager(scene);
-const measurements = [];
-
+const measurements: Array<{region:string;triangles:number;meshCount:number}> = [];
 for (const regionId of REGION_ORDER) {
   const region = REGION_BY_ID[regionId];
   const handle = manager.activate(regionId);
   assert.equal(handle.region.id, regionId);
   assert.equal(manager.current, handle);
-
   const meshes = handle.root.getChildMeshes(false);
-  const triangles = meshes.reduce((sum, mesh) => sum + Math.floor(mesh.getTotalIndices() / 3), 0);
-  const meshUpperBound = meshes.length;
-  assert.ok(triangles <= region.budget.triangles,
-    regionId + " triangle budget exceeded: " + triangles + " > " + region.budget.triangles);
-  assert.ok(meshUpperBound <= region.budget.drawCalls,
-    regionId + " mesh/draw-call upper bound exceeded: " + meshUpperBound + " > " + region.budget.drawCalls);
-
-  measurements.push({region:regionId,triangles,meshUpperBound,budgetTriangles:region.budget.triangles,budgetDrawCalls:region.budget.drawCalls});
-  if (measurements.length > 1) {
-    const previous = REGION_ORDER[measurements.length - 2];
-    assert.equal(scene.meshes.some(mesh => mesh.name.startsWith(previous + "-")), false,
-      previous + " meshes must be unloaded before " + regionId + " is active");
+  const triangles = meshes.reduce((sum, mesh) => sum + Math.floor((mesh.getTotalIndices() ?? 0) / 3), 0);
+  assert.ok(triangles <= region.budget.triangles, regionId + " triangle budget exceeded: " + triangles + " > " + region.budget.triangles);
+  assert.ok(meshes.length <= region.budget.drawCalls, regionId + " draw-call upper bound exceeded: " + meshes.length + " > " + region.budget.drawCalls);
+  measurements.push({region:regionId,triangles,meshCount:meshes.length});
+  const previousIndex = REGION_ORDER.indexOf(regionId) - 1;
+  if (previousIndex >= 0) {
+    const previousId = REGION_ORDER[previousIndex];
+    assert.equal(scene.meshes.some(mesh => mesh.name.startsWith(previousId + "-")), false, previousId + " meshes must unload before " + regionId);
   }
 }
-
-const last = manager.current;
-assert.ok(last);
-const same = manager.activate(last.region.id);
-assert.equal(same, last, "Reactivating current region must not duplicate scene objects");
+const current = manager.current;
+assert.ok(current);
+assert.equal(manager.activate(current.region.id), current);
 manager.dispose();
-assert.equal(last.root.isDisposed(), true, "Active region must be disposed on manager shutdown");
+assert.equal(current.root.isDisposed(), true);
 assert.equal(manager.current, null);
 assert.equal(scene.meshes.some(mesh => mesh.name.startsWith("ancient-reach-")), false);
 scene.dispose();
