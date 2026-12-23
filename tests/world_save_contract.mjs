@@ -29,6 +29,20 @@ assert.equal(loadWorld(storage)?.source,"backup");
 storage.values.clear();
 assert.equal(loadWorld(storage),null);
 assert.throws(()=>saveWorld(storage,{words:new Float32Array(44)}),/Invalid WorldCore/);
+
+// A save from a newer build must remain untouched, including when a valid older backup exists.
+const futurePrimary=JSON.stringify({schema:3,words:Array(45).fill(0),checksum:"future"});
+storage.values.set(WORLD_SAVE_KEY,futurePrimary);
+storage.values.set(WORLD_SAVE_BACKUP_KEY,raw);
+assert.throws(()=>saveWorld(storage,first),/newer WILDRUNE save schema/);
+assert.equal(storage.getItem(WORLD_SAVE_KEY),futurePrimary,"future primary is never overwritten");
+assert.equal(storage.getItem(WORLD_SAVE_BACKUP_KEY),raw,"valid backup is preserved beside future primary");
+storage.values.delete(WORLD_SAVE_KEY);
+const futureBackup=JSON.stringify({schema:4,words:Array(45).fill(0),checksum:"future"});
+storage.values.set(WORLD_SAVE_BACKUP_KEY,futureBackup);
+assert.throws(()=>saveWorld(storage,first),/newer WILDRUNE save schema/);
+assert.equal(storage.getItem(WORLD_SAVE_BACKUP_KEY),futureBackup,"future backup is never overwritten");
+
 console.log("World save storage passed: checksum validation, last-known-good backup, interrupted write and corruption fallback.");
 
 const migrated=migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:1,stone:2,collectedMask:7,puzzleStarted:true,puzzleStep:0,puzzleSolved:true,runestoneRestored:false});

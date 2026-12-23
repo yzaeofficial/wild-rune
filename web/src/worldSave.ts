@@ -25,6 +25,13 @@ function checksum(words:readonly number[]):string {
   for(let i=0;i<input.length;i++){hash^=input.charCodeAt(i);hash=Math.imul(hash,0x01000193);}
   return (hash>>>0).toString(16).padStart(8,"0");
 }
+function isFutureEnvelope(raw:string|null):boolean {
+  if(!raw)return false;
+  try {
+    const value=JSON.parse(raw) as {schema?:unknown};
+    return Number.isInteger(value.schema) && (value.schema as number)>SAVE_SCHEMA;
+  } catch { return false; }
+}
 function parseEnvelope(raw:string|null):SaveEnvelope|null {
   if(!raw)return null;
   try{
@@ -46,8 +53,17 @@ function encode(snapshot:WorldSnapshot):string {
 export function saveWorld(storage:SaveStorage,snapshot:WorldSnapshot):void {
   const next=encode(snapshot);
   const current=storage.getItem(WORLD_SAVE_KEY);
+  const backup=storage.getItem(WORLD_SAVE_BACKUP_KEY);
+  // A newer application may have written either slot. Never downgrade or erase it.
+  if(isFutureEnvelope(current)||isFutureEnvelope(backup)) {
+    throw new Error("A newer WILDRUNE save schema exists; refusing to overwrite it.");
+  }
   if(parseEnvelope(current))storage.setItem(WORLD_SAVE_BACKUP_KEY,current!);
   storage.setItem(WORLD_SAVE_KEY,next);
+  const verified=parseEnvelope(storage.getItem(WORLD_SAVE_KEY));
+  if(!verified||verified.words.some((word,index)=>word!==JSON.parse(next).words[index])) {
+    throw new Error("WILDRUNE save verification failed; the previous backup was preserved.");
+  }
 }
 
 /** Loads primary first, then the last-known-good backup if primary is malformed or corrupt. */
