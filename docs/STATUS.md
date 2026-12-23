@@ -25,6 +25,7 @@
 - Camera collision, environmental player collision and terrain ground tracking passed build #435; see the acceptance entries and their test paths.
 - Contextual interaction controls, puzzle-panel input suspension, keyboard/mouse controls and settings persistence are covered by automated tests. Build #437 passed the latest settings tests.
 - Camera sensitivity is Low/Standard/High; keyboard layout can switch between WASD and arrow-key presets. These settings persist locally. Item 3.15 remains in progress until the required 720×1576 CI screenshots are produced.
+- Mobile joystick input has been extracted to `web/src/touchInput.ts` with radius clamping, normalized axes and a dead zone. `tests/touch_controls.mjs` is added; its CI result is pending because the screenshot pipeline run is still installing Chromium.
 - Application save schema v1 is documented in [SAVE-SCHEMA.md](SAVE-SCHEMA.md). It is a design baseline; the live browser save format has not been replaced and no player save has been migrated.
 
 ### Owner decisions
