@@ -84,13 +84,21 @@ assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
 
 assert.ok(html.includes('id="objective-compass-arrow"') && html.includes('id="objective-distance"'),
   "The objective panel must expose a compass and destination distance.");
-assert.ok(runtime.includes("const relativeBearing = Math.atan2(destinationDx,destinationDz)-cameraYaw") &&
+assert.ok(runtime.includes("const bearing=Math.atan2(dx,dz)-cameraYaw") &&
   runtime.includes('ui.objectiveArrow.style.transform = "rotate("') &&
   runtime.includes('ui.objectiveDistance.textContent = destinationDistance.toFixed(1) + " m"'),
   "The objective compass must point toward the current destination relative to the camera and show distance.");
-assert.ok(runtime.includes("const remainingStoneNodes = [") &&
-  runtime.includes("destinationX = 8.5") && runtime.includes("destinationX = 8"),
-  "Objective guidance must advance from remaining resources to the console, runestone and exit marker.");
+assert.ok(runtime.includes("region.resourceNodes.filter") && runtime.includes("region.discoveries.filter") &&
+  runtime.includes("region.exitPoint") && runtime.includes("world.transitionToNext()"),
+  "Objective guidance must cover resources, discoveries, puzzles, runestones and region exits.");
+assert.ok(runtime.includes('import { RegionSceneManager } from "./regionSceneManager"') &&
+  runtime.includes("regionSceneManager.activate(regionId)") &&
+  runtime.includes("function activateRegion(") &&
+  runtime.includes("function syncRegionSceneVisuals()"),
+  "The active region must switch scenes and synchronize saved progress into its visual objects.");
+assert.ok(runtime.includes("function openPuzzle()") && runtime.includes("world.setFlowGate") &&
+  runtime.includes("world.setReflectorAngle"),
+  "Flow-routing and light-alignment regions must have working puzzle controls.");
 assert.ok(styles.includes(".objective-guidance") && styles.includes(".objective-compass i"),
   "The objective compass must have a visible responsive presentation.");
 

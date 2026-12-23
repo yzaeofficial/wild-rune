@@ -85,6 +85,9 @@ jobs:
           ./node_modules/.bin/esbuild tests/region_scene_manager.mjs --bundle --platform=node --format=esm --outfile=build/region-scene-manager-test.mjs
           node build/region-scene-manager-test.mjs
 
+      - name: Verify live multi-region runtime wiring
+        run: node tests/region_runtime_contract.mjs
+
       - name: Test WorldCore v2 browser adapter
         run: |
           ./node_modules/.bin/esbuild tests/world_runtime_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-runtime-test.mjs

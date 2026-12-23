@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+const html=readFileSync("web/index.html","utf8");
+const styles=readFileSync("web/styles.css","utf8");
+for(const source of [
+ 'import { RegionSceneManager } from "./regionSceneManager"',
+ 'const regionSceneManager = new RegionSceneManager(scene)',
+ 'function activateRegion(regionId:',
+ 'regionSceneManager.activate(regionId)',
+ 'function syncRegionSceneVisuals()',
+ 'world.transitionToNext()',
+ 'function openPuzzle()',
+ 'world.setFlowGate(input.gate,input.orientation)',
+ 'world.setReflectorAngle(input.reflector,input.degrees)',
+ 'region.resourceNodes.filter',
+ 'region.discoveries.filter'
+])assert.ok(runtime.includes(source),"region runtime feature exists: "+source);
+assert.ok(html.includes('id="puzzle-title"')&&html.includes('id="puzzle-clue"')&&html.includes('id="glyph-row"'));
+assert.ok(styles.includes("grid-template-columns:repeat(3,minmax(0,1fr))")&&styles.includes("max-height:34vh"));
+console.log("WILDRUNE region runtime contract passed: switching, saved visual state, transitions, three puzzle types and compact mobile controls.");

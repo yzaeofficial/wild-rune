@@ -57,8 +57,8 @@ button { font:inherit; color:inherit; }
 .puzzle-card, .pause-card { width:min(360px,100%); max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:contain; padding:24px; border:1px solid rgba(228,205,151,.34); border-radius:8px; background:rgba(25,38,30,.96); box-shadow:0 20px 70px rgba(0,0,0,.35); text-align:center; }
 .puzzle-card h2, .pause-card h2 { margin:8px 0; font:700 22px system-ui,sans-serif; }
 .puzzle-card p, .pause-card p { color:var(--muted); font-size:12px; line-height:1.55; }
-.glyph-row { display:flex; gap:10px; margin:18px 0 12px; }
-.glyph-row button { flex:1; min-height:58px; border:1px solid rgba(217,189,123,.45); border-radius:5px; background:#2a3d30; color:#e3cb91; font-size:27px; }
+.glyph-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 12px; max-height:34vh; overflow-y:auto; }
+.glyph-row button { min-width:0; min-height:48px; padding:6px 4px; border:1px solid rgba(217,189,123,.45); border-radius:5px; background:#2a3d30; color:#e3cb91; font-size:clamp(12px,2.5vw,20px); line-height:1.2; }
 #glyph-status { color:#c7d0bd; font:11px ui-monospace,monospace; }
 .primary-button, .secondary-button { width:100%; min-height:46px; margin-top:9px; border-radius:5px; font-weight:700; cursor:pointer; }
 .primary-button { border:1px solid #e4c987; background:#d5b777; color:#20281f; }
