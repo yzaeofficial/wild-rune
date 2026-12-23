@@ -1,5 +1,14 @@
 # WILDRUNE v1 Status
 
+## Active execution checkpoint (2026-12-24, ruin budget correction)
+
+- **Branch code HEAD:** `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52` on `feature/v1-completion`.
+- **Water:** run #453 core passed on `14ba8cc5c91ce6ef02050e260c776664d559285a`; water surfaces passed the three-region integration test. Its browser job was cancelled before Chromium install completed when the next feature commit superseded it. Acceptance item 4.7 is recorded as Done with evidence.
+- **Ruins:** procedural arch structures are now defined for all three regions. Run #454 exposed a nested-object regex defect in the manifest test; run #456 passed the manifest and scene contracts but failed the draw-call ceiling at 101/100. The correction in `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52` removes one decorative fallen-stone mesh per region, preserving the two-pillar/lintel structure and the unchanged 100 draw-call ceiling. Run #457 is testing this correction; no ruin acceptance is claimed yet.
+- **Character:** no production character base is integrated. The Quaternius CC0 candidate remains uninspected; legacy MPFB2 remains diagnostic-only.
+- **Release:** no preview, owner phone test, production publish, or merge to `main` has occurred.
+
+
 ## Active execution checkpoint (2026-12-24, water pass)
 
 - **Code HEAD tested:** `14ba8cc5c91ce6ef02050e260c776664d559285a` on `feature/v1-completion`.
