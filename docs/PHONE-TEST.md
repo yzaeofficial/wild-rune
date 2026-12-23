@@ -42,6 +42,10 @@ For each step, mark Yes or No and attach a screenshot, measured number, or short
 | 18 | Open a panel and use Android Back; it closes the panel instead of leaving the game. | [ ] | [ ] | |
 | 19 | Rotate the device; verify landscape guidance, safe areas and recovery after returning to landscape. | [ ] | [ ] | |
 | 20 | Tap once and verify music/effects unlock; toggle audio and settings, then confirm preferences survive reload. | [ ] | [ ] | |
+| 21 | Approach the guide spirit in each region; verify Talk opens the correct dialogue and both choices work on all three stages. | [ ] | [ ] | |
+| 22 | Accept a regional quest, reload/Continue, reopen the guide and verify the accepted state remains. | [ ] | [ ] | |
+| 23 | Open the quest journal; confirm objective checkmarks update after gathering, solving the puzzle, finding traces and restoring the runestone. | [ ] | [ ] | |
+| 24 | Use Android Back and Escape in guide dialogue and the quest journal; each closes only the active panel. Start a New Game and confirm quest acceptance resets. | [ ] | [ ] | |
 
 ## Optional 30-minute stability soak
 

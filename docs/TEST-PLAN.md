@@ -34,6 +34,11 @@ Perform on the target Android phone and record browser/version, build SHA, date,
 - [ ] All zone entrances/exits, objective completion, restoration and final ending.
 - [ ] Complete the Veiled Grove restoration and confirm the next-region route marker appears; restart and confirm it is hidden again.
 - [ ] Audio unlock after user gesture; toggle ambience and interaction sounds on/off; confirm the preference survives reload and unsupported audio does not block gameplay.
+- [ ] In each region, approach the guide spirit and verify the contextual Talk action opens the correct region-specific three-stage dialogue with two choices per stage.
+- [ ] Accept each regional restoration quest, reopen the guide, and verify the accepted dialogue path remains available after reload.
+- [ ] Open the quest journal in each region; verify all objective descriptions and completion markers match gathered resources, puzzle state, discoveries and runestone restoration.
+- [ ] Use Escape and Android Back to close the guide dialogue and quest journal; neither action should exit the game or leave a modal stranded.
+- [ ] Start a New Game and verify previously accepted quest IDs do not carry into the new journey.
 - [ ] Save, reload, corrupted-save recovery, browser refresh and interrupted session.
 - [ ] Move for at least eight seconds and verify autosave restores a recent position after reload; confirm idle play does not cause repeated writes.
 - [ ] Restore the runestone, restart the grove, and confirm plants, fireflies, lighting, fog and terrain colors return to the dormant state.
