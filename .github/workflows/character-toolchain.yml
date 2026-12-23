@@ -6,15 +6,6 @@ concurrency:
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "feature/character-reference-rebuild"
-      - "feature/v1-completion"
-    paths:
-      - ".github/workflows/character-toolchain.yml"
-      - "scripts/characters/generate_mpfb_prototypes.py"
-      - "scripts/characters/generate_dressed_inspections.py"
-      - "tests/character_pipeline_contract.py"
 
 permissions:
   contents: read
@@ -104,7 +95,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/character-prototypes"
           blender --background --factory-startup \
-            --python scripts/characters/generate_mpfb_prototypes.py -- \
+            --python tools/characters/legacy-mpfb/generate_mpfb_prototypes.py -- \
             --output-dir "$RUNNER_TEMP/character-prototypes"
 
       - name: Download reviewed MakeHuman Community asset packs
@@ -138,10 +129,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/makehuman_system_assets_cc0.zip" -d "$RUNNER_TEMP/character-assets"
 
       - name: Compile dressed inspection script
-        run: python3 -m py_compile scripts/characters/generate_dressed_inspections.py
+        run: python3 -m py_compile tools/characters/legacy-mpfb/generate_dressed_inspections.py
 
       - name: Verify character inspection pipeline contract
-        run: python3 tests/character_pipeline_contract.py
+        run: python3 tools/characters/legacy-mpfb/character_pipeline_contract.py
 
       - name: Generate dressed male and female inspection scenes
         env:
