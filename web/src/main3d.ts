@@ -25,11 +25,13 @@ import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
 import { createDevCharacter, type DevCharacterController } from "./devCharacter";
 import { REGION_BY_ID } from "./regions";
+import { WorldRuntime } from "./worldRuntime";
+import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const ACTIVE_REGION = REGION_BY_ID["veiled-grove"];
-const SAVE_KEY = "wildrune.grove.save.v1";
+const LEGACY_SAVE_KEY = "wildrune.grove.save.v1";
 const SETTINGS_KEY = "wildrune.settings.v1";
 const CHARACTER_KEY = "wildrune.character.v1";
 const canvas = required<HTMLCanvasElement>("game-canvas");
@@ -146,6 +148,8 @@ async function boot(): Promise<void> {
   const game = await createWildRuneModule({
     locateFile: (path) => new URL(path, import.meta.url).href
   });
+  const world = new WorldRuntime(game);
+  world.reset();
   setLoadingStage("Gameplay core ready. Preparing graphics…", 25);
 
   const engine = new Engine(canvas, true, {
@@ -938,27 +942,17 @@ async function boot(): Promise<void> {
   let ambienceCueElapsed = 0;
   let autosaveElapsed = 0;
   let storageWarningShown = false;
-  let lastSavedX = game._wr_player_x();
-  let lastSavedZ = game._wr_player_z();
+  let lastSavedX = world.status.x;
+  let lastSavedZ = world.status.z;
   let frameCount = 0;
   let fpsTimer = 0;
 
   function save(): boolean {
     try {
-      const playerX=game._wr_player_x();
-      const playerZ=game._wr_player_z();
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        version:1,
-        playerX, playerZ,
-        wood:game._wr_wood(), stone:game._wr_stone(),
-        collectedMask:game._wr_collected_mask(),
-        puzzleStarted:game._wr_puzzle_started()===1,
-        puzzleStep:game._wr_puzzle_step(),
-        puzzleSolved:game._wr_puzzle_solved()===1,
-        runestoneRestored:game._wr_runestone_restored()===1
-      }));
-      lastSavedX=playerX;
-      lastSavedZ=playerZ;
+      const snapshot=world.exportState();
+      saveWorld(localStorage,snapshot);
+      lastSavedX=world.status.x;
+      lastSavedZ=world.status.z;
       autosaveElapsed=0;
       storageWarningShown=false;
       hasValidSave=true;
@@ -976,70 +970,47 @@ async function boot(): Promise<void> {
 
   function removeSave(): boolean {
     try {
-      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(WORLD_SAVE_KEY);
+      localStorage.removeItem(WORLD_SAVE_BACKUP_KEY);
       hasValidSave=false;
       ui.menuContinue.disabled=true;
       return true;
     } catch {
-      showMessage("Local storage is unavailable. The current session can continue, but the save could not be cleared.");
+      showMessage("Local storage is unavailable. The save could not be cleared.");
       return false;
     }
-  }
-
-  function clearInvalidSave(message: string): void {
-    if (removeSave()) showMessage(message);
   }
 
   function load(): boolean {
-    let raw: string | null;
+    world.reset();
     try {
-      raw = localStorage.getItem(SAVE_KEY);
+      const stored=loadWorld(localStorage);
+      if(stored&&world.importState(stored.snapshot))return true;
+      const legacyRaw=localStorage.getItem(LEGACY_SAVE_KEY);
+      if(legacyRaw){
+        let legacy:unknown;
+        try{legacy=JSON.parse(legacyRaw);}catch{legacy=null;}
+        const migrated=migrateLegacyGroveSave(legacy);
+        if(migrated&&world.importState(migrated)){
+          saveWorld(localStorage,migrated);
+          const verified=loadWorld(localStorage);
+          if(verified&&world.importState(verified.snapshot))return true;
+          world.reset();
+        }
+      }
+      return false;
     } catch {
-      showMessage("Local storage is unavailable. The grove will continue without a saved session.");
+      showMessage("Local storage is unavailable. This session can continue without persistent saving.");
+      world.reset();
       return false;
     }
-    if (!raw) return false;
-
-    let data: Record<string, unknown>;
-    try {
-      data = JSON.parse(raw) as Record<string, unknown>;
-    } catch {
-      clearInvalidSave("A damaged save was cleared. A fresh grove is ready.");
-      return false;
-    }
-
-    const nums = [data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
-    const valid = data.version === 1 && nums.every(v=>typeof v==="number" && Number.isFinite(v)) &&
-        (data.playerX as number)>=-10 && (data.playerX as number)<=10 &&
-        (data.playerZ as number)>=-10 && (data.playerZ as number)<=10 &&
-        Number.isInteger(data.wood) && (data.wood as number)>=0 && (data.wood as number)<=99 &&
-        Number.isInteger(data.stone) && (data.stone as number)>=0 && (data.stone as number)<=99 &&
-        Number.isInteger(data.collectedMask) && (data.collectedMask as number)>=0 && (data.collectedMask as number)<=7 &&
-        Number.isInteger(data.puzzleStep) && (data.puzzleStep as number)>=0 && (data.puzzleStep as number)<=2 &&
-        typeof data.puzzleStarted==="boolean" && typeof data.puzzleSolved==="boolean" &&
-        typeof data.runestoneRestored==="boolean";
-    if (!valid) {
-      clearInvalidSave("An invalid save was cleared. A fresh grove is ready.");
-      return false;
-    }
-
-    const accepted = game._wr_load_state(
-      data.playerX as number,data.playerZ as number,data.wood as number,data.stone as number,
-      data.collectedMask as number,data.puzzleStarted?1:0,data.puzzleStep as number,
-      data.puzzleSolved?1:0,data.runestoneRestored?1:0
-    );
-    if (accepted !== 1) {
-      clearInvalidSave("The saved grove contains inconsistent progress and was cleared.");
-      return false;
-    }
-    return true;
   }
   hasValidSave = load();
   ui.menuContinue.disabled = !hasValidSave;
-  lastSavedX=game._wr_player_x();
-  lastSavedZ=game._wr_player_z();
+  lastSavedX=world.status.x;
+  lastSavedZ=world.status.z;
 
-  function canMoveTo(x:number,z:number):boolean {
+    function canMoveTo(x:number,z:number):boolean {
     if (x < -10 || x > 10 || z < -10 || z > 10) return false;
     return !obstacles.some(o => {
       const dx=x-o.x, dz=z-o.z;
@@ -1048,19 +1019,19 @@ async function boot(): Promise<void> {
   }
 
   function updateHud():void {
-    ui.wood.textContent = String(game._wr_wood());
-    ui.stone.textContent = String(game._wr_stone());
-    const restored = game._wr_runestone_restored()===1;
-    const solved = game._wr_puzzle_solved()===1;
+    ui.wood.textContent = String(world.status.wood);
+    ui.stone.textContent = String(world.status.stone);
+    const restored = world.status.runestoneRestored;
+    const solved = world.status.puzzleSolved;
     ui.objective.textContent = restored ? "The grove remembers its light." :
       solved ? "The glyphs have answered." : "A quiet light waits beyond the trees.";
-    const wood = game._wr_wood();
-    const stone = game._wr_stone();
+    const wood = world.status.wood;
+    const stone = world.status.stone;
     const hasMaterials = wood >= 1 && stone >= 2;
-    const puzzleStarted = game._wr_puzzle_started() === 1;
-    const playerX = game._wr_player_x();
-    const playerZ = game._wr_player_z();
-    const collected = game._wr_collected_mask();
+    const puzzleStarted = world.status.puzzleStarted;
+    const playerX = world.status.x;
+    const playerZ = world.status.z;
+    const collected = world.status.collectedMask;
     let destinationX = 4.5;
     let destinationZ = -0.5;
     if (restored) {
@@ -1103,19 +1074,19 @@ async function boot(): Promise<void> {
         "Supplies ready. Find the ancient glyph console and learn its sequence." :
         "Gather supplies: wood " + Math.min(wood, 1) + "/1, stone " + Math.min(stone, 2) + "/2. Then find the glyph console.";
     const targets = [1,2,3,4,5];
-    activeTarget = targets.find(id=>game._wr_can_interact(id)===1) ?? 0;
+    activeTarget = targets.find(id=>world.canInteract(id)===1) ?? 0;
     ui.interact.hidden = activeTarget===0 || paused || inventoryOpen;
     ui.inventoryWood.textContent=String(wood);
     ui.inventoryStone.textContent=String(stone);
-    ui.inventoryPuzzle.textContent=game._wr_puzzle_solved()===1 ? "Glyph console: sequence complete" :
-      game._wr_puzzle_started()===1 ? "Glyph console: sequence in progress" : "Glyph console: undiscovered";
+    ui.inventoryPuzzle.textContent=world.status.puzzleSolved ? "Glyph console: sequence complete" :
+      world.status.puzzleStarted ? "Glyph console: sequence in progress" : "Glyph console: undiscovered";
     ui.inventoryRunestone.textContent=restored ? "Runestone: restored" : "Runestone: dormant";
     ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
     ui.inventory.setAttribute("aria-label",inventoryOpen ? "Close inventory" : "Open inventory");
     ui.interact.textContent = activeTarget<=3 ? "✚" : activeTarget===4 ? "⌖" : "✧";
     ui.interact.setAttribute("aria-label", activeTarget<=3 ? "Gather resource" : activeTarget===4 ? "Read glyphs" : "Restore runestone");
     ui.state.textContent = paused ? "Paused" : inventoryOpen ? "Inventory open" : "3D world running";
-    resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((game._wr_collected_mask() & (1<<(id-1)))===0));
+    resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((world.status.collectedMask & (1<<(id-1)))===0));
     if (restored) {
       routeMarkerRoot.setEnabled(true);
       routeLight.intensity=0.82;
@@ -1143,7 +1114,7 @@ async function boot(): Promise<void> {
       sun.intensity = 1.28;
       fireflies.forEach(mote => mote.mesh.isVisible = true);
     }
-    ui.puzzle.hidden = game._wr_puzzle_started()!==1 || solved || paused;
+    ui.puzzle.hidden = !world.status.puzzleStarted || solved || paused;
   }
 
   function resetRestorationVisuals(): void {
@@ -1178,7 +1149,7 @@ async function boot(): Promise<void> {
 
   function interact():void {
     if (!activeTarget || paused) return;
-    const result = game._wr_interact(activeTarget);
+    const result = world.interact(activeTarget);
     if (result === 1) playTone(620,0.10,0.035);
     if (result === 3) playTone(760,0.32,0.055);
     const messages:Record<number,string> = {
@@ -1203,13 +1174,13 @@ async function boot(): Promise<void> {
   }
 
   function activateGlyph(value:number):void {
-    const result = game._wr_activate_glyph(value);
+    const result = world.activateGlyph(value);
     if (result === 1) playTone(520,0.09,0.025);
     if (result === 2) playTone(820,0.28,0.05);
     if (result === 3) playTone(190,0.16,0.035);
     ui.glyphStatus.textContent = result===2 ? "Sequence complete." :
       result===3 ? "Not quite. Try the sequence again." :
-      "Glyph " + (game._wr_puzzle_step()+1) + " of 3";
+      "Glyph " + (world.status.puzzleStep+1) + " of 3";
     if (result===2) showMessage("The glyph sequence is complete.");
     updateHud();
     save();
@@ -1340,10 +1311,9 @@ async function boot(): Promise<void> {
     ui.menuCharacter.focus();
   });
   ui.menuNewGame.addEventListener("click",()=>{
-    game._wr_reset();
+    world.reset();
     resetRestorationVisuals();
     ui.puzzle.hidden=true;
-    removeSave();
     const persisted=save();
     mainMenuOpen=false;
     ui.mainMenu.hidden=true;
@@ -1395,20 +1365,13 @@ async function boot(): Promise<void> {
     ui.menuCredits.focus();
   });
   ui.restart.addEventListener("click",()=>{
-    game._wr_reset();
+    world.reset();
     resetRestorationVisuals();
-    const saveCleared = removeSave();
     setPaused(false);
     ui.puzzle.hidden=true;
     updateHud();
-    if (saveCleared) {
-      showMessage("The grove has been reset.");
-    } else {
-      const resetSaved=save();
-      showMessage(resetSaved ?
-        "The grove was reset and its fresh state was saved." :
-        "The grove was reset for this session. Persistent storage is unavailable.");
-    }
+    const resetSaved=save();
+    showMessage(resetSaved ? "The grove was reset and its fresh state was saved." : "The grove was reset for this session. Persistent storage is unavailable.");
   });
   document.querySelectorAll<HTMLButtonElement>("[data-glyph]").forEach(button=>{
     button.addEventListener("click",()=>activateGlyph(Number(button.dataset.glyph)));
@@ -1561,7 +1524,7 @@ async function boot(): Promise<void> {
       if(desired.lengthSquared()>0.015){
         desired.normalize();
         const speedFactor=sprinting?1.45:1;
-        const currentX=game._wr_player_x(),currentZ=game._wr_player_z();
+        const currentX=world.status.x,currentZ=world.status.z;
         const nextX=currentX+desired.x*3.6*dt*speedFactor;
         const nextZ=currentZ+desired.z*3.6*dt*speedFactor;
         let moveX=desired.x,moveZ=desired.z;
@@ -1571,14 +1534,14 @@ async function boot(): Promise<void> {
           else {moveX=0;moveZ=0;}
         }
         if(moveX!==0 || moveZ!==0){
-          game._wr_move(moveX,moveZ,dt*speedFactor);
+          world.move(moveX,moveZ,dt*speedFactor);
           player.rotation.y=Math.atan2(moveX,moveZ);
         }
       }
-      game._wr_update(dt);
+
       autosaveElapsed+=dt;
-      const unsavedX=game._wr_player_x()-lastSavedX;
-      const unsavedZ=game._wr_player_z()-lastSavedZ;
+      const unsavedX=world.status.x-lastSavedX;
+      const unsavedZ=world.status.z-lastSavedZ;
       if (autosaveElapsed>=8 && unsavedX*unsavedX+unsavedZ*unsavedZ>=0.64) save();
       const wasAirborne = jumpHeight > 0 || jumpVelocity > 0;
       if(jumpHeight>0 || jumpVelocity>0){
@@ -1588,7 +1551,7 @@ async function boot(): Promise<void> {
       }
       const airborne = jumpHeight > 0 || jumpVelocity > 0;
       if (wasAirborne && !airborne) landingAnimationUntil = now + 1060;
-      const x=game._wr_player_x(),z=game._wr_player_z();
+      const x=world.status.x,z=world.status.z;
       const floorY=terrainHeight(x,z);
       const moving=desired.lengthSquared()>0.015;
       if (moving) {
@@ -1615,9 +1578,9 @@ async function boot(): Promise<void> {
         now < landingAnimationUntil ? "land" :
         moving ? (sprinting ? "run" : "walk") : "idle";
       playImportedAnimation(animationKind);
-      spirit.position.set(game._wr_wisp_x(),1.35+Math.sin(now*0.0018)*0.16,game._wr_wisp_z());
+      spirit.position.set(spiritSpawn.position.x,1.35+Math.sin(now*0.0018)*0.16,spiritSpawn.position.z);
       spiritLight.position.copyFrom(spirit.position);
-      const spiritState=Math.max(0,Math.min(4,game._wr_wisp_state()));
+      const spiritState=Math.max(0,Math.min(4,0));
       spiritMat.emissiveColor.copyFrom(spiritStateColors[spiritState]);
       spiritLight.intensity=spiritStateLightLevels[spiritState];
       spirit.rotation.y+=dt*0.7;
@@ -1629,7 +1592,7 @@ async function boot(): Promise<void> {
           mote.z + Math.cos(phase * 0.8) * 0.18
         );
       }
-      if (game._wr_runestone_restored()===1) {
+      if (world.status.runestoneRestored) {
         const elapsed=Math.max(0,now-restorationStartedAt);
         restorationPlants.forEach(plant=>{
           const growth=Math.max(0,Math.min(1,(elapsed/1900-plant.phase)*1.25));
@@ -1639,7 +1602,7 @@ async function boot(): Promise<void> {
           plant.bloom.position.set(plant.x,plant.groundY+0.48*growth,plant.z);
         });
       }
-      runeLight.intensity=0.7+Math.sin(now*0.002)*0.12+(game._wr_runestone_restored()?0.35:0);
+      runeLight.intensity=0.7+Math.sin(now*0.002)*0.12+(world.status.runestoneRestored?0.35:0);
       hudElapsed+=dt;
       if(hudElapsed>=0.15){updateHud();hudElapsed=0;}
     }
