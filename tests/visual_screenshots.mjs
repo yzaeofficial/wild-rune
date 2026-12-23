@@ -74,10 +74,10 @@ try {
   await capture("06-gameplay-1576x720.png", 1576, 720);
   await page.locator("#pause-button").click();
   await page.waitForFunction(() => document.querySelector("#pause-layer")?.hidden === false);
-  await capture("08-pause-settings-1576x720.png", 1576, 720);
+  await capture("07-pause-settings-1576x720.png", 1576, 720);
   await page.setViewportSize({ width: 720, height: 1576 });
   await page.addStyleTag({ content: "#orientation-overlay{display:none!important}" });
-  await capture("07-pause-settings-720x1576.png", 720, 1576);
+  await capture("08-pause-settings-720x1576.png", 720, 1576);
 
   assert.deepEqual(pageErrors, [], "browser page has no uncaught errors");
   await writeFile(output + "/README.txt",

@@ -152,7 +152,7 @@ jobs:
         run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
 
       - name: Install pinned Chromium browser
-        run: npx playwright install chromium
+        run: npx playwright install chromium --only-shell
 
       - name: Capture responsive UI screenshots
         run: node tests/visual_screenshots.mjs
