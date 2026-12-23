@@ -173,6 +173,8 @@ async function boot(): Promise<void> {
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogColor = new Color3(0.17, 0.23, 0.19);
   scene.fogDensity = 0.0105;
+  const groveFogColor=scene.fogColor.clone();
+  const groveFogDensity=scene.fogDensity;
   scene.collisionsEnabled = false;
   scene.imageProcessingConfiguration.toneMappingEnabled = true;
   scene.imageProcessingConfiguration.exposure = 1.12;
@@ -946,6 +948,7 @@ async function boot(): Promise<void> {
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
   let activeTarget = 0;
+  let puzzlePanelOpen=false;
   let joystickPointer=-1;
   let cameraPointer=-1;
   let lastPointerX=0;
@@ -1043,6 +1046,8 @@ async function boot(): Promise<void> {
     if(regionId==="veiled-grove"){
       regionSceneManager.dispose();
       setGroveWorldVisible(true);
+      scene.fogColor.copyFrom(groveFogColor);
+      scene.fogDensity=groveFogDensity;
     }else{
       setGroveWorldVisible(false);
       regionSceneManager.activate(regionId);
@@ -1131,7 +1136,7 @@ async function boot(): Promise<void> {
       resourceMeshes.forEach((mesh,id)=>mesh.setEnabled((state.collectedMask&(1<<(id-1)))===0));
       if(state.runestoneRestored)routeMarkerRoot.setEnabled(true);
     }
-    ui.puzzle.hidden=!state.puzzleStarted||state.puzzleSolved||paused;
+    ui.puzzle.hidden=!puzzlePanelOpen||!state.puzzleStarted||state.puzzleSolved||paused;
   }
 
   function resetRestorationVisuals(): void {
@@ -1191,7 +1196,10 @@ async function boot(): Promise<void> {
       5:"Move closer to the marked place.",
       6:"Solve the glyph sequence first.",
       7:"You still need more gathered materials.",
-      8:"This resource has already been collected."
+      8:"This resource has already been collected.",
+      9:"A discovery has been recorded.",
+      10:"You have already found this trace.",
+      11:"Find more traces before restoring the runestone."
     };
     showMessage(messages[result] ?? "Nothing happens.");
     if (result===2) openPuzzle();
@@ -1208,6 +1216,7 @@ async function boot(): Promise<void> {
   }
 
   function openPuzzle():void {
+    puzzlePanelOpen=true;
     const puzzleDefinition=activeRegionDefinition.puzzles[0];
     const type=world.status.puzzleType;
     ui.puzzleTitle.textContent=puzzleDefinition.name;
@@ -1242,7 +1251,7 @@ async function boot(): Promise<void> {
     else if(input.kind==="flow")result=world.setFlowGate(input.gate,input.orientation);
     else result=world.setReflectorAngle(input.reflector,input.degrees);
     if(result===1)playTone(520,0.09,0.025);
-    if(result===2)playTone(820,0.28,0.05);
+    if(result===2){playTone(820,0.28,0.05);puzzlePanelOpen=false;}
     if(result===3)playTone(190,0.16,0.035);
     ui.glyphStatus.textContent=result===2?"Puzzle complete.":result===3?"Not aligned. Adjust the controls and try again.":world.status.puzzleType===0?"Glyph "+(world.status.puzzleStep+1)+" of 3":"Adjust the remaining puzzle pieces.";
     if(result===2)showMessage("The region puzzle is complete.");
@@ -1376,6 +1385,7 @@ async function boot(): Promise<void> {
   });
   ui.menuNewGame.addEventListener("click",()=>{
     world.reset();
+    puzzlePanelOpen=false;
     activateRegion("veiled-grove");
     resetRestorationVisuals();
     ui.puzzle.hidden=true;
@@ -1440,6 +1450,7 @@ async function boot(): Promise<void> {
   });
 
   ui.closePuzzle.addEventListener("click",()=>{
+    puzzlePanelOpen=false;
     ui.puzzle.hidden=true;
     showMessage("The glyph console is waiting. Return when you are ready.");
   });
@@ -1641,12 +1652,17 @@ async function boot(): Promise<void> {
         now < landingAnimationUntil ? "land" :
         moving ? (sprinting ? "run" : "walk") : "idle";
       playImportedAnimation(animationKind);
-      spirit.position.set(spiritSpawn.position.x,1.35+Math.sin(now*0.0018)*0.16,spiritSpawn.position.z);
+      const spiritDistance=Math.hypot(world.status.x-spiritSpawn.position.x,world.status.z-spiritSpawn.position.z);
+      const spiritState=spiritDistance<1.8?2:spiritDistance<3.4?1:0;
+      spirit.position.set(spiritSpawn.position.x,spiritSpawn.height+Math.sin(now*0.0018)*0.16,spiritSpawn.position.z);
       spiritLight.position.copyFrom(spirit.position);
-      const spiritState=Math.max(0,Math.min(4,0));
       spiritMat.emissiveColor.copyFrom(spiritStateColors[spiritState]);
       spiritLight.intensity=spiritStateLightLevels[spiritState];
       spirit.rotation.y+=dt*0.7;
+      regionSceneManager.current?.spiritMeshes.forEach((mote,index)=>{
+        const spawn=activeRegionDefinition.spiritSpawns[index];
+        if(spawn)mote.position.y=terrainHeight(spawn.position.x,spawn.position.z)+spawn.height+Math.sin(now*0.0015+index)*0.12;
+      });
       for (const mote of fireflies) {
         const phase = now * 0.00075 + mote.phase;
         mote.mesh.position.set(
