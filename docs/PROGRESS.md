@@ -2,7 +2,7 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-Current HEAD before this update: `9824fffeba326ea40f72ea6a1339bce4a9f2a5ad`
+Current HEAD before this update: `39dae12d7760cbc5faa9379e5d742ac73ca88f6e`
 Current milestone: **M1**
 Next item: **Verify region restore and full progression end-to-end.** Add tests that save in Hollow/Reach, reload, and confirm the correct scene, objective masks, player position and puzzle state restore. Then create a full three-region browser playthrough test and fix any discovered issues. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
 
@@ -10,7 +10,7 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 
 ## Evidence checkpoint
 
-- CI #407 tested `9824fffeba326ea40f72ea6a1339bce4a9f2a5ad`: native build, CTest, gameplay/UI/region runtime contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #407](https://github.com/yzaeofficial/wild-rune/actions/runs/51223608140). Earlier test-only failures and syntax corrections are retained in branch history.
+- CI #409 tested `39dae12d7760cbc5faa9379e5d742ac73ca88f6e`: native build, CTest, gameplay/UI/region runtime contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #409](https://github.com/yzaeofficial/wild-rune/actions/runs/51223933250). Earlier test-only failures and syntax corrections are retained in branch history.
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
