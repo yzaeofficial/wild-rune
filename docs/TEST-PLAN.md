@@ -1,7 +1,7 @@
 # WILDRUNE Test Plan
 
-**Updated:** 2026-12-22  
-**Branch under test:** `feature/character-reference-rebuild`  
+**Updated:** 2026-12-23  
+**Branch under test:** `feature/v1-completion`  
 **Rule:** A passing CI build is necessary but does not prove complete gameplay, visual acceptance, or physical Android compatibility.
 
 ## Automated checks
@@ -52,3 +52,11 @@ A preview may be published only after:
 6. The preview artifact is generated from the exact tested commit.
 
 Physical-device checks must remain separately identified; CI cannot substitute for them. Never promote a preview to production without explicit approval.
+
+## Current branch additions (2026-12-23)
+
+- `tests/region_restore_integration.mjs` now saves and reloads through the browser save abstraction at both region boundaries and after the ending. Pending CI #440/#441; not yet evidence.
+- `tests/main_menu_contract.mjs` now checks the completion screen's credits action and return path. Pending CI #440/#441.
+- `tests/world_save_contract.mjs` now checks that unknown future schema versions in either save slot are never overwritten. Pending CI #441.
+- `web/src/worldSave.ts` verifies the new primary after writing and refuses to write if either slot contains a future schema. Existing keys and the 45-word WorldCore ABI are unchanged.
+- Character eye/hair visual thresholds are not yet set: there is no current accepted reference render from which to establish immutable thresholds. Do not invent thresholds or tune them after a reference render is approved. The next character method must first produce a reference candidate, then record thresholds once before automated visual acceptance.

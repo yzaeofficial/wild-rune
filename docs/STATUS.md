@@ -2,15 +2,22 @@
 
 ## Active execution checkpoint (2026-12-23)
 
+### Latest changes on this branch
+- Commit `a4cfe114563b2b3e0646c056c7aca3b7945456e1`: the three-region integration test now persists each boundary and the ending through `saveWorld` / `loadWorld`; the menu contract checks the completion-to-credits return path. The workflow no longer cancels an in-progress build when a newer branch push arrives.
+- Commit `b884624a6376a4bc003922c842ac14881c4ca904`: `saveWorld` refuses to overwrite a primary or backup envelope from a newer schema and verifies the newly written primary. Added future-schema preservation tests. CI #441 is queued; no test result is claimed yet.
+- The previous WorldCore save key and 45-word ABI remain unchanged. No player-save migration or key deletion was performed.
+
+
 **Branch:** `feature/v1-completion`  
-**Current HEAD:** pending this documentation commit; branch head before it is `db0d5088907bdc48a9eb74d1b0034d1567703683`.
+**Current HEAD at this checkpoint:** `b884624a6376a4bc003922c842ac14881c4ca904`.
 
 ### Current CI evidence
-- Build #437 tested the control-settings implementation. Automated native, gameplay, region, collision, ground tracking, control-settings, keyboard/mouse, save-recovery, TypeScript and Babylon bundling checks passed; the build stopped at the intentional missing-authored-character GLB gate. [Build #437](https://github.com/yzaeofficial/wild-rune/actions/runs/51295147905).
+- Build #437 tested `37fb2bf50fdb7b3015cd608a917d5b14becedb06`. Native/gameplay/region/collision/control-settings/keyboard/save/TypeScript/bundle steps passed; the workflow failed at the intentional missing-authored-character GLB gate. [Build #437](https://github.com/yzaeofficial/wild-rune/actions/runs/51295147905).
+- Build #416 tested `e4adfec1fa00bca9aaef3d333dd61fc2459c1b4b`. Native build, CTest, WASM build/smoke, TypeScript and bundle all passed; its only failed step was the missing `wildrune_male.glb` / `wildrune_female.glb` release gate. It has no artifacts. [Build #416](https://github.com/yzaeofficial/wild-rune/actions/runs/51226086214).
 - Build #435 passed contextual interaction, puzzle input suspension, keyboard/mouse controls and browser bundling before the same character gate. [Build #435](https://github.com/yzaeofficial/wild-rune/actions/runs/51294369103).
 - Character toolchain #40 (run ID `51290775849`, commit `645ad68b075aa599aedd4cdcfe79f08ca99c0c70`) reached the dressed-scene inspection render but was cancelled at its 35-minute job limit. No contact-sheet or face-close-up artifact was uploaded. This was the second visual inspection cycle; no third face/eye fix cycle will be started.
 - Character toolchain #39 failed the older eye texture-map contract. The current procedural eye-geometry/material contract passed in #40 before the render timeout.
-- Screenshot pipeline attempt #438 was cancelled while the combined Playwright/browser installation step was taking too long. Attempt #439 is currently installing the pinned Chromium browser; no screenshot artifact is available yet.
+- Screenshot pipeline #439 was cancelled without artifacts. Build #440 tests commit `a4cfe114563b2b3e0646c056c7aca3b7945456e1` and is still at pinned Chromium installation; build #441 for `b884624a6376a4bc003922c842ac14881c4ca904` is queued. Neither has screenshot artifacts yet.
 - Run #333 was cancelled during Emscripten SDK installation and has no scene-diagnostic artifacts. Run #28 remains the source of the original scene diagnosis.
 
 ### Character gate

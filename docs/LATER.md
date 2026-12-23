@@ -32,16 +32,16 @@ These are implementation defaults, not deferred v1 features. They are recorded h
 - Cosmetics are earned through gameplay only. Paid cosmetics, premium currency and pay-to-win systems are excluded.
 
 
-## Character visual gate after two inspection cycles (2026-12-23)
+## Character production method switch (2026-12-23)
 
-- Run #36 produced diagnostic sheets, but the eyes remained pale/featureless and the male fringe obscured the eye line. Artifact: https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135. This is historical evidence only, not owner approval.
-- Run #40 passed the updated procedural eye contract but its dressed-scene render was cancelled at the 35-minute workflow limit. No front/side/three-quarter contact sheets or face close-ups were uploaded.
-- The two visual inspection cycles are consumed. Do not start a third eye/face correction cycle in this backlog pass. Defer visual acceptance of 2.5 (hairstyles) and 2.7 (face) until a separately approved render strategy is available.
-- Final male/female production GLBs, body/proportion acceptance, character preview and owner approval remain blocked by missing current visual evidence. Keep `DEV_CHARACTER_FALLBACK` restricted to local/CI development.
-- Continue independent gameplay, save, world, UI and QA systems. Character approval is not a reason to pause unrelated backlog work.
+- The MPFB2 inspection workflow has not produced current approval sheets: run #39 failed its eye texture contract and run #40 timed out before rendering/uploading its inspection artifact. Do not spend another cycle repeating that same inspection method.
+- Switch the final-asset approach to a separately sourced, rigged base-character workflow. A candidate source has been identified: Vinish.dev "Base Bodies", CC BY 4.0, with separate eyes/brows/lashes/hair and a 65-bone rig. Source page: https://vinish.dev/free-3d-models/base-bodies. Required attribution if used: "Base Bodies" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+- This candidate is not accepted or integrated: the source page reports about 94k triangles for male and 104k for female, above the 60k per-region ceiling before environment geometry; it also lists only idle, walk, run and wave as starter clips. It must be optimized, dressed, supplied with all required animation clips and validated before selection. No asset has been downloaded or committed, and no checksum is claimed.
+- If this candidate cannot meet the existing budget and character contract, use the procedural-character route. Do not lower the acceptance thresholds. Keep at least two hairstyles per character.
+- Items 2.1–2.15 remain required and open; this method switch is not a v1 deferral. Neither character is approved.
 
 ## CI screenshot pipeline (2026-12-23)
 
-- Screenshot pipeline attempt #438 was cancelled while the combined Playwright/browser installation step ran too long.
-- Attempt #439 separates the pinned Playwright package install from Chromium installation. It is still running; no screenshot artifact is available yet.
-- Do not mark visual UI items Done until a CI artifact contains the required 720×1576 screenshots. If the second actual attempt fails, park the screenshot pipeline and affected visual acceptance items here with the failure evidence rather than claiming a pass.
+- Attempts #438 and #439 were cancelled without screenshot artifacts.
+- Build #440 is testing commit `a4cfe114563b2b3e0646c056c7aca3b7945456e1`; it reached pinned Chromium installation after the earlier automated checks. Build #441 for `b884624a6376a4bc003922c842ac14881c4ca904` is queued.
+- The browser-install method remains under test. If it fails again, replace the installation approach; do not defer the required visual checks.

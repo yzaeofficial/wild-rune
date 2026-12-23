@@ -22,9 +22,9 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 2.2 female model — **Blocked**; Diagnostic base meshes exist, but final authored GLB, required animations, runtime validation and owner approval are absent.
 - 2.3 body and proportions — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.4 skin color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
-- 2.5 hairstyle — **Deferred**; two character inspection cycles have been consumed and run #40 timed out before producing current hairstyle sheets. See `LATER.md`; no third visual-fix cycle.
+- 2.5 hairstyle — **In progress**; previous MPFB2 inspection cycles did not produce approvable current sheets. Reopened under the required character-method switch; no current visual evidence or owner approval.
 - 2.6 hair color — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
-- 2.7 face — **Deferred**; procedural eye geometry/material changes passed the asset contract, but run #40 timed out before close-up inspection. See `LATER.md`; no third visual-fix cycle.
+- 2.7 face — **In progress**; separate eye geometry/material contracts exist, but current close-up visual acceptance is absent. Reopened under the required character-method switch; no owner approval.
 - 2.8 clothing — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.9 pants — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
 - 2.10 shoes — **In progress**; Diagnostic character pipeline provides a partial foundation; production model acceptance is still blocked by final GLB and owner approval.
@@ -223,5 +223,5 @@ undefined
 - 15.8 deployment fixes — **Not started**; no acceptance evidence recorded yet.
 - 15.9 release prep — **Not started**; no acceptance evidence recorded yet.
 - 15.10 production approval (STOP) — **Pending owner approval**; Stop point after 15.9; do not request production approval until all earlier items are Done or Deferred.
-- 15.11 publish after approval — **Deferred**; Outside the authorized queue; no merge to main or production publish without explicit owner approval.
-- 15.12 post-release verification — **Deferred**; Outside the authorized queue; no merge to main or production publish without explicit owner approval.
+- 15.11 publish after approval — **Pending owner approval**; only after explicit publish approval; never merge to `main`.
+- 15.12 post-release verification — **Pending owner approval**; only after 15.11 is explicitly authorized and performed.
