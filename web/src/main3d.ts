@@ -453,6 +453,40 @@ async function boot(): Promise<void> {
     }
   }
 
+  const musicTracks:Record<string,readonly number[]> = {
+    menu:[392,523.25,587.33,523.25,440,587.33,659.25,587.33],
+    "veiled-grove":[329.63,392,440,392,293.66,349.23,392,349.23],
+    "hollow-mire":[261.63,329.63,392,329.63,246.94,293.66,349.23,293.66],
+    "ancient-reach":[349.23,440,523.25,440,329.63,392,493.88,392]
+  };
+  function updateMusic(deltaSeconds:number):void {
+    if(!audioEnabled||!audioContext||!masterAudioGain||audioContext.state!=="running")return;
+    const key=mainMenuOpen?"menu":activeRegionDefinition.id;
+    if(key!==musicTrackKey){musicTrackKey=key;musicStep=0;musicElapsed=1.4;}
+    musicElapsed+=deltaSeconds;
+    if(musicElapsed<1.35)return;
+    musicElapsed-=1.35;
+    const notes=musicTracks[key]??musicTracks.menu;
+    const frequency=notes[musicStep%notes.length];
+    musicStep++;
+    try{
+      const now=audioContext.currentTime;
+      const oscillator=audioContext.createOscillator();
+      const envelope=audioContext.createGain();
+      oscillator.type="sine";
+      oscillator.frequency.setValueAtTime(frequency,now);
+      envelope.gain.setValueAtTime(0.0001,now);
+      envelope.gain.linearRampToValueAtTime(0.013,now+0.12);
+      envelope.gain.exponentialRampToValueAtTime(0.0001,now+1.05);
+      oscillator.connect(envelope);
+      envelope.connect(masterAudioGain);
+      oscillator.start(now);
+      oscillator.stop(now+1.08);
+    }catch{
+      // Procedural music is optional and must not interrupt gameplay.
+    }
+  }
+
   document.addEventListener("pointerdown", startAmbientAudio, {once:true, capture:true});
 
   const lightingPresets = [
@@ -1129,6 +1163,9 @@ async function boot(): Promise<void> {
   let hudElapsed = 0;
   let footstepsElapsed = 0;
   let ambienceCueElapsed = 0;
+  let musicElapsed=0;
+  let musicStep=0;
+  let musicTrackKey="";
   let autosaveElapsed = 0;
   let storageWarningShown = false;
   let lastSavedX = world.status.x;
@@ -2203,7 +2240,11 @@ async function boot(): Promise<void> {
   ui.mainMenu.hidden=false;
   ui.menuSettingsLayer.hidden=true;
   ui.menuCreditsLayer.hidden=true;
-  engine.runRenderLoop(()=>scene.render());
+  engine.runRenderLoop(()=>{
+    const deltaSeconds=Math.min(engine.getDeltaTime()/1000,0.05);
+    updateMusic(deltaSeconds);
+    scene.render();
+  });
   window.addEventListener("resize",()=>engine.resize());
   showMessage("Explore the Veiled Grove. Drag the view to look around.");
 }
