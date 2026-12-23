@@ -58,3 +58,51 @@ export function loadWorld(storage:Pick<SaveStorage,"getItem">):LoadedWorldSave|n
   if(backup)return{snapshot:{words:Float32Array.from(backup.words)},source:"backup"};
   return null;
 }
+
+export interface LegacyGroveSave {
+  readonly version:1;
+  readonly playerX:number;
+  readonly playerZ:number;
+  readonly wood:number;
+  readonly stone:number;
+  readonly collectedMask:number;
+  readonly puzzleStarted:boolean;
+  readonly puzzleStep:number;
+  readonly puzzleSolved:boolean;
+  readonly runestoneRestored:boolean;
+}
+
+/** Converts the old Grove-only v1 record into a WorldCore v2 snapshot without deleting the source record. */
+export function migrateLegacyGroveSave(value:unknown):WorldSnapshot|null {
+  if(!value||typeof value!=="object")return null;
+  const data=value as Partial<LegacyGroveSave>;
+  const numbers=[data.playerX,data.playerZ,data.wood,data.stone,data.collectedMask,data.puzzleStep];
+  if(data.version!==1||!numbers.every(item=>typeof item==="number"&&Number.isFinite(item))||
+    (data.playerX as number)<-10||(data.playerX as number)>10||
+    (data.playerZ as number)<-10||(data.playerZ as number)>10||
+    !Number.isInteger(data.wood)||(data.wood as number)<0||(data.wood as number)>1||
+    !Number.isInteger(data.stone)||(data.stone as number)<0||(data.stone as number)>2||
+    !Number.isInteger(data.collectedMask)||(data.collectedMask as number)<0||(data.collectedMask as number)>7||
+    !Number.isInteger(data.puzzleStep)||(data.puzzleStep as number)<0||(data.puzzleStep as number)>2||
+    typeof data.puzzleStarted!=="boolean"||typeof data.puzzleSolved!=="boolean"||
+    typeof data.runestoneRestored!=="boolean")return null;
+
+  const mask=data.collectedMask as number;
+  const expectedWood=(mask&1)?1:0;
+  const expectedStone=((mask>>1)&1)+((mask>>2)&1);
+  if(data.puzzleSolved&&(!data.puzzleStarted||data.puzzleStep!==0))return null;
+  if(!data.puzzleStarted&&data.puzzleStep!==0)return null;
+  if(data.runestoneRestored&&(!data.puzzleSolved||mask!==7||data.wood!==0||data.stone!==0))return null;
+  if(!data.runestoneRestored&&(data.wood!==expectedWood||data.stone!==expectedStone))return null;
+
+  const words=new Float32Array(WORD_COUNT);
+  words.set([1,0,0]);
+  words.set([
+    data.playerX as number,data.playerZ as number,data.wood as number,data.stone as number,mask,
+    data.puzzleStarted?1:0,data.puzzleSolved?1:0,data.puzzleStep as number,0,-1,-1,-1,0,
+    data.runestoneRestored?1:0,
+    -8,8,0,0,0,0,0,0,0,-1,-1,-1,0,0,
+    -9,9,0,0,0,0,0,0,0,-1,-1,-1,0,0
+  ],3);
+  return {words};
+}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {loadWorld,saveWorld,WORLD_SAVE_KEY,WORLD_SAVE_BACKUP_KEY} from "../web/src/worldSave";
+import {loadWorld,saveWorld,migrateLegacyGroveSave,WORLD_SAVE_KEY,WORLD_SAVE_BACKUP_KEY} from "../web/src/worldSave";
 class MemoryStorage {
  values=new Map();
  failNextPrimaryWrite=false;
@@ -30,3 +30,16 @@ storage.values.clear();
 assert.equal(loadWorld(storage),null);
 assert.throws(()=>saveWorld(storage,{words:new Float32Array(44)}),/Invalid WorldCore/);
 console.log("World save storage passed: checksum validation, last-known-good backup, interrupted write and corruption fallback.");
+
+const migrated=migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:1,stone:2,collectedMask:7,puzzleStarted:true,puzzleStep:0,puzzleSolved:true,runestoneRestored:false});
+assert.ok(migrated);
+assert.equal(migrated.words.length,45);
+assert.equal(migrated.words[1],0);
+assert.equal(migrated.words[3],1);
+assert.equal(migrated.words[7],7);
+assert.equal(migrated.words[17],-8);
+assert.equal(migrated.words[31],-9);
+assert.equal(migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:0,stone:0,collectedMask:7,puzzleStarted:true,puzzleStep:0,puzzleSolved:true,runestoneRestored:true})?.words[16],1);
+assert.equal(migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:0,stone:0,collectedMask:0,puzzleStarted:false,puzzleStep:1,puzzleSolved:false,runestoneRestored:false}),null);
+assert.equal(migrateLegacyGroveSave({version:1,playerX:1,playerZ:2,wood:1,stone:0,collectedMask:0,puzzleStarted:false,puzzleStep:0,puzzleSolved:false,runestoneRestored:false}),null);
+console.log("Legacy Grove save migration passed: valid progress maps to v2 while inconsistent legacy data is rejected without deleting the source.");
