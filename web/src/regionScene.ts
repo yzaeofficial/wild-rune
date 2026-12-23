@@ -143,7 +143,6 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   addRuinBlock("left-pillar",pillarWidth,ruin.height,pillarDepth,-ruin.width/2+pillarWidth/2,ruin.height/2,0);
   addRuinBlock("right-pillar",pillarWidth,ruin.height*0.82,pillarDepth,ruin.width/2-pillarWidth/2,ruin.height*0.41,0,ruin.broken?-0.08:0);
   addRuinBlock("lintel",ruin.width*(ruin.broken?0.72:1),0.62,0.82,ruin.broken?-0.2:0,ruin.height-0.24,0,ruin.broken?0.10:0);
-  addRuinBlock("fallen-stone",1.35,0.34,0.78,ruin.width*0.32,0.19,0.9,ruin.broken?-0.14:0.02);
 
   const pathPoints=region.terrain.pathPoints.map(point=>new Vector3(point.x,terrainHeight(point.x,point.z)+0.035,point.z));
   if(pathPoints.length>=2){
