@@ -85,8 +85,8 @@ assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
 assert.ok(html.includes('id="objective-compass-arrow"') && html.includes('id="objective-distance"'),
   "The objective panel must expose a compass and destination distance.");
 assert.ok(runtime.includes("const bearing=Math.atan2(dx,dz)-cameraYaw") &&
-  runtime.includes('ui.objectiveArrow.style.transform = "rotate("') &&
-  runtime.includes('ui.objectiveDistance.textContent = destinationDistance.toFixed(1) + " m"'),
+  runtime.includes('ui.objectiveArrow.style.transform="rotate("') &&
+  runtime.includes('ui.objectiveDistance.textContent=distance.toFixed(1)+" m"'),
   "The objective compass must point toward the current destination relative to the camera and show distance.");
 assert.ok(runtime.includes("region.resourceNodes.filter") && runtime.includes("region.discoveries.filter") &&
   runtime.includes("region.exitPoint") && runtime.includes("world.transitionToNext()"),
