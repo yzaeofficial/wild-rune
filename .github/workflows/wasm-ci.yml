@@ -98,6 +98,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/world_save_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-save-test.mjs
           node build/world-save-test.mjs
 
+      - name: Test WorldCore and Babylon three-region integration playthrough
+        run: |
+          ./node_modules/.bin/esbuild tests/region_restore_integration.mjs --bundle --platform=node --format=esm --outfile=build/region-restore-test.mjs
+          node build/region-restore-test.mjs build/wasm/wildrune.js
+
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
           mkdir -p build/site build/legacy
