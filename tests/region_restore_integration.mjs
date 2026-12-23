@@ -5,10 +5,13 @@ import {NullEngine,Scene} from "@babylonjs/core";
 import {WorldRuntime} from "../web/src/worldRuntime";
 import {RegionSceneManager} from "../web/src/regionSceneManager";
 import {REGION_BY_ID,REGION_ORDER} from "../web/src/regions";
+import {loadWorld,saveWorld} from "../web/src/worldSave";
 const modulePath=resolve(process.argv[2]??"build/wasm/wildrune.js");
 const factory=(await import(pathToFileURL(modulePath).href)).default;
 const game=await factory({locateFile:file=>resolve(dirname(modulePath),file)});
 const world=new WorldRuntime(game),engine=new NullEngine(),scene=new Scene(engine),manager=new RegionSceneManager(scene);
+const storageValues=new Map();
+const storage={getItem:key=>storageValues.get(key)??null,setItem:(key,value)=>storageValues.set(key,value)};
 function walkTo(targetId){
  const target=world.targetPosition(targetId);
  for(let i=0;i<900;i++){const state=world.status,dx=target.x-state.x,dz=target.z-state.z,distance=Math.hypot(dx,dz);if(distance<=1.3)return;world.move(dx/distance,dz/distance,.1);}
@@ -21,8 +24,13 @@ function syncScene(){
  handle.setRestored(state.runestoneRestored);handle.setRouteOpen(state.runestoneRestored);return handle;
 }
 function boundaryRoundTrip(expectedRegion){
- const before=world.exportState();manager.dispose();world.reset();
- assert.equal(world.importState(before),true,"full WorldCore state imports after simulated reload");
+ const before=world.exportState();
+ saveWorld(storage,before);
+ manager.dispose();world.reset();
+ const persisted=loadWorld(storage);
+ assert.ok(persisted,"zone boundary writes a valid browser save");
+ assert.equal(persisted.source,"primary");
+ assert.equal(world.importState(persisted.snapshot),true,"full WorldCore state restores from browser save after simulated reload");
  assert.equal(world.status.regionId,expectedRegion);
  const handle=syncScene();assert.equal(handle.region.id,expectedRegion);assert.equal(manager.current,handle);
  const previous=REGION_ORDER[REGION_ORDER.indexOf(expectedRegion)-1];
@@ -47,5 +55,6 @@ for(let index=0;index<REGION_ORDER.length;index++){
  if(index<REGION_ORDER.length-1){assert.equal(world.transitionToNext(),1);const next=world.status.regionId;assert.equal(next,REGION_ORDER[index+1]);syncScene();boundaryRoundTrip(next);}
 }
 assert.equal(world.status.completed,true);assert.equal(world.transitionToNext(),2);boundaryRoundTrip("ancient-reach");
+assert.equal(world.status.completed,true,"completed ending state survives the browser save round-trip");
 manager.dispose();scene.dispose();engine.dispose();
 console.log("WorldCore + Babylon integration passed: three-region playthrough, puzzles, restoration, scene unload and boundary save/reload.");
