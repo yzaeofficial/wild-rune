@@ -1261,7 +1261,7 @@ async function boot(): Promise<void> {
 
   function setPaused(value:boolean):void {
     paused=value;
-    if (paused) setInventoryOpen(false);
+    if (paused) { setInventoryOpen(false); puzzlePanelOpen=false; ui.puzzle.hidden=true; }
     ui.pauseLayer.hidden=!paused || mainMenuOpen;
     ui.pause.textContent=paused?"▶":"Ⅱ";
     ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
@@ -1441,6 +1441,8 @@ async function boot(): Promise<void> {
   });
   ui.restart.addEventListener("click",()=>{
     world.reset();
+    puzzlePanelOpen=false;
+    activateRegion("veiled-grove");
     resetRestorationVisuals();
     setPaused(false);
     ui.puzzle.hidden=true;
