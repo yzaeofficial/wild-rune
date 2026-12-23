@@ -16,7 +16,7 @@ assert.ok(starts.every(index => index >= 0), "all three region definitions exist
 const types = [];
 for (let i=0;i<ids.length;i+=1) {
   const block = manifest.slice(starts[i], starts[i+1] ?? manifest.length);
-  assert.ok(/water:\\s*\\{\\s*kind:\\s*"(pond|river)"/.test(block), ids[i]+" defines a pond or river");
+  assert.ok(/water:\s*\{\s*kind:\s*"(pond|river)"/.test(block), ids[i]+" defines a pond or river");
   for (const field of [
     "name:", "entryPoint:", "exitPoint:", "terrain:", "water:", "vegetation:",
     "lighting:", "ambience:", "resourceNodes:", "spiritSpawns:",
