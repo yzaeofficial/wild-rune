@@ -1,5 +1,14 @@
 # WILDRUNE Asset Attributions
 
+## V1 release filter and new base candidate (2026-12-24)
+
+The former MPFB2/MakeHuman pipeline is retained only as a quarantined diagnostic reference under `tools/characters/legacy-mpfb/`. Its CC-BY clothing/shoe candidates and any other assets from that legacy workflow are **not eligible for v1 integration**. The v1 character switch requires CC0 assets with the archive itself inspected and its license file recorded before use.
+
+- Candidate for inspection only: [Quaternius Universal Base Characters](https://quaternius.com/packs/universalbasecharacters) and [itch.io download page](https://quaternius.itch.io/universal-base-characters). The publisher identifies the pack as CC0 and lists a free 122 MB Standard archive; the 600 MB Source archive is paid and is not in scope.
+- **Not yet used:** the Standard archive has not been downloaded or inspected. No file, model, rig, animation, or texture from this pack is currently part of WILDRUNE.
+- Acceptance requires verifying the actual archive contents, license text, file formats, model/rig structure, and a stable SHA-256 before recording any item as integrated.
+
+
 This ledger records asset inputs currently used by the diagnostic character authoring pipeline. Diagnostic scenes are not release-ready models. CC-BY assets require attribution in the shipped credits and distribution metadata. Do not omit these credits when exporting derived assets.
 
 ## Toolchain and source assets

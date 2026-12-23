@@ -1,5 +1,15 @@
 # WILDRUNE v1 Status
 
+## Active execution checkpoint (2026-12-24)
+
+- **Branch:** `feature/v1-completion`; code HEAD before this documentation-only checkpoint: `d89917a720dc2eef2fb1e51f09815c74be7c9df2`.
+- **CI repair:** commit `30a533c7ad12dfe50987150a05f8a5110580c607` split the workflow into core, browser and character-render jobs. Run #449 tested `101d578f789b117b3c5e2278fbc3e66d9bb6bbfd`: core passed; browser failed because pinned Chromium installation exceeded its 8-minute step timeout. The browser screenshots were not produced. Run #450 is testing the follow-up workflow correction; it is still in progress and no result is claimed.
+- **Latest CI correction:** commit `d89917a720dc2eef2fb1e51f09815c74be7c9df2` increases the browser job timeout to 35 minutes and Chromium install timeout to 15 minutes, uploads core/browser/character JSON summaries after writing them, and fixes the moved legacy MPFB script path. The full repository tree was verified after the commit.
+- **Character direction:** legacy MPFB2 generation is quarantined under `tools/characters/legacy-mpfb/` and is not a release path. No current character is approved or release-ready.
+- **CC0 base candidate:** Quaternius Universal Base Characters is documented on its official page as CC0, rigged and game-ready; the free Standard archive is listed as 122 MB, while the 600 MB Source archive is paid and excluded. This is research only: the Standard archive has not yet been downloaded, inspected, or checksum-recorded, so no model is integrated and no license acceptance is claimed.
+- **Release status:** no preview deployment, owner phone test, production publish, or merge to `main` has occurred.
+
+
 ## Active execution checkpoint (2026-12-23)
 
 ### Latest changes on this branch
