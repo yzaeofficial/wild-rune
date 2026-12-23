@@ -155,6 +155,9 @@ jobs:
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
+      - name: Parse browser test as JavaScript
+        run: node --check tests/visual_screenshots.mjs
+
       - name: Test generated WebAssembly module with Node
         run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
 

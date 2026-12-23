@@ -51,7 +51,7 @@ try {
         const values=color.match(/[\d.]+/g)?.map(Number)??[0,0,0,1];
         return {rgb:values.slice(0,3),alpha:values[3]??1};
       };
-      const composite=(front:string,back:string) => {
+      const composite=(front,back) => {
         const f=parse(front),b=parse(back);
         const rgb=f.rgb.map((v,i)=>Math.round(v*f.alpha+b.rgb[i]*(1-f.alpha)));
         return "rgb("+rgb.join(",")+")";
