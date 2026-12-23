@@ -114,6 +114,21 @@ button { font:inherit; color:inherit; }
 .inventory-item-icon { width:25px; height:25px; display:block; border-radius:4px; }
 .wood-icon { background:linear-gradient(90deg,#795235,#c39862 42%,#6d482c); }
 .stone-icon { background:linear-gradient(135deg,#aeb8b0,#68766e); clip-path:polygon(25% 0,82% 12%,100% 68%,60% 100%,0 72%,4% 28%); }
+
+.inventory-slot-section { margin-top:16px; }
+.inventory-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:10px; }
+.inventory-slot { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:58px; padding:6px 3px; border:1px solid rgba(228,205,151,.24); border-radius:5px; background:rgba(12,22,17,.62); color:var(--text); }
+.inventory-slot[aria-pressed="true"] { border-color:var(--gold); background:rgba(102,84,48,.38); outline:2px solid rgba(228,205,151,.25); }
+.inventory-slot-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; }
+.inventory-slot-quantity { position:absolute; right:5px; bottom:3px; color:var(--gold); font:700 11px ui-monospace,monospace; }
+.inventory-slot-empty { color:var(--muted); font-size:9px; }
+.inventory-selection { min-height:30px; margin:9px 0; color:var(--muted); font-size:11px; line-height:1.4; }
+.herb-icon { background:linear-gradient(135deg,#4d8b58,#b2c78a); clip-path:polygon(50% 0,64% 34%,100% 18%,82% 56%,96% 88%,54% 76%,18% 100%,28% 60%,0 35%,40% 36%); }
+@media (max-width:520px) {
+  .inventory-grid { gap:6px; }
+  .inventory-slot { min-height:54px; }
+}
+
 .inventory-progress { margin-top:18px; padding:13px; border:1px solid var(--line); border-radius:5px; background:rgba(12,22,17,.38); }
 .inventory-progress p { margin:9px 0 0; color:var(--muted); font-size:11px; }
 @media (max-width:520px) {

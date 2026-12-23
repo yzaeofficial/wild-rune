@@ -33,7 +33,7 @@ import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
-import { Inventory } from "./inventory";
+import { Inventory, ITEMS } from "./inventory";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -109,6 +109,10 @@ const ui = {
   inventoryDone: required<HTMLButtonElement>("inventory-done-button"),
   inventoryWood: required<HTMLElement>("inventory-wood-count"),
   inventoryStone: required<HTMLElement>("inventory-stone-count"),
+  inventoryHerb: required<HTMLElement>("inventory-herb-count"),
+  inventoryGrid: required<HTMLElement>("inventory-grid"),
+  inventorySelection: required<HTMLElement>("inventory-selection"),
+  inventoryRemove: required<HTMLButtonElement>("inventory-remove-button"),
   inventoryPuzzle: required<HTMLElement>("inventory-puzzle-status"),
   inventoryRunestone: required<HTMLElement>("inventory-runestone-status"),
   character: required<HTMLButtonElement>("character-button"),
@@ -1085,6 +1089,7 @@ async function boot(): Promise<void> {
   let hasValidSave = false;
   let inventoryOpen = false;
   let inventory = new Inventory();
+  let selectedInventorySlot:number|null=null;
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -1326,6 +1331,7 @@ async function boot(): Promise<void> {
     ui.stone.textContent=String(inventory.count("stone"));
     ui.inventoryWood.textContent=String(inventory.count("wood"));
     ui.inventoryStone.textContent=String(inventory.count("stone"));
+    ui.inventoryHerb.textContent=String(inventory.count("herb"));
     ui.inventoryPuzzle.textContent=state.puzzleSolved?"Puzzle: complete":state.puzzleStarted?"Puzzle: in progress":"Puzzle: undiscovered";
     ui.inventoryRunestone.textContent=state.runestoneRestored?"Runestone: restored":"Runestone: dormant";
     ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
@@ -1504,10 +1510,72 @@ async function boot(): Promise<void> {
     updateHud();
   }
 
+  function renderInventory():void {
+    const slots=inventory.slots;
+    ui.inventoryGrid.replaceChildren();
+    slots.forEach((slot,index)=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="inventory-slot";
+      button.dataset.slot=String(index);
+      button.setAttribute("aria-pressed",String(selectedInventorySlot===index));
+      button.setAttribute("aria-label",slot
+        ?ITEMS[slot.itemId].name+", "+slot.quantity+" items, slot "+(index+1)
+        :"Empty slot "+(index+1));
+      if(slot){
+        const name=document.createElement("span");
+        name.className="inventory-slot-name";
+        name.textContent=ITEMS[slot.itemId].name;
+        const quantity=document.createElement("b");
+        quantity.className="inventory-slot-quantity";
+        quantity.textContent=String(slot.quantity);
+        button.append(name,quantity);
+      }else{
+        const empty=document.createElement("span");
+        empty.className="inventory-slot-empty";
+        empty.textContent="Empty";
+        button.append(empty);
+      }
+      ui.inventoryGrid.append(button);
+    });
+    const selected=selectedInventorySlot===null?null:slots[selectedInventorySlot]??null;
+    ui.inventorySelection.textContent=selected
+      ?ITEMS[selected.itemId].name+" · "+selected.quantity+" in this stack. Select another slot to transfer the full stack."
+      :"Select a filled slot. Select a second slot to transfer its full stack.";
+    ui.inventoryRemove.disabled=!selected;
+  }
+  ui.inventoryGrid.addEventListener("click",event=>{
+    const target=(event.target as HTMLElement).closest<HTMLButtonElement>("[data-slot]");
+    if(!target)return;
+    const index=Number(target.dataset.slot);
+    if(!Number.isInteger(index)||index<0||index>=24)return;
+    if(selectedInventorySlot===null){selectedInventorySlot=index;renderInventory();return;}
+    if(selectedInventorySlot===index){selectedInventorySlot=null;renderInventory();return;}
+    const source=selectedInventorySlot;
+    const quantity=inventory.slots[source]?.quantity??0;
+    if(quantity>0&&inventory.transfer(source,index,quantity)){
+      selectedInventorySlot=null;
+      save();
+      showMessage("Item stack transferred.");
+    }else{
+      selectedInventorySlot=index;
+      showMessage("That slot cannot accept the selected stack.");
+    }
+    renderInventory();
+  });
+  ui.inventoryRemove.addEventListener("click",()=>{
+    if(selectedInventorySlot!==null&&inventory.removeSlot(selectedInventorySlot,1)){
+      save();
+      showMessage("Removed one item from the selected stack.");
+    }
+    renderInventory();
+  });
+
   function setInventoryOpen(value:boolean):void {
     inventoryOpen=value && !paused;
     ui.inventoryLayer.hidden=!inventoryOpen;
     if (inventoryOpen) {
+      renderInventory();
       stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
       joystickPointer=-1;
       ui.knob.style.transform="translate(0,0)";
