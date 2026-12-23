@@ -5,7 +5,7 @@ A focused, readable fantasy exploration interface. The world remains the visual 
 
 ## Layout
 - Preserve current orientation behavior: landscape gameplay with portrait guidance overlay.
-- Left joystick in lower-left thumb zone; camera drag on the right.
+- Left joystick in lower-left thumb zone; camera drag on the right. Desktop fallback: WASD/arrow movement, Space jump, Shift sprint; mouse drag orbits and wheel zooms.
 - Jump, sprint and contextual interaction in lower-right with spacing.
 - Pause and inventory in upper safe-area HUD.
 - Full-screen menus/panels only when character control is suspended.
@@ -13,7 +13,7 @@ A focused, readable fantasy exploration interface. The world remains the visual 
 
 ## Accessibility
 - Touch targets at least 44 px; prefer 48 px for primary actions.
-- Accessible names, visible focus, keyboard/Escape close and Android back close.
+- Accessible names, visible focus, keyboard/Escape close and Android back close. Game movement keys must not intercept input while a UI control has focus.
 - Opening panels suspends movement/sprint; closing returns focus to invoker.
 - High contrast and colorblind-safe status cues; never rely on color alone.
 - Readable text sizes at 720 px device width.

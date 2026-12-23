@@ -3,13 +3,12 @@
 ## Active execution checkpoint (2026-12-23)
 
 **Branch:** `feature/v1-completion`  
-**Current HEAD:** `c29a5a3378ca7d6d99dcca52759ed21e9379c345`  
+**Current HEAD:** `f13c326beeec20d1d74d58208fd3dffe4e3e2e9f`  
 **Previous supplied HEAD:** `2885575919d11e9cfba89ed9652329b7aca1e885` (superseded).
 
 ### Current CI evidence
-- Build #430 tested `c29a5a3378ca7d6d99dcca52759ed21e9379c345`. Native tests, glyph/runtime contracts, region manifest/scene checks, camera collision, player collision, terrain/ground tracking, multi-region runtime wiring, WorldCore adapter, save recovery, three-region progression, strict TypeScript and Babylon bundling passed. It stopped only at the intentional missing authored-character GLB gate; browser artifact upload was skipped. [Build #430](https://github.com/yzaeofficial/wild-rune/actions/runs/51292567871).
-- Build #428 tested `054f104c059887d216d15a669f2dafba2f2bdb26` and passed camera collision, non-Grove tree/rock collision, region lifecycle/budgets, save recovery and three-region integration before the same intentional GLB gate. [Build #428](https://github.com/yzaeofficial/wild-rune/actions/runs/51291881636).
-- Build #426 tested `dd2fa70f84f6b903ab4b49af87682a19ce1e12ef`; its dedicated camera collision regression passed. [Build #426](https://github.com/yzaeofficial/wild-rune/actions/runs/51291466962).
+- Build #435 tested `f13c326beeec20d1d74d58208fd3dffe4e3e2e9f`. Native tests, gameplay contracts, region scene lifecycle/budgets, camera collision, player collision, terrain/ground tracking, keyboard/mouse controls, region runtime wiring, WorldCore adapter, save recovery, three-region progression, strict TypeScript and Babylon bundling passed. It stopped only at the intentional missing authored-character GLB gate; browser artifact upload was skipped. [Build #435](https://github.com/yzaeofficial/wild-rune/actions/runs/51294369103).
+- Build #430 tested `c29a5a3378ca7d6d99dcca52759ed21e9379c345`; camera collision, regional player collision and ground tracking all passed. [Build #430](https://github.com/yzaeofficial/wild-rune/actions/runs/51292567871).
 - Character toolchain #40 tested `645ad68b075aa599aedd4cdcfe79f08ca99c0c70`. Blender/MPFB2 setup, base prototypes, asset downloads, Python compilation and the updated layered-eye contract passed; dressed scene rendering remains in progress. No new contact-sheet artifact is available yet.
 - Character toolchain #39 on `e0dff9af7610e2f651892909e459b3199830d91b` failed its older contract because it still required a brown-eye texture-map path. The current contract validates procedural iris/pupil/catchlight meshes and separate specular materials; #40 passed the corrected contract.
 - Run #333 (ID `51122125835`) was cancelled during Emscripten SDK installation and has no artifacts. It is not scene-diagnostics evidence. The relevant historical scene diagnosis is run #28, recorded below.
@@ -18,13 +17,14 @@
 - Run #28 diagnostics found no separately authored eye/brow/lash/teeth meshes; a flattened replacement skin material; default face morphology; and a stale male hair object leaking into the female scene. The source evidence and diagnosis are retained in the historical section below.
 - Run #36 produced diagnostic contact sheets on commit `dee2dfe61d7d02a2c6dc68618a4f5f0161e9a0f7`: [character inspection artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135). These sheets showed pale, nearly featureless eyes and male fringe styles obscuring the eye line. They predate the current procedural eye overlays and must not be used for approval.
 - Current face code creates separate sclera, brown iris, dark pupil and catchlight meshes/materials, parents overlays to the head bone, and scales geometry to measured eye width with depth-based offsets intended to avoid z-fighting. Implementation commit: `e0dff9af7610e2f651892909e459b3199830d91b`. Run #40 is rendering visual evidence.
-- Four diagnostic hairstyle candidates per character are generated. Latest silhouette and face-clearance review is pending run #40. These are candidates, not accepted production hairstyles.
+- Four diagnostic hairstyle candidates per character are generated. Latest silhouette and face-clearance review is pending run #40. They are candidates, not accepted production hairstyles.
 - Neither character is approved. Final runtime GLBs, required animation clips, deformation validation and owner contact-sheet approval remain release gates.
 
 ### Gameplay changes
-- Third-person camera obstruction uses a scene raycast that excludes the player rig and clamps both desired and smoothed camera positions. Regression: `tests/camera_collision.mjs`; build #430 passed.
-- Forgotten Hollow and Ancient Reach block movement through tree trunks and rock outcrops while preserving entry/open traversal and bounds. Regression: `tests/world_collision.mjs`; build #430 passed. The Veiled Grove retains its existing obstacle map.
-- Ground tracking now has a CI check comparing generated region terrain vertices with the runtime ground-height query and checking player Y follows ground plus jump height. Regression: `tests/ground_detection.mjs`; build #430 passed.
+- Third-person camera obstruction uses a scene raycast that excludes the player rig and clamps both desired and smoothed camera positions. Regression: `tests/camera_collision.mjs`; build #435 passed.
+- Forgotten Hollow and Ancient Reach block movement through tree trunks and rock outcrops while preserving entry/open traversal and bounds. Regression: `tests/world_collision.mjs`; build #435 passed. The Veiled Grove retains its existing obstacle map.
+- Ground tracking compares generated region terrain vertices with runtime ground-height queries and checks player Y follows ground plus jump height. Regression: `tests/ground_detection.mjs`; build #435 passed.
+- Contextual interaction controls now have explicit target-selection, accessible-label, puzzle suspension and puzzle-close assertions. Keyboard/mouse support adds normalized WASD/arrow movement, Space jump, Shift sprint, mouse orbit and wheel zoom; focused UI controls retain native key behavior. Tests: `tests/runtime_progression_contract.mjs` and `tests/keyboard_mouse.mjs`; build #435 passed.
 - Application save schema v1 is defined in [SAVE-SCHEMA.md](SAVE-SCHEMA.md). It is a design baseline only; the active browser save format has not been replaced and no player save was migrated.
 
 ### Owner decisions (defaults applied; approval still required where stated)

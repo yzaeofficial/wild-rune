@@ -46,8 +46,8 @@ undefined
 undefined
 undefined
 - 3.11 ground detection — **Done with evidence**; Region terrain vertices match ground-height queries and player Y tracks ground plus jump height in build #430; `tests/ground_detection.mjs`.
-- 3.12 interaction controls — **Not started**; no acceptance evidence recorded yet.
-- 3.13 keyboard and mouse (lowest priority) — **Not started**; no acceptance evidence recorded yet.
+- 3.12 interaction controls — **Done with evidence**; Contextual target selection, accessible action labels, puzzle-panel input suspension and puzzle dismissal passed in build #435; `tests/runtime_progression_contract.mjs`.
+- 3.13 keyboard and mouse (lowest priority) — **Done with evidence**; WASD/arrow movement, normalized diagonals, Space jump, Shift sprint, mouse orbit and wheel zoom passed in build #435; `tests/keyboard_mouse.mjs`.
 - 3.14 mobile touch — **In progress**; Virtual joystick and camera drag exist; reference-phone testing is pending.
 - 3.15 remapping and sensitivity — **Not started**; no acceptance evidence recorded yet.
 
