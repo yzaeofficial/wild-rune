@@ -2,15 +2,15 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-Current HEAD: `de115512d5afa2be8b39b5f0016ed9325c2c46dd`
+HEAD at ledger creation: `d215474f51e437edd6f97093de53f56d93871552`
 Current milestone: **M1**
 Next item: **Complete and inspect the latest male/female character face-cycle contact sheets; prepare the final owner approval package.** After owner approval, integrate final GLBs and continue the M1 checks. In parallel, continue browser region-scene integration and save-system work when it does not depend on character approval.
 
-Status meanings: use only **Done**, **Partial**, **Missing**, or **Unverified**. Unverified includes items waiting on owner approval or device evidence.
+Status meanings: Done = evidence exists for the stated scope; Partial = foundation exists but requirement is incomplete; Missing = implementation absent; Unverified = implementation exists but required evidence is absent; Approval = owner-only approval gate.
 
 ## Evidence checkpoint
 
-- Latest CI run #376 tested exact implementation commit `de115512d5afa2be8b39b5f0016ed9325c2c46dd`: native build, CTest, glyph/runtime/region-manifest/menu/accessibility/loading/region-scene contracts, Emscripten, strict TypeScript, browser bundle and expanded WASM smoke all passed. The new Babylon region scene manager lifecycle test also passed. The run then failed only at the intentional authored-character gate because the final male/female GLBs are absent. [Run #376](https://github.com/yzaeofficial/wild-rune/actions/runs/51213978948).
+- Latest branch CI run #373 tested exact HEAD `d215474f51e437edd6f97093de53f56d93871552`: native build, CTest, glyph/runtime/region-manifest/menu/accessibility/loading/region-scene contracts, Emscripten, strict TypeScript, browser bundle and expanded WASM smoke all passed. It then failed only at the intentional authored-character gate because the final male/female GLBs are absent. [Run #373](https://github.com/yzaeofficial/wild-rune/actions/runs/51155723162).
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
@@ -42,15 +42,15 @@ Status meanings: use only **Done**, **Partial**, **Missing**, or **Unverified**.
 | Characters | Dev-only mannequin fallback isolated from release | Done | `web/src/devCharacter.ts`, `web/src/main3d.ts`; loopback-only explicit query flag; release gate unchanged. |
 | Characters | Model/skin/hair/hairstyle runtime selection | Partial | Selection logic exists in `web/src/main3d.ts`; final model integration and complete options missing. |
 | Characters | Four diagnostic hairstyles and eye shell authoring | Unverified | Generator changes in `scripts/characters/generate_dressed_inspections.py`; latest second face-cycle render/contact sheets need run/artifact inspection. |
-| Characters | Male contact sheet owner approval | Unverified | Current run #36 sheet is defective; do not request approval until corrected. Owner approval will be required once final evidence is ready. |
-| Characters | Female contact sheet owner approval | Unverified | Current run #36 sheet is defective; do not request approval until corrected. Owner approval will be required once final evidence is ready. |
+| Characters | Male contact sheet owner approval | Approval | Awaiting final contact sheet; owner approval required. |
+| Characters | Female contact sheet owner approval | Approval | Awaiting final contact sheet; owner approval required. |
 | Characters | Approved GLB integration, deformation, blending, foot sliding, persistence | Missing | Depends on final authored assets and approval; runtime integration not complete. |
 | Regions | C++ WorldCore three-region progression | Done | CI #373 native CTest and WASM smoke pass; `engine/include/wildrune/world.hpp`, `engine/src/world.cpp`, `tests/world_tests.cpp`. |
 | Regions | Veiled Grove current scene foundation | Partial | Existing scene/gameplay in `web/src/main3d.ts`; not full region acceptance. |
 | Regions | Veiled Grove objectives/discoveries/restoration/exit/boundary save | Missing | Browser-region completion and headless browser playthrough absent. |
 | Regions | Forgotten Hollow full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Ancient Reach full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
-| Regions | Region scene builder and disposal contract | Done | CI #376 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region manager lifecycle (unload-before-load) | Partial | CI #376 `node build/region-scene-manager-test.mjs` passed after esbuild bundle. `web/src/regionSceneManager.ts`, `tests/region_scene_manager.mjs`, `.github/workflows/wasm-ci.yml`. Manager is not yet connected to `main3d.ts` or `_wr2_*` runtime progression.
+| Regions | Region scene builder and disposal contract | Done | CI #373 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |
 | Regions | Runtime region switching, unload-before-load, cards and boundary saves | Missing | `regionScene.ts` not yet integrated into `web/src/main3d.ts` full-world runtime. |
 | Regions | Per-region budgets enforced in CI | Missing | No measured geometry/render budgets. |
 | Regions | Three runestones trigger ending, completion and credits | Missing | Core has completion state; browser ending sequence/UI absent. |
@@ -79,10 +79,10 @@ Status meanings: use only **Done**, **Partial**, **Missing**, or **Unverified**.
 | Android | Download size/time-to-playable measurement | Missing | No recorded measurement. |
 | Android | Owner phone acceptance checklist | Missing | `docs/PHONE-TEST.md` exists but owner execution/evidence absent. |
 | Android | Tested browser/device matrix | Missing | Owner test results not supplied; all devices beyond CI remain unverified. |
-| Release | M1 preview | Unverified | Must wait for approved characters, M1 checks and hosting allowance review. Preview deployment requires owner authorization at the milestone gate. |
-| Release | M2 preview and phone test request | Unverified | Must wait for all-region browser playthrough and boundary save evidence. Preview deployment requires owner authorization at the milestone gate. |
-| Release | M3 final preview | Unverified | Must wait for Android measurements and all acceptance evidence. Preview deployment requires owner authorization at the milestone gate. |
-| Release | Merge/main/production deployment | Unverified | Production deployment requires explicit owner approval; no production deployment authorized. |
+| Release | M1 preview | Approval | Must wait for approved characters, M1 checks and hosting allowance review. |
+| Release | M2 preview and phone test request | Approval | Must wait for all-region browser playthrough and boundary save evidence. |
+| Release | M3 final preview | Approval | Must wait for Android measurements and all acceptance evidence. |
+| Release | Merge/main/production deployment | Approval | Production deployment requires explicit owner approval; no production deployment authorized. |
 
 ## Exact build and test commands
 
@@ -129,7 +129,7 @@ No new dependency, paid service, save-format migration or architecture change is
 
 ## Last session
 
-- Created this ledger because `docs/PROGRESS.md` did not exist at branch HEAD. Updated it after the character artifact review and the region scene manager implementation.
+- Created this ledger because `docs/PROGRESS.md` did not exist at branch HEAD.
 - Inspected `docs/ACCEPTANCE.md`, `docs/STATUS.md`, `package.json`, `.github/workflows/wasm-ci.yml`, current branch and recent Actions runs.
 - Confirmed HEAD `d215474f51e437edd6f97093de53f56d93871552`.
 - Confirmed run #373 tests that exact SHA. All automated steps through WASM smoke passed; the intentional character asset gate failed because both final GLBs are absent.
