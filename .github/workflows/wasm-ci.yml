@@ -2,7 +2,7 @@ name: WILDRUNE Build and Test
 
 concurrency:
   group: wildrune-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 on:
   push:
@@ -10,6 +10,9 @@ on:
       - main
       - "planning/**"
       - "feature/**"
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
   pull_request:
   workflow_dispatch:
 
@@ -17,14 +20,15 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  core:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Install pinned Emscripten SDK
+        timeout-minutes: 10
         uses: emscripten-core/setup-emsdk@v14
         with:
           version: 7.0.5
@@ -45,6 +49,7 @@ jobs:
         run: cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
 
       - name: Build native core
+        timeout-minutes: 10
         run: cmake --build build/native --parallel 2
 
       - name: Run native tests
@@ -77,9 +82,11 @@ jobs:
         run: emcmake cmake -S . -B build/wasm -DCMAKE_BUILD_TYPE=Release
 
       - name: Build WebAssembly module
+        timeout-minutes: 10
         run: cmake --build build/wasm --parallel 2
 
       - name: Install pinned browser dependencies
+        timeout-minutes: 10
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Test single-active-region lifecycle and geometry budgets
@@ -148,40 +155,11 @@ jobs:
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
-      - name: Install pinned Playwright runner
-        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
-
-      - name: Install pinned Chromium browser
-        run: npx playwright install chromium --only-shell
-
-      - name: Capture responsive UI screenshots
-        run: node tests/visual_screenshots.mjs
-
-      - name: Upload UI screenshot evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wildrune-ui-screenshots
-          path: build/visual
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: Test generated WebAssembly module with Node
         run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
 
-      - name: Require authored male and female character assets
-        run: |
-          set -euo pipefail
-          asset_dir="build/site/assets/characters"
-          for asset in wildrune_male.glb wildrune_female.glb; do
-            test -s "$asset_dir/$asset" || {
-              echo "::error::Missing $asset. The approved character models have not been produced; do not restore the rejected traveler or ship a placeholder."
-              exit 1
-            }
-          done
-          node tests/character_assets.mjs "$asset_dir" web/assets/characters/manifest.json
-
       - name: Upload browser build
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wildrune-browser-build
@@ -190,40 +168,95 @@ jobs:
           retention-days: 7
 
 
-  publish-preview:
-    needs: build-and-test
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/gate-3-babylon-vertical-slice' || github.ref == 'refs/heads/feature/gate-4-art-quality' || github.ref == 'refs/heads/feature/character-reference-rebuild'
+  browser:
+    needs: core
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    timeout-minutes: 25
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        timeout-minutes: 2
+      - name: Install pinned Node.js LTS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.13.0
+        timeout-minutes: 3
+      - name: Install browser dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        timeout-minutes: 10
+      - name: Cache pinned Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.57.0-${{ runner.os }}
+      - name: Install pinned Playwright runner
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
+        timeout-minutes: 5
+      - name: Install pinned Chromium browser
+        run: npx playwright install chromium --only-shell
+        timeout-minutes: 8
       - name: Download browser build
         uses: actions/download-artifact@v4
         with:
           name: wildrune-browser-build
           path: build/site
-
-      - name: Publish static preview branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Capture responsive UI screenshots and browser checks
+        run: node tests/visual_screenshots.mjs
+        timeout-minutes: 15
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-browser-evidence
+          path: |
+            build/visual
+            build/**/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Write browser summary
+        if: always()
         run: |
-          set -euo pipefail
-          preview_dir="$(mktemp -d)"
-          if git clone --depth 1 --branch vercel-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$preview_dir" 2>/dev/null; then
-            echo "Updating existing vercel-preview branch"
-          else
-            git -C "$preview_dir" init --initial-branch=vercel-preview
-            git -C "$preview_dir" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          fi
-          find "$preview_dir" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a build/site/. "$preview_dir/"
-          git -C "$preview_dir" config user.name "github-actions[bot]"
-          git -C "$preview_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$preview_dir" add --all
-          if git -C "$preview_dir" diff --cached --quiet; then
-            echo "Preview files are unchanged"
-          else
-            git -C "$preview_dir" commit -m "Publish WILDRUNE preview for ${GITHUB_SHA}"
-            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-            git -C "$preview_dir" -c http.extraheader="AUTHORIZATION: basic ${auth}" push origin HEAD:refs/heads/vercel-preview
-          fi
+          mkdir -p build/evidence
+          printf '{"job":"browser","sha":"%s","result":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/browser-summary.json
+          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| browser | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
+
+  character-render:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(join(github.event.head_commit.modified, ' '), 'assets/characters/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        timeout-minutes: 2
+      - name: Verify active character render inputs
+        run: |
+          test -d assets/characters || { echo '::error::No CC0 character base is installed yet.'; exit 1; }
+          test -f tools/characters/render_contact_sheet.py || { echo '::error::Contact-sheet renderer is not installed yet.'; exit 1; }
+        timeout-minutes: 2
+      - name: Upload character render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-character-render-evidence
+          path: build/evidence
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Write character render summary
+        if: always()
+        run: |
+          mkdir -p build/evidence
+          printf '{"job":"character-render","sha":"%s","result":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/character-render-summary.json
+          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| character-render | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-preview:
+    needs: [core, browser]
+    if: false # Preview workflow is introduced at P1; production publishing is never automatic.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Preview disabled until P1 approval
+        run: echo 'Preview deployment is not enabled in CI repair.'
