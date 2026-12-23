@@ -33,3 +33,7 @@ Continue must restore a completed save.
 
 ## Settings
 Graphics, audio (music/effects/mute), controls and text size. Persist locally. Audio starts only after a user gesture.
+
+
+- Reduced-motion setting disables UI transitions and animations; it defaults to the operating-system preference when no user setting is stored.
+- Interactive buttons must remain at least 44×44 CSS pixels. CI measures visible button bounds and checks core text contrast at 4.5:1 in the browser.

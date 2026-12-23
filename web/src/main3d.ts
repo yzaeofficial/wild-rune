@@ -68,6 +68,7 @@ const ui = {
   menuAudio: required<HTMLButtonElement>("menu-audio-button"),
   menuTextSize: required<HTMLButtonElement>("menu-text-size-button"),
   menuContrast: required<HTMLButtonElement>("menu-contrast-button"),
+  menuReducedMotion: required<HTMLButtonElement>("menu-reduced-motion-button"),
   menuCameraSensitivity: required<HTMLButtonElement>("menu-camera-sensitivity-button"),
   menuKeyboardLayout: required<HTMLButtonElement>("menu-keyboard-layout-button"),
   menuDebugOverlay: required<HTMLButtonElement>("menu-debug-overlay-button"),
@@ -79,6 +80,7 @@ const ui = {
   performanceMemory: required<HTMLElement>("performance-memory"),
   textSize: required<HTMLButtonElement>("text-size-button"),
   contrast: required<HTMLButtonElement>("contrast-button"),
+  reducedMotion: required<HTMLButtonElement>("reduced-motion-button"),
   cameraSensitivity: required<HTMLButtonElement>("camera-sensitivity-button"),
   keyboardLayout: required<HTMLButtonElement>("keyboard-layout-button"),
 
@@ -222,6 +224,7 @@ async function boot(): Promise<void> {
   let audioEnabled = true;
   let textSize: "standard" | "large" = "standard";
   let highContrast = false;
+  let reducedMotion = false;
   let debugOverlayEnabled = false;
   const cameraSensitivityLevels: CameraSensitivity[] = ["low","standard","high"];
   const keyboardLayouts: KeyboardLayout[] = ["wasd","arrows"];
@@ -231,13 +234,15 @@ async function boot(): Promise<void> {
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown;debugOverlay?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;reducedMotion?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown;debugOverlay?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
       if (parsed.version === 1 && typeof parsed.audio === "boolean") audioEnabled = parsed.audio;
       if (parsed.version === 1 && (parsed.textSize === "standard" || parsed.textSize === "large")) textSize = parsed.textSize;
       if (parsed.version === 1 && typeof parsed.highContrast === "boolean") highContrast = parsed.highContrast;
+      if (parsed.version === 1 && typeof parsed.reducedMotion === "boolean") reducedMotion = parsed.reducedMotion;
+      else reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (parsed.version === 1 && cameraSensitivityLevels.includes(parsed.cameraSensitivity as CameraSensitivity)) cameraSensitivity = parsed.cameraSensitivity as CameraSensitivity;
       if (parsed.version === 1 && keyboardLayouts.includes(parsed.keyboardLayout as KeyboardLayout)) keyboardLayout = parsed.keyboardLayout as KeyboardLayout;
       if (parsed.version === 1 && typeof parsed.debugOverlay === "boolean") debugOverlayEnabled = parsed.debugOverlay;
@@ -253,7 +258,7 @@ async function boot(): Promise<void> {
   function persistSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, cameraSensitivity, keyboardLayout, debugOverlay: debugOverlayEnabled
+        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, reducedMotion, cameraSensitivity, keyboardLayout, debugOverlay: debugOverlayEnabled
       }));
     } catch {
       // Settings still apply for the current session.
@@ -263,12 +268,18 @@ async function boot(): Promise<void> {
   function applyAccessibilitySettings(): void {
     document.body.classList.toggle("large-text", textSize === "large");
     document.body.classList.toggle("high-contrast", highContrast);
+    document.body.classList.toggle("reduced-motion", reducedMotion);
     const sizeLabel = "Text size: " + (textSize === "large" ? "Large" : "Standard");
     const contrastLabel = "High contrast: " + (highContrast ? "On" : "Off");
+    const motionLabel = "Reduced motion: " + (reducedMotion ? "On" : "Off");
     ui.textSize.textContent = sizeLabel;
     ui.menuTextSize.textContent = sizeLabel;
     ui.contrast.textContent = contrastLabel;
     ui.menuContrast.textContent = contrastLabel;
+    ui.reducedMotion.textContent = motionLabel;
+    ui.menuReducedMotion.textContent = motionLabel;
+    ui.reducedMotion.setAttribute("aria-pressed",String(reducedMotion));
+    ui.menuReducedMotion.setAttribute("aria-pressed",String(reducedMotion));
     ui.contrast.setAttribute("aria-pressed", String(highContrast));
     ui.menuContrast.setAttribute("aria-pressed", String(highContrast));
   }
@@ -318,6 +329,11 @@ async function boot(): Promise<void> {
   }
   function toggleHighContrast(): void {
     highContrast = !highContrast;
+    applyAccessibilitySettings();
+    persistSettings();
+  }
+  function toggleReducedMotion():void {
+    reducedMotion=!reducedMotion;
     applyAccessibilitySettings();
     persistSettings();
   }
@@ -1525,6 +1541,8 @@ async function boot(): Promise<void> {
   ui.menuTextSize.addEventListener("click",toggleTextSize);
   ui.contrast.addEventListener("click",toggleHighContrast);
   ui.menuContrast.addEventListener("click",toggleHighContrast);
+  ui.reducedMotion.addEventListener("click",toggleReducedMotion);
+  ui.menuReducedMotion.addEventListener("click",toggleReducedMotion);
   ui.cameraSensitivity.addEventListener("click",cycleCameraSensitivity);
   ui.menuCameraSensitivity.addEventListener("click",cycleCameraSensitivity);
   ui.keyboardLayout.addEventListener("click",cycleKeyboardLayout);

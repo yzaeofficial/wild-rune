@@ -32,6 +32,51 @@ try {
   await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
   await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === false, { timeout: 30000 });
 
+
+  async function assertTouchTargets() {
+    const small = await page.locator("button:visible").evaluateAll(buttons => buttons.map(button => {
+      const rect = button.getBoundingClientRect();
+      return { id: button.id || button.textContent?.trim(), width: rect.width, height: rect.height };
+    }).filter(item => item.width < 44 || item.height < 44));
+    assert.deepEqual(small, [], "all visible buttons meet the 44px minimum touch target");
+  }
+  async function assertCoreTextContrast() {
+    const ratios = await page.evaluate(() => {
+      const luminance = (hex: string) => {
+        const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value,16)/255) ?? [0,0,0];
+        const linear = values.map(value => value <= 0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
+        return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
+      };
+      const parse = (color: string) => {
+        const values=color.match(/[\d.]+/g)?.map(Number)??[0,0,0,1];
+        return {rgb:values.slice(0,3),alpha:values[3]??1};
+      };
+      const composite=(front:string,back:string) => {
+        const f=parse(front),b=parse(back);
+        const rgb=f.rgb.map((v,i)=>Math.round(v*f.alpha+b.rgb[i]*(1-f.alpha)));
+        return "rgb("+rgb.join(",")+")";
+      };
+      const ratio=(a:string,b:string)=>{
+        const l1=luminance(a),l2=luminance(b);
+        return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+      };
+      const selectors=[".main-menu-card h1",".main-menu-card p",".eyebrow",".primary-button",".secondary-button",".objective h1",".objective p"];
+      return selectors.flatMap(selector=>Array.from(document.querySelectorAll(selector)).filter(element=>{
+        const style=getComputedStyle(element);return style.display!=="none"&&style.visibility!=="hidden";
+      }).map(element=>{
+        const style=getComputedStyle(element);let background=style.backgroundColor;
+        let parent=element.parentElement;
+        while(parse(background).alpha<0.98&&parent){
+          const next=getComputedStyle(parent).backgroundColor;
+          background=composite(background,next);parent=parent.parentElement;
+        }
+        return {selector,ratio:ratio(style.color,background)};
+      }));
+    });
+    const failing=ratios.filter(item=>item.ratio<4.5);
+    assert.deepEqual(failing,[],"core text meets WCAG AA 4.5:1 contrast");
+  }
+
   async function capture(name, width, height) {
     const bytes = await page.screenshot({ path: output + "/" + name, animations: "disabled" });
     assert.equal(bytes.readUInt32BE(16), width, name + " width");
@@ -46,20 +91,25 @@ try {
   await page.addStyleTag({ content: "#orientation-overlay{display:none!important}" });
   await page.locator("#menu-settings").click();
   await page.waitForFunction(() => document.querySelector("#menu-settings-layer")?.hidden === false);
+  await assertTouchTargets();
+  await assertCoreTextContrast();
   await capture("02-menu-settings-720x1576.png", 720, 1576);
+  await page.locator("#menu-reduced-motion-button").click();
+  await capture("03-reduced-motion-settings-720x1576.png", 720, 1576);
+  await page.locator("#menu-reduced-motion-button").click();
   await page.locator("#menu-debug-overlay-button").click();
   await page.waitForFunction(() => document.querySelector("#performance-overlay")?.hidden === false);
   await page.waitForFunction(() => document.querySelector("#performance-p95")?.textContent !== "-- ms");
-  await capture("03-performance-overlay-720x1576.png", 720, 1576);
+  await capture("04-performance-overlay-720x1576.png", 720, 1576);
   await page.locator("#menu-debug-overlay-button").click();
   await page.locator("#menu-camera-sensitivity-button").click();
   await page.locator("#menu-keyboard-layout-button").click();
-  await capture("04-control-settings-720x1576.png", 720, 1576);
+  await capture("05-control-settings-720x1576.png", 720, 1576);
   await page.locator("#menu-settings-back").click();
 
   await page.locator("#menu-character").click();
   await page.waitForFunction(() => document.querySelector("#character-creation-layer")?.hidden === false);
-  await capture("05-character-creation-720x1576.png", 720, 1576);
+  await capture("06-character-creation-720x1576.png", 720, 1576);
   await page.locator("#creation-done-button").click();
 
   await Promise.all([
@@ -71,13 +121,14 @@ try {
   await page.waitForTimeout(800);
   if (await page.locator("#pause-layer").isVisible()) await page.locator("#resume-button").click();
   await page.waitForTimeout(800);
-  await capture("06-gameplay-1576x720.png", 1576, 720);
+  await capture("07-gameplay-1576x720.png", 1576, 720);
   await page.locator("#pause-button").click();
   await page.waitForFunction(() => document.querySelector("#pause-layer")?.hidden === false);
-  await capture("07-pause-settings-1576x720.png", 1576, 720);
+  await assertTouchTargets();
+  await capture("08-pause-settings-1576x720.png", 1576, 720);
   await page.setViewportSize({ width: 720, height: 1576 });
   await page.addStyleTag({ content: "#orientation-overlay{display:none!important}" });
-  await capture("08-pause-settings-720x1576.png", 720, 1576);
+  await capture("09-pause-settings-720x1576.png", 720, 1576);
 
   assert.deepEqual(pageErrors, [], "browser page has no uncaught errors");
   await writeFile(output + "/README.txt",
