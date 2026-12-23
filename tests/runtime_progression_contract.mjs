@@ -114,6 +114,12 @@ assert.ok(runtime.includes("const result = world.interact(activeTarget)") &&
   runtime.includes('ui.interact.setAttribute("aria-label"'),
   "Interaction must update WorldCore state and expose an accessible action label.");
 
+
+assert.ok(runtime.includes("!paused && !inventoryOpen && !puzzlePanelOpen && dt>0") &&
+  runtime.includes("ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen") &&
+  runtime.includes("puzzlePanelOpen=false;ui.puzzle.hidden=true"),
+  "Opening a puzzle suspends movement and interaction, and solving it closes the puzzle panel.");
+
 console.log("WILDRUNE restoration, settings, autosave, inventory and customization contract passed.");
 
 assert.ok(runtime.includes('get("DEV_CHARACTER_FALLBACK") === "1"') &&

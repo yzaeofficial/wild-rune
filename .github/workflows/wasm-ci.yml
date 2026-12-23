@@ -100,6 +100,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/ground_detection.mjs --bundle --platform=node --format=esm --outfile=build/ground-detection-test.mjs
           node build/ground-detection-test.mjs
 
+      - name: Test keyboard and mouse controls
+        run: |
+          ./node_modules/.bin/esbuild tests/keyboard_mouse.mjs --bundle --platform=node --format=esm --outfile=build/keyboard-mouse-test.mjs
+          node build/keyboard-mouse-test.mjs
+
       - name: Verify live multi-region runtime wiring
         run: node tests/region_runtime_contract.mjs
 

@@ -29,6 +29,7 @@ import { WorldRuntime } from "./worldRuntime";
 import { RegionSceneManager } from "./regionSceneManager";
 import { resolveCameraPosition } from "./cameraCollision";
 import { isRegionPositionBlocked } from "./worldCollision";
+import { keyboardMovementAxes } from "./keyboardMovement";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -956,6 +957,7 @@ async function boot(): Promise<void> {
   let stickX = 0;
   let stickY = 0;
   let sprinting = false;
+  const keyboardKeys = new Set<string>();
   let launchDirectly=false;
   try{launchDirectly=localStorage.getItem(START_AFTER_RELOAD_KEY)==="1";if(launchDirectly)localStorage.removeItem(START_AFTER_RELOAD_KEY);}catch{}
   let paused = !launchDirectly;
@@ -1135,7 +1137,7 @@ async function boot(): Promise<void> {
 
     const nearExit=state.runestoneRestored&&distance<=1.7;
     activeTarget=nearExit?-1:(targetIds.find(id=>world.canInteract(id))??0);
-    ui.interact.hidden=activeTarget===0||paused||inventoryOpen;
+    ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
     ui.interact.textContent=activeTarget===-1?"➜":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
     ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
     ui.wood.textContent=String(wood);
@@ -1191,7 +1193,7 @@ async function boot(): Promise<void> {
   }
 
   function interact():void {
-    if (!activeTarget || paused) return;
+    if (!activeTarget || paused || inventoryOpen || puzzlePanelOpen) return;
     if(activeTarget===-1){
       const transition=world.transitionToNext();
       if(transition===1){
@@ -1243,6 +1245,9 @@ async function boot(): Promise<void> {
 
   function openPuzzle():void {
     puzzlePanelOpen=true;
+    stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
+    ui.knob.style.transform="translate(0,0)";
+    ui.sprint.classList.remove("active");
     const puzzleDefinition=activeRegionDefinition.puzzles[0];
     const type=world.status.puzzleType;
     ui.puzzleTitle.textContent=puzzleDefinition.name;
@@ -1277,7 +1282,7 @@ async function boot(): Promise<void> {
     else if(input.kind==="flow")result=world.setFlowGate(input.gate,input.orientation);
     else result=world.setReflectorAngle(input.reflector,input.degrees);
     if(result===1)playTone(520,0.09,0.025);
-    if(result===2){playTone(820,0.28,0.05);puzzlePanelOpen=false;}
+    if(result===2){playTone(820,0.28,0.05);puzzlePanelOpen=false;ui.puzzle.hidden=true;}
     if(result===3)playTone(190,0.16,0.035);
     ui.glyphStatus.textContent=result===2?"Puzzle complete.":result===3?"Not aligned. Adjust the controls and try again.":world.status.puzzleType===0?"Glyph "+(world.status.puzzleStep+1)+" of 3":"Adjust the remaining puzzle pieces.";
     if(result===2)showMessage("The region puzzle is complete.");
@@ -1292,7 +1297,7 @@ async function boot(): Promise<void> {
     ui.pause.textContent=paused?"▶":"Ⅱ";
     ui.pause.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
     if (paused) {
-      stickX=0;stickY=0;sprinting=false;
+      stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
       joystickPointer=-1;cameraPointer=-1;
       ui.knob.style.transform="translate(0,0)";
       ui.sprint.classList.remove("active");
@@ -1305,7 +1310,7 @@ async function boot(): Promise<void> {
     inventoryOpen=value && !paused;
     ui.inventoryLayer.hidden=!inventoryOpen;
     if (inventoryOpen) {
-      stickX=0;stickY=0;sprinting=false;
+      stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
       joystickPointer=-1;
       ui.knob.style.transform="translate(0,0)";
       ui.sprint.classList.remove("active");
@@ -1316,12 +1321,30 @@ async function boot(): Promise<void> {
     updateHud();
   }
   ui.inventory.addEventListener("click",()=>setInventoryOpen(!inventoryOpen));
+  const movementKeys = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
   document.addEventListener("keydown",event=>{
-    if (event.key==="Escape" && inventoryOpen) {
-      event.preventDefault();
-      setInventoryOpen(false);
+    if(event.key==="Escape"){
+      if(inventoryOpen){event.preventDefault();setInventoryOpen(false);return;}
+      if(puzzlePanelOpen){event.preventDefault();ui.closePuzzle.click();return;}
+      if(!mainMenuOpen){event.preventDefault();setPaused(!paused);}
+      return;
     }
+    const key=event.key.toLowerCase();
+    if(movementKeys.has(key)){
+      if(!paused&&!inventoryOpen&&!puzzlePanelOpen){event.preventDefault();keyboardKeys.add(key);}
+      return;
+    }
+    if(event.code==="Space"){
+      if(!paused&&!inventoryOpen&&!puzzlePanelOpen){event.preventDefault();if(!event.repeat&&jumpHeight<=0.02)jumpVelocity=5.1;}
+      return;
+    }
+    if(key==="shift"&&!paused&&!inventoryOpen&&!puzzlePanelOpen){event.preventDefault();keyboardKeys.add("shift");}
   });
+  document.addEventListener("keyup",event=>{
+    keyboardKeys.delete(event.key.toLowerCase());
+    if(event.key==="Shift")keyboardKeys.delete("shift");
+  });
+  window.addEventListener("blur",()=>keyboardKeys.clear());
   ui.closeInventory.addEventListener("click",()=>setInventoryOpen(false));
   ui.inventoryDone.addEventListener("click",()=>setInventoryOpen(false));
   ui.inventoryLayer.addEventListener("click",event=>{
@@ -1491,11 +1514,12 @@ async function boot(): Promise<void> {
   ui.closePuzzle.addEventListener("click",()=>{
     puzzlePanelOpen=false;
     ui.puzzle.hidden=true;
+    updateHud();
     showMessage("The glyph console is waiting. Return when you are ready.");
   });
 
   function updateStick(event:PointerEvent):void {
-    if(paused || inventoryOpen)return;
+    if(paused || inventoryOpen || puzzlePanelOpen)return;
     const rect=ui.joystick.getBoundingClientRect();
     const dx=event.clientX-(rect.left+rect.width/2);
     const dy=event.clientY-(rect.top+rect.height/2);
@@ -1509,7 +1533,7 @@ async function boot(): Promise<void> {
     ui.knob.style.transform="translate("+x+"px,"+y+"px)";
   }
   ui.joystick.addEventListener("pointerdown",event=>{
-    if(paused || inventoryOpen || joystickPointer!==-1)return;
+    if(paused || inventoryOpen || puzzlePanelOpen || joystickPointer!==-1)return;
     event.preventDefault();
     joystickPointer=event.pointerId;
     ui.joystick.setPointerCapture(event.pointerId);
@@ -1532,7 +1556,7 @@ async function boot(): Promise<void> {
   };
   canvas.addEventListener("pointerdown",event=>{
     if(event.pointerType==="mouse" && event.button!==0)return;
-    if(paused)return;
+    if(paused || inventoryOpen || puzzlePanelOpen)return;
     event.preventDefault();
     cameraPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     canvas.setPointerCapture(event.pointerId);
@@ -1546,7 +1570,7 @@ async function boot(): Promise<void> {
     }
   });
   canvas.addEventListener("pointermove",event=>{
-    if(paused || inventoryOpen || !cameraPointers.has(event.pointerId))return;
+    if(paused || inventoryOpen || puzzlePanelOpen || !cameraPointers.has(event.pointerId))return;
     const previous=cameraPointers.get(event.pointerId)!;
     const dx=event.clientX-previous.x;
     const dy=event.clientY-previous.y;
@@ -1584,19 +1608,19 @@ async function boot(): Promise<void> {
   canvas.addEventListener("pointercancel",releaseCamera);
   canvas.addEventListener("lostpointercapture",releaseCamera);
   canvas.addEventListener("wheel",event=>{
-    if(paused)return;
+    if(paused || inventoryOpen || puzzlePanelOpen)return;
     event.preventDefault();
     cameraDistance=clampCameraDistance(cameraDistance+event.deltaY*0.008);
   },{passive:false});
 
   ui.sprint.setAttribute("aria-label","Sprint");
   ui.jump.setAttribute("aria-label","Jump");
-  ui.sprint.addEventListener("pointerdown",event=>{if(paused||inventoryOpen)return;event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
+  ui.sprint.addEventListener("pointerdown",event=>{if(paused||inventoryOpen||puzzlePanelOpen)return;event.preventDefault();ui.sprint.setPointerCapture(event.pointerId);sprinting=true;ui.sprint.classList.add("active");});
   const stopSprint=()=>{sprinting=false;ui.sprint.classList.remove("active");};
   ui.sprint.addEventListener("pointerup",stopSprint);
   ui.sprint.addEventListener("pointercancel",stopSprint);
   ui.sprint.addEventListener("lostpointercapture",stopSprint);
-  ui.jump.addEventListener("click",()=>{if(!paused&&!inventoryOpen&&jumpHeight<=0.02)jumpVelocity=5.1;});
+  ui.jump.addEventListener("click",()=>{if(!paused&&!inventoryOpen&&!puzzlePanelOpen&&jumpHeight<=0.02)jumpVelocity=5.1;});
 
   function syncOrientation():void {
     if(window.matchMedia("(orientation: portrait)").matches) setPaused(true);
@@ -1610,6 +1634,7 @@ async function boot(): Promise<void> {
       releaseStick();
       releaseCamera();
       stopSprint();
+      keyboardKeys.clear();
       save();
       setPaused(true);
     }
@@ -1618,6 +1643,7 @@ async function boot(): Promise<void> {
     releaseStick();
     releaseCamera();
     stopSprint();
+    keyboardKeys.clear();
     save();
   });
 
@@ -1630,13 +1656,17 @@ async function boot(): Promise<void> {
     const now=performance.now();
     const dt=previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
     previousTime=now;
-    if(!paused && !inventoryOpen && dt>0){
+    if(!paused && !inventoryOpen && !puzzlePanelOpen && dt>0){
       const forward=new Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
       const right=new Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
-      const desired=right.scale(stickX).add(forward.scale(-stickY));
+      const keyboardAxes=keyboardMovementAxes(keyboardKeys);
+      const inputX=Math.max(-1,Math.min(1,stickX+keyboardAxes.x));
+      const inputY=Math.max(-1,Math.min(1,stickY+keyboardAxes.y));
+      const desired=right.scale(inputX).add(forward.scale(-inputY));
+      const sprintActive=sprinting||keyboardKeys.has("shift");
       if(desired.lengthSquared()>0.015){
         desired.normalize();
-        const speedFactor=sprinting?1.45:1;
+        const speedFactor=sprintActive?1.45:1;
         const currentX=world.status.x,currentZ=world.status.z;
         const nextX=currentX+desired.x*3.6*dt*speedFactor;
         const nextZ=currentZ+desired.z*3.6*dt*speedFactor;
@@ -1669,7 +1699,7 @@ async function boot(): Promise<void> {
       const moving=desired.lengthSquared()>0.015;
       if (moving) {
         footstepsElapsed += dt;
-        const interval = sprinting ? 0.34 : 0.48;
+        const interval = sprintActive ? 0.34 : 0.48;
         if (footstepsElapsed >= interval) {
           playFootstep();
           footstepsElapsed = 0;
@@ -1689,7 +1719,7 @@ async function boot(): Promise<void> {
       player.position.set(x,floorY+jumpHeight,z);
       const animationKind = airborne ? (jumpVelocity < -2.0 ? "fall" : "jump") :
         now < landingAnimationUntil ? "land" :
-        moving ? (sprinting ? "run" : "walk") : "idle";
+        moving ? (sprintActive ? "run" : "walk") : "idle";
       playImportedAnimation(animationKind);
       if(activeRegionDefinition.id==="veiled-grove"){
       const spiritDistance=Math.hypot(world.status.x-spiritSpawn.position.x,world.status.z-spiritSpawn.position.z);
