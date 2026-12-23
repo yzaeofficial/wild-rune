@@ -30,6 +30,7 @@ import { RegionSceneManager } from "./regionSceneManager";
 import { resolveCameraPosition } from "./cameraCollision";
 import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
+import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -1562,14 +1563,10 @@ async function boot(): Promise<void> {
     const rect=ui.joystick.getBoundingClientRect();
     const dx=event.clientX-(rect.left+rect.width/2);
     const dy=event.clientY-(rect.top+rect.height/2);
-    const max=rect.width*0.34;
-    const length=Math.hypot(dx,dy);
-    const scale=length>max?max/length:1;
-    const x=dx*scale, y=dy*scale;
-    stickX=x/max;
-    stickY=y/max;
-    if (Math.hypot(stickX,stickY)<0.12) {stickX=0;stickY=0;}
-    ui.knob.style.transform="translate("+x+"px,"+y+"px)";
+    const input=normalizeJoystickInput(dx,dy,rect.width*0.34);
+    stickX=input.axisX;
+    stickY=input.axisY;
+    ui.knob.style.transform="translate("+input.offsetX+"px,"+input.offsetY+"px)";
   }
   ui.joystick.addEventListener("pointerdown",event=>{
     if(paused || inventoryOpen || puzzlePanelOpen || joystickPointer!==-1)return;

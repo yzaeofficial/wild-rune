@@ -110,6 +110,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/control_settings.mjs --bundle --platform=node --format=esm --outfile=build/control-settings-test.mjs
           node build/control-settings-test.mjs
 
+      - name: Test mobile touch controls
+        run: |
+          ./node_modules/.bin/esbuild tests/touch_controls.mjs --bundle --platform=node --format=esm --outfile=build/touch-controls-test.mjs
+          node build/touch-controls-test.mjs
+
       - name: Verify live multi-region runtime wiring
         run: node tests/region_runtime_contract.mjs
 
