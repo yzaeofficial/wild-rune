@@ -78,11 +78,6 @@ jobs:
       - name: Verify third-region rain and low-memory safeguards
         run: node tests/rain_effect_contract.mjs
 
-      - name: Verify 24-slot inventory, stacking, transfer and crafting rules
-        run: |
-          ./node_modules/.bin/esbuild tests/inventory_contract.mjs --bundle --platform=node --format=esm --outfile=build/inventory-test.mjs
-          node build/inventory-test.mjs
-
       - name: Verify real loading stages
         run: node tests/loading_contract.mjs
 
@@ -99,6 +94,11 @@ jobs:
       - name: Install pinned browser dependencies
         timeout-minutes: 10
         run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Verify 24-slot inventory, stacking, transfer and crafting rules
+        run: |
+          ./node_modules/.bin/esbuild tests/inventory_contract.mjs --bundle --platform=node --format=esm --outfile=build/inventory-test.mjs
+          node build/inventory-test.mjs
 
       - name: Test single-active-region lifecycle and geometry budgets
         run: |
@@ -157,7 +157,7 @@ jobs:
         run: |
           mkdir -p build/site build/legacy
           npx tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
-          npx tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/wildrune.d.ts
+          npx tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/inventory.ts web/src/wildrune.d.ts
 
       - name: Bundle Babylon.js browser game
         run: |
