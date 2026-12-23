@@ -29,7 +29,7 @@ import { WorldRuntime } from "./worldRuntime";
 import { RegionSceneManager } from "./regionSceneManager";
 import { resolveCameraPosition } from "./cameraCollision";
 import { isRegionPositionBlocked } from "./worldCollision";
-import { keyboardMovementAxes } from "./keyboardMovement";
+import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -67,8 +67,12 @@ const ui = {
   menuAudio: required<HTMLButtonElement>("menu-audio-button"),
   menuTextSize: required<HTMLButtonElement>("menu-text-size-button"),
   menuContrast: required<HTMLButtonElement>("menu-contrast-button"),
+  menuCameraSensitivity: required<HTMLButtonElement>("menu-camera-sensitivity-button"),
+  menuKeyboardLayout: required<HTMLButtonElement>("menu-keyboard-layout-button"),
   textSize: required<HTMLButtonElement>("text-size-button"),
   contrast: required<HTMLButtonElement>("contrast-button"),
+  cameraSensitivity: required<HTMLButtonElement>("camera-sensitivity-button"),
+  keyboardLayout: required<HTMLButtonElement>("keyboard-layout-button"),
 
   menuSettingsBack: required<HTMLButtonElement>("menu-settings-back"),
   menuCreditsBack: required<HTMLButtonElement>("menu-credits-back"),
@@ -210,17 +214,23 @@ async function boot(): Promise<void> {
   let audioEnabled = true;
   let textSize: "standard" | "large" = "standard";
   let highContrast = false;
+  const cameraSensitivityLevels: CameraSensitivity[] = ["low","standard","high"];
+  const keyboardLayouts: KeyboardLayout[] = ["wasd","arrows"];
+  let cameraSensitivity: CameraSensitivity = "standard";
+  let keyboardLayout: KeyboardLayout = "wasd";
 
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
       if (parsed.version === 1 && typeof parsed.audio === "boolean") audioEnabled = parsed.audio;
       if (parsed.version === 1 && (parsed.textSize === "standard" || parsed.textSize === "large")) textSize = parsed.textSize;
       if (parsed.version === 1 && typeof parsed.highContrast === "boolean") highContrast = parsed.highContrast;
+      if (parsed.version === 1 && cameraSensitivityLevels.includes(parsed.cameraSensitivity as CameraSensitivity)) cameraSensitivity = parsed.cameraSensitivity as CameraSensitivity;
+      if (parsed.version === 1 && keyboardLayouts.includes(parsed.keyboardLayout as KeyboardLayout)) keyboardLayout = parsed.keyboardLayout as KeyboardLayout;
     }
   } catch {
     // Settings are optional; use the balanced default when storage is unavailable.
@@ -233,7 +243,7 @@ async function boot(): Promise<void> {
   function persistSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast
+        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, cameraSensitivity, keyboardLayout
       }));
     } catch {
       // Settings still apply for the current session.
@@ -253,6 +263,29 @@ async function boot(): Promise<void> {
     ui.menuContrast.setAttribute("aria-pressed", String(highContrast));
   }
   applyAccessibilitySettings();
+
+  function applyControlSettings(): void {
+    const sensitivityLabel = "Camera sensitivity: " + cameraSensitivity[0].toUpperCase() + cameraSensitivity.slice(1);
+    const layoutLabel = "Keyboard layout: " + (keyboardLayout === "wasd" ? "WASD" : "Arrow keys");
+    ui.cameraSensitivity.textContent = sensitivityLabel;
+    ui.menuCameraSensitivity.textContent = sensitivityLabel;
+    ui.keyboardLayout.textContent = layoutLabel;
+    ui.menuKeyboardLayout.textContent = layoutLabel;
+  }
+  applyControlSettings();
+
+  function cycleCameraSensitivity(): void {
+    const current = cameraSensitivityLevels.indexOf(cameraSensitivity);
+    cameraSensitivity = cameraSensitivityLevels[(current + 1) % cameraSensitivityLevels.length];
+    applyControlSettings();
+    persistSettings();
+  }
+  function cycleKeyboardLayout(): void {
+    const current = keyboardLayouts.indexOf(keyboardLayout);
+    keyboardLayout = keyboardLayouts[(current + 1) % keyboardLayouts.length];
+    applyControlSettings();
+    persistSettings();
+  }
 
   function toggleTextSize(): void {
     textSize = textSize === "standard" ? "large" : "standard";
@@ -1455,6 +1488,7 @@ async function boot(): Promise<void> {
     ui.menuAudio.textContent=ui.audio.textContent;
     ui.menuAudio.setAttribute("aria-pressed",ui.audio.getAttribute("aria-pressed") ?? "true");
     applyAccessibilitySettings();
+    applyControlSettings();
     ui.menuGraphics.focus();
   });
   ui.menuCredits.addEventListener("click",()=>{
@@ -1466,6 +1500,10 @@ async function boot(): Promise<void> {
   ui.menuTextSize.addEventListener("click",toggleTextSize);
   ui.contrast.addEventListener("click",toggleHighContrast);
   ui.menuContrast.addEventListener("click",toggleHighContrast);
+  ui.cameraSensitivity.addEventListener("click",cycleCameraSensitivity);
+  ui.menuCameraSensitivity.addEventListener("click",cycleCameraSensitivity);
+  ui.keyboardLayout.addEventListener("click",cycleKeyboardLayout);
+  ui.menuKeyboardLayout.addEventListener("click",cycleKeyboardLayout);
   ui.menuGraphics.addEventListener("click",()=>{
     ui.graphics.click();
     ui.menuGraphics.textContent=ui.graphics.textContent;
@@ -1580,7 +1618,7 @@ async function boot(): Promise<void> {
       const pinchDistance=getPinchDistance();
       if(lastPinchDistance>0 && pinchDistance>0){
         // Pinch out zooms in; pinch in zooms out.
-        cameraDistance=clampCameraDistance(cameraDistance-(pinchDistance-lastPinchDistance)*0.018);
+        cameraDistance=clampCameraDistance(cameraDistance-(pinchDistance-lastPinchDistance)*0.018*cameraSensitivityMultiplier(cameraSensitivity));
       }
       lastPinchDistance=pinchDistance;
       return;
@@ -1589,8 +1627,9 @@ async function boot(): Promise<void> {
     lastPointerX=event.clientX;
     lastPointerY=event.clientY;
     // Match common third-person touch orbit: drag right to orbit the camera right.
-    cameraYaw-=dx*0.006;
-    cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003));
+    const sensitivity=cameraSensitivityMultiplier(cameraSensitivity);
+    cameraYaw-=dx*0.006*sensitivity;
+    cameraPitch=Math.max(-0.05,Math.min(0.55,cameraPitch+dy*0.003*sensitivity));
   });
   const releaseCamera=(event?:PointerEvent)=>{
     if(event) cameraPointers.delete(event.pointerId);
@@ -1611,7 +1650,7 @@ async function boot(): Promise<void> {
   canvas.addEventListener("wheel",event=>{
     if(paused || inventoryOpen || puzzlePanelOpen)return;
     event.preventDefault();
-    cameraDistance=clampCameraDistance(cameraDistance+event.deltaY*0.008);
+    cameraDistance=clampCameraDistance(cameraDistance+event.deltaY*0.008*cameraSensitivityMultiplier(cameraSensitivity));
   },{passive:false});
 
   ui.sprint.setAttribute("aria-label","Sprint");
@@ -1660,7 +1699,7 @@ async function boot(): Promise<void> {
     if(!paused && !inventoryOpen && !puzzlePanelOpen && dt>0){
       const forward=new Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
       const right=new Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
-      const keyboardAxes=keyboardMovementAxes(keyboardKeys);
+      const keyboardAxes=keyboardMovementAxes(keyboardKeys,keyboardLayout);
       const inputX=Math.max(-1,Math.min(1,stickX+keyboardAxes.x));
       const inputY=Math.max(-1,Math.min(1,stickY+keyboardAxes.y));
       const desired=right.scale(inputX).add(forward.scale(-inputY));

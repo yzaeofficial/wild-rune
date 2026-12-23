@@ -105,6 +105,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/keyboard_mouse.mjs --bundle --platform=node --format=esm --outfile=build/keyboard-mouse-test.mjs
           node build/keyboard-mouse-test.mjs
 
+      - name: Test remapping and camera sensitivity settings
+        run: |
+          ./node_modules/.bin/esbuild tests/control_settings.mjs --bundle --platform=node --format=esm --outfile=build/control-settings-test.mjs
+          node build/control-settings-test.mjs
+
       - name: Verify live multi-region runtime wiring
         run: node tests/region_runtime_contract.mjs
 
