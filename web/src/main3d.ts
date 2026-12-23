@@ -1074,7 +1074,7 @@ async function boot(): Promise<void> {
         "Supplies ready. Find the ancient glyph console and learn its sequence." :
         "Gather supplies: wood " + Math.min(wood, 1) + "/1, stone " + Math.min(stone, 2) + "/2. Then find the glyph console.";
     const targets = [1,2,3,4,5];
-    activeTarget = targets.find(id=>world.canInteract(id)===1) ?? 0;
+    activeTarget = targets.find(id=>world.canInteract(id)) ?? 0;
     ui.interact.hidden = activeTarget===0 || paused || inventoryOpen;
     ui.inventoryWood.textContent=String(wood);
     ui.inventoryStone.textContent=String(stone);
