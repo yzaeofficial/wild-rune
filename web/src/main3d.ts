@@ -258,7 +258,7 @@ async function boot(): Promise<void> {
   let audioEnabled = true;
   let textSize: "standard" | "large" = "standard";
   let highContrast = false;
-  let reducedMotion = false;
+  let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let debugOverlayEnabled = false;
   const cameraSensitivityLevels: CameraSensitivity[] = ["low","standard","high"];
   const keyboardLayouts: KeyboardLayout[] = ["wasd","arrows"];

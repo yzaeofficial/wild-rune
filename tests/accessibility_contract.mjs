@@ -11,6 +11,9 @@ assert.ok(runtime.includes("textSize, highContrast"),"accessibility settings per
 assert.ok(runtime.includes('classList.toggle("large-text"'),"large text class is applied");
 assert.ok(runtime.includes('classList.toggle("high-contrast"'),"high contrast class is applied");
 assert.ok(css.includes("body.large-text")&&css.includes("body.high-contrast"),"accessibility styles exist");
+assert.ok(runtime.includes('let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;'),"first launch respects the operating system reduced-motion preference");
+assert.ok(runtime.includes('document.body.classList.toggle("reduced-motion", reducedMotion)') && css.includes("body.reduced-motion *") && css.includes("transition-duration:0.01ms!important"),"reduced-motion preference suppresses CSS motion");
+assert.ok(runtime.includes("ui.reducedMotion.addEventListener(\"click\",toggleReducedMotion)") && runtime.includes("ui.menuReducedMotion.setAttribute(\"aria-pressed\",String(reducedMotion))"),"reduced-motion setting remains available and accessible in both settings screens");
 assert.ok(css.includes(".quest-journal-button { margin-top:10px; min-height:44px"),"quest journal button meets the 44px touch target minimum");
 assert.ok(css.includes(".main-menu-card button { min-height:44px; margin-top:6px"),"compact landscape menu buttons meet the 44px touch target minimum");
 assert.ok(css.includes(".wood-dot { width:8px")&&css.includes(".stone-dot { width:9px"),"resource icons use distinct shapes");
