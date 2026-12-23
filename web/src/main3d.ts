@@ -28,6 +28,7 @@ import { REGION_BY_ID } from "./regions";
 import { WorldRuntime } from "./worldRuntime";
 import { RegionSceneManager } from "./regionSceneManager";
 import { resolveCameraPosition } from "./cameraCollision";
+import { isRegionPositionBlocked } from "./worldCollision";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -1080,7 +1081,8 @@ async function boot(): Promise<void> {
 
   function canMoveTo(x:number,z:number):boolean {
     if (x < -activeRegionDefinition.terrain.width/2+1 || x > activeRegionDefinition.terrain.width/2-1 || z < -activeRegionDefinition.terrain.depth/2+1 || z > activeRegionDefinition.terrain.depth/2-1) return false;
-    if(activeRegionDefinition.id!=="veiled-grove")return true;
+    if(activeRegionDefinition.id!=="veiled-grove")
+      return !isRegionPositionBlocked(x,z,activeRegionDefinition);
     return !obstacles.some(o => {
       const dx=x-o.x, dz=z-o.z;
       return dx*dx+dz*dz < o.radius*o.radius;

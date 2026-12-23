@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { REGION_BY_ID } from "../web/src/regions";
 import { isRegionPositionBlocked } from "../web/src/worldCollision";
 
-for (const id of ["forgotten-hollow", "ancient-reach"] as const) {
+for (const id of ["forgotten-hollow", "ancient-reach"]) {
   const region = REGION_BY_ID[id];
   const tree = region.vegetation.treeSpots[0];
   const rock = region.vegetation.rockOutcrops[0];

@@ -90,6 +90,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/camera_collision.mjs --bundle --platform=node --format=esm --outfile=build/camera-collision-test.mjs
           node build/camera-collision-test.mjs
 
+      - name: Verify player collision in all regions
+        run: |
+          ./node_modules/.bin/esbuild tests/world_collision.mjs --bundle --platform=node --format=esm --outfile=build/world-collision-test.mjs
+          node build/world-collision-test.mjs
+
       - name: Verify live multi-region runtime wiring
         run: node tests/region_runtime_contract.mjs
 

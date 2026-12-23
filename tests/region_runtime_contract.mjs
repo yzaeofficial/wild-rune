@@ -13,6 +13,7 @@ for(const source of [
  'function openPuzzle()',
  'world.setFlowGate(input.gate,input.orientation)',
  'world.setReflectorAngle(input.reflector,input.degrees)',
+ 'isRegionPositionBlocked(x,z,activeRegionDefinition)',
  'region.resourceNodes.filter',
  'region.discoveries.filter'
 ])assert.ok(runtime.includes(source),"region runtime feature exists: "+source);
