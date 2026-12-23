@@ -6,6 +6,7 @@ import {
   Engine,
   FreeCamera,
   HemisphericLight,
+  InstancedMesh,
   Mesh,
   MeshBuilder,
   Material,
@@ -1182,7 +1183,7 @@ async function boot(): Promise<void> {
 
   let rainSource:Mesh|null=null;
   let rainMaterial:StandardMaterial|null=null;
-  let rainDrops:Mesh[]=[];
+  let rainDrops:InstancedMesh[]=[];
   function isLowMemoryDevice():boolean {
     const deviceMemory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
     const memory=(performance as Performance & {memory?:{jsHeapSizeLimit?:number}}).memory;
