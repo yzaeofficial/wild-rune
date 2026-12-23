@@ -27,6 +27,7 @@ import { createDevCharacter, type DevCharacterController } from "./devCharacter"
 import { REGION_BY_ID } from "./regions";
 import { WorldRuntime } from "./worldRuntime";
 import { RegionSceneManager } from "./regionSceneManager";
+import { resolveCameraPosition } from "./cameraCollision";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
@@ -1746,7 +1747,9 @@ async function boot(): Promise<void> {
       desiredCamera=target.add(offset);
       cameraTarget=target;
     }
-    camera.position=Vector3.Lerp(camera.position,desiredCamera,Math.min(1,dt*8));
+    const resolvedCamera=resolveCameraPosition(scene,target,desiredCamera,player,0.18,0.35);
+    const smoothedCamera=Vector3.Lerp(camera.position,resolvedCamera,Math.min(1,dt*8));
+    camera.position=resolveCameraPosition(scene,target,smoothedCamera,player,0.18,0.35);
     camera.setTarget(cameraTarget);
     frameCount++;
     fpsTimer+=dt;
