@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #457 core passed on exact code SHA `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`, including native/WASM/TypeScript/bundle, geometry budgets and three-region integration; browser screenshot job is queued and character-render remains skipped until a verified active CC0 character base is installed.
+- 1.10 automated build and CI checks — **In progress**; CI #459 core passed on exact lighting code SHA `0a8d4c8db6f27468474813a7eab7bd9c88c98050`, including native/WASM/TypeScript/bundle and the lighting settings contract; browser screenshot job was still installing Chromium and character-render remains skipped until a verified active CC0 character base is installed. CI #460 is queued for latest rain code SHA `b7c66756d140817d150b2c2f99b188f4f6254eaa`.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -61,8 +61,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 4.8 paths — **Not started**; no acceptance evidence recorded yet.
 - 4.9 ruins — **Done with evidence**; each region now builds a bounded procedural ruin arch (two pillars and lintel), with broken/intact variants; manifest, scene metadata/disposal, three-region integration and unchanged 100 draw-call budget passed in CI #457 core on `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`.
 - 4.10 day/night — **Not started**; no acceptance evidence recorded yet.
-- 4.11 weather — **Not started**; no acceptance evidence recorded yet.
-- 4.12 lighting — **Not started**; no acceptance evidence recorded yet.
+- 4.11 weather — **In progress**; bounded Ancient Reach rain instances are implemented with low-memory and reduced-motion safeguards; CI #460 pending, no runtime acceptance claimed yet.
+- 4.12 lighting — **In progress**; Dawn/Daylight/Dusk presets cycle every two minutes with a persisted settings toggle; lighting contract passed in CI #459 core, visual/browser acceptance remains pending.
 - 4.13 world bounds — **Not started**; no acceptance evidence recorded yet.
 - 4.14 zone transitions — **Not started**; no acceptance evidence recorded yet.
 - 4.15 hidden locations — **Not started**; no acceptance evidence recorded yet.
@@ -159,7 +159,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 11.9 crafting — **Not started**; no acceptance evidence recorded yet.
 - 11.10 quest journal — **Not started**; no acceptance evidence recorded yet.
 - 11.11 map — **Not started**; no acceptance evidence recorded yet.
-- 11.12 settings — **In progress**; Settings controls exist; complete controls/text-size/audio/accessibility acceptance is pending.
+- 11.12 settings — **In progress**; existing controls plus persisted lighting-cycle toggle are wired; lighting contract passed in CI #459 core, complete accessibility/audio and browser acceptance remains pending.
 - 11.13 pause menu — **In progress**; Pause menu exists; phone pause/resume evidence is pending.
 - 11.14 save/load UI — **Not started**; no acceptance evidence recorded yet.
 - 11.15 notifications and prompts — **Not started**; no acceptance evidence recorded yet.

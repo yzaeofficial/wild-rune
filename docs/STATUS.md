@@ -1,5 +1,14 @@
 # WILDRUNE v1 Status
 
+## Active execution checkpoint (2026-12-24, lighting and rain implementation)
+
+- **Latest code SHA:** `b7c66756d140817d150b2c2f99b188f4f6254eaa` on `feature/v1-completion`.
+- **Lighting:** three runtime presets (Dawn, Daylight, Dusk), two-minute cycle interval, settings toggle, persisted preference, pause-aware clock. CI #459 core passed on prior lighting-only code SHA `0a8d4c8db6f27468474813a7eab7bd9c88c98050`; its lighting contract, native/WASM build, TypeScript and browser bundle passed. Browser job was still installing Chromium at the time of the next code push; no screenshot/browser pass is claimed.
+- **Rain:** bounded 28-instance rain streak effect added only in Ancient Reach. It is disabled for devices reporting 2 GB RAM or less, small JS heap limits, and reduced-motion preference. Instances/material are disposed when region changes. CI #460 is queued for this addition; no rain acceptance is claimed yet.
+- **Character:** no production character base integrated; Quaternius Standard archive has not yet been downloaded and inspected for its bundled license.
+- **Release:** no preview, owner phone test, production publish, or merge to `main` has occurred.
+
+
 ## Active execution checkpoint (2026-12-24, environment geometry pass)
 
 - **Code SHA tested:** `b9b791c34164ea106a7ae10ac7cd37f0cfc56f52`; documentation-only HEAD will advance separately.
