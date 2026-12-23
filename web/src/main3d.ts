@@ -1207,7 +1207,7 @@ async function boot(): Promise<void> {
   lastSavedX=world.status.x;
   lastSavedZ=world.status.z;
 
-    function herbMesh(targetId:number):InstancedMesh|undefined {
+    function herbMesh(targetId:number):Mesh|InstancedMesh|undefined {
     return activeRegionDefinition.id==="veiled-grove"
       ?groveHerbMeshes.get(targetId)
       :regionSceneManager.current?.herbMeshes.get(targetId);

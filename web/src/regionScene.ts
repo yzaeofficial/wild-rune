@@ -18,7 +18,7 @@ export interface RegionSceneHandle {
   readonly region: RegionDefinition;
   readonly root: TransformNode;
   readonly resourceMeshes: Map<number, Mesh>;
-  readonly herbMeshes: Map<number, InstancedMesh>;
+  readonly herbMeshes: Map<number, Mesh | InstancedMesh>;
   readonly waterSurface: Mesh;
   readonly ruinMeshes: Mesh[];
   readonly puzzleMesh: Mesh;
@@ -194,19 +194,26 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
     resourceMeshes.set(node.targetId,mesh);
   }
 
-  const herbSource=attach(MeshBuilder.CreateSphere(region.id+"-herb-source",{diameter:1,segments:6},scene));
-  herbSource.material=leafMaterial;
-  herbSource.position.y=-40;
-  const herbMeshes=new Map<number,InstancedMesh>();
-  for(const node of region.herbNodes){
-    const mesh=herbSource.createInstance(region.id+"-herb-"+node.targetId);
-    mesh.parent=root;
-    mesh.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.2,node.position.z);
-    mesh.scaling.set(0.34,0.16,0.42);
-    mesh.rotation.y=node.targetId*0.71;
-    mesh.isPickable=false;
-    mesh.metadata={targetId:node.targetId,kind:"herb",regionId:region.id};
-    herbMeshes.set(node.targetId,mesh);
+  const herbMeshes=new Map<number,Mesh|InstancedMesh>();
+  const firstHerb=region.herbNodes[0];
+  const herbSource=firstHerb?attach(MeshBuilder.CreateSphere(region.id+"-herb-source",{diameter:1,segments:6},scene)):undefined;
+  if(firstHerb&&herbSource){
+    herbSource.material=leafMaterial;
+    herbSource.position.set(firstHerb.position.x,terrainHeight(firstHerb.position.x,firstHerb.position.z)+0.2,firstHerb.position.z);
+    herbSource.scaling.set(0.34,0.16,0.42);
+    herbSource.isPickable=false;
+    herbSource.metadata={targetId:firstHerb.targetId,kind:"herb",regionId:region.id};
+    herbMeshes.set(firstHerb.targetId,herbSource);
+    for(const node of region.herbNodes.slice(1)){
+      const mesh=herbSource.createInstance(region.id+"-herb-"+node.targetId);
+      mesh.parent=root;
+      mesh.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.2,node.position.z);
+      mesh.scaling.set(0.34,0.16,0.42);
+      mesh.rotation.y=node.targetId*0.71;
+      mesh.isPickable=false;
+      mesh.metadata={targetId:node.targetId,kind:"herb",regionId:region.id};
+      herbMeshes.set(node.targetId,mesh);
+    }
   }
 
   const puzzle=region.puzzles[0];

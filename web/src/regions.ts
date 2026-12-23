@@ -173,7 +173,7 @@ export const REGION_DEFINITIONS = [
         {x:-1,z:10},{x:2,z:9},{x:5,z:9},{x:9,z:8},{x:10,z:4},
         {x:9,z:1},{x:10,z:-7},{x:6,z:-9},{x:2,z:-8},{x:-3,z:-7},
         {x:-9,z:-10},{x:-5,z:-2},{x:7,z:5},{x:-1,z:5},{x:3,z:6},
-        {x:-10,z:6},{x:10,z:-10},{x:5,z:-5},{x:-6,z:1},{x:0,z:-10},{x:8,z:-5}
+        {x:-10,z:6},{x:5,z:-5},{x:-6,z:1},{x:8,z:-5}
       ],
       rockOutcrops: [
         {x:-6,z:3},{x:-2,z:7},{x:2,z:7},{x:6,z:3},
@@ -276,7 +276,7 @@ export const REGION_DEFINITIONS = [
     ruin:{position:{x:2,z:-5},width:4.6,height:3.6,rotation:-0.3,broken:true},
     vegetation:{
       species:["glow moss","pale cave fern","fungal lantern","hanging root"],
-      treeSpots:[{x:-10,z:-9},{x:-8,z:-2},{x:-9,z:5},{x:-5,z:10},{x:1,z:10},{x:6,z:9},{x:10,z:4},{x:10,z:-5},{x:5,z:-10},{x:0,z:-10}],
+      treeSpots:[{x:-10,z:-9},{x:-8,z:-2},{x:-9,z:5},{x:-5,z:10},{x:1,z:10},{x:6,z:9},{x:10,z:4},{x:5,z:-10}],
       rockOutcrops:[{x:-6,z:2},{x:-2,z:7},{x:2,z:8},{x:6,z:4},{x:8,z:-1},{x:-4,z:-9}],
       density:{canopy:10,groundCover:60}
     },
@@ -353,7 +353,7 @@ export const REGION_DEFINITIONS = [
     ruin:{position:{x:1,z:-6},width:5.2,height:4.2,rotation:0.15,broken:false},
     vegetation:{
       species:["wind grass","pale heather","weathered cypress","sun fern"],
-      treeSpots:[{x:-11,z:-10},{x:-8,z:-4},{x:-10,z:4},{x:-5,z:11},{x:1,z:11},{x:6,z:9},{x:11,z:4},{x:11,z:-5},{x:4,z:-11},{x:-2,z:-11}],
+      treeSpots:[{x:-11,z:-10},{x:-8,z:-4},{x:-10,z:4},{x:-5,z:11},{x:1,z:11},{x:6,z:9},{x:11,z:4},{x:4,z:-11}],
       rockOutcrops:[{x:-7,z:2},{x:-3,z:8},{x:2,z:7},{x:7,z:3},{x:9,z:-2},{x:-9,z:-6},{x:-5,z:-10}],
       density:{canopy:8,groundCover:52}
     },
