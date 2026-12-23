@@ -31,8 +31,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 2.11 preview — **In progress**; Diagnostic previews exist, but approved in-game model preview is unfinished.
 - 2.12 customization UI — **In progress**; Character selection/appearance controls exist; full live-preview/options flow is unfinished.
 - 2.13 model loading — **In progress**; Diagnostic model pipeline exists; production GLB loader integration is unfinished.
-undefined
-undefined
+
 
 ## 3 Controls and animation
 - 3.1 third-person movement — **In progress**; Third-person controls exist in the Grove prototype; complete acceptance and visual evidence are pending.
@@ -43,18 +42,18 @@ undefined
 - 3.6 animation blending — **Not started**; no acceptance evidence recorded yet.
 - 3.7 camera follow — **Not started**; no acceptance evidence recorded yet.
 - 3.8 camera rotation — **Not started**; no acceptance evidence recorded yet.
-undefined
-undefined
+
+
 - 3.11 ground detection — **Done with evidence**; Region terrain vertices match ground-height queries and player Y tracks ground plus jump height in build #430; `tests/ground_detection.mjs`.
 - 3.12 interaction controls — **Done with evidence**; Contextual target selection, accessible action labels, puzzle-panel input suspension and puzzle dismissal passed in build #435; `tests/runtime_progression_contract.mjs`.
 - 3.13 keyboard and mouse (lowest priority) — **Done with evidence**; WASD/arrow movement, normalized diagonals, Space jump, Shift sprint, mouse orbit and wheel zoom passed in build #435; `tests/keyboard_mouse.mjs`.
-- 3.14 mobile touch — **In progress**; existing virtual joystick, touch camera drag/pinch, jump, sprint and interaction handlers are present. Automated input-normalization contract and phone pass are pending.
-- 3.15 remapping and sensitivity — **In progress**; WASD/arrow preset switching and Low/Standard/High camera sensitivity persist locally; tests passed in build #437, but required 720×1576 CI screenshots are pending.
+- 3.14 mobile touch — **In progress**; bounded joystick normalization, dead zone and pointer capture/cancel are covered by `tests/touch_controls.mjs`; latest CI evidence is pending. Owner phone pass is untested.
+- 3.15 remapping and sensitivity — **In progress**; WASD/arrow preset switching and Low/Standard/High camera sensitivity persist locally; settings tests passed in build #437, but screenshots on current HEAD are pending.
 
 ## 4 World
 - 4.1 The Veiled Grove — **In progress**; Veiled Grove prototype exists; end-to-end browser acceptance is pending.
-undefined
-undefined
+
+
 - 4.4 terrain — **Not started**; no acceptance evidence recorded yet.
 - 4.5 trees and vegetation — **Not started**; no acceptance evidence recorded yet.
 - 4.6 rocks and props — **Not started**; no acceptance evidence recorded yet.
@@ -210,7 +209,7 @@ undefined
 - 14.14 zone transition tests — **Not started**; no acceptance evidence recorded yet.
 - 14.15 gameplay bugs — **Not started**; no acceptance evidence recorded yet.
 - 14.16 accessibility — **Not started**; no acceptance evidence recorded yet.
-- 14.17 benchmarks — **Not started**; no acceptance evidence recorded yet.
+- 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; automated test and 720×1576 screenshot await CI #444.
 
 ## 15 Release
 - 15.1 final build — **Not started**; no acceptance evidence recorded yet.
