@@ -18,6 +18,7 @@ export interface RegionSceneHandle {
   readonly root: TransformNode;
   readonly resourceMeshes: Map<number, Mesh>;
   readonly waterSurface: Mesh;
+  readonly ruinMeshes: Mesh[];
   readonly puzzleMesh: Mesh;
   readonly runestone: Mesh;
   readonly discoveryMeshes: Map<number, Mesh>;
@@ -120,6 +121,29 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   waterSurface.material=waterMaterial;
   waterSurface.isPickable=false;
   waterSurface.metadata={kind:"water",waterKind:region.water.kind,regionId:region.id};
+
+  const ruinMeshes:Mesh[]=[];
+  const ruin=region.ruin;
+  const ruinBaseY=terrainHeight(ruin.position.x,ruin.position.z);
+  const addRuinBlock=(name:string,width:number,height:number,depth:number,localX:number,localY:number,localZ:number,tilt=0):Mesh=>{
+    const block=attach(MeshBuilder.CreateBox(region.id+"-ruin-"+name,{width,height,depth},scene));
+    const cosine=Math.cos(ruin.rotation),sine=Math.sin(ruin.rotation);
+    block.position.set(
+      ruin.position.x+localX*cosine-localZ*sine,
+      ruinBaseY+localY,
+      ruin.position.z+localX*sine+localZ*cosine
+    );
+    block.rotation.set(0,ruin.rotation,tilt);
+    block.material=rockMaterial;
+    block.metadata={kind:"ruin",regionId:region.id,part:name};
+    ruinMeshes.push(block);
+    return block;
+  };
+  const pillarWidth=0.62,pillarDepth=0.72;
+  addRuinBlock("left-pillar",pillarWidth,ruin.height,pillarDepth,-ruin.width/2+pillarWidth/2,ruin.height/2,0);
+  addRuinBlock("right-pillar",pillarWidth,ruin.height*0.82,pillarDepth,ruin.width/2-pillarWidth/2,ruin.height*0.41,0,ruin.broken?-0.08:0);
+  addRuinBlock("lintel",ruin.width*(ruin.broken?0.72:1),0.62,0.82,ruin.broken?-0.2:0,ruin.height-0.24,0,ruin.broken?0.10:0);
+  addRuinBlock("fallen-stone",1.35,0.34,0.78,ruin.width*0.32,0.19,0.9,ruin.broken?-0.14:0.02);
 
   const pathPoints=region.terrain.pathPoints.map(point=>new Vector3(point.x,terrainHeight(point.x,point.z)+0.035,point.z));
   if(pathPoints.length>=2){
@@ -231,7 +255,7 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   exitMarker.material=glowMaterial; exitMarker.setEnabled(false);
 
   return {
-    region,root,resourceMeshes,waterSurface,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
+    region,root,resourceMeshes,waterSurface,ruinMeshes,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
     setRouteOpen(open:boolean){exitMarker.setEnabled(open);},
     setRestored(restored:boolean){sprouts.forEach(mesh=>mesh.setEnabled(restored));fireflies.forEach(mesh=>mesh.setEnabled(restored));},
     dispose(){root.dispose(false,false);materials.forEach(material=>material.dispose());}

@@ -35,6 +35,13 @@ export interface RegionDefinition {
     readonly width: number;
     readonly depth: number;
   };
+  readonly ruin: {
+    readonly position: Vec2;
+    readonly width: number;
+    readonly height: number;
+    readonly rotation: number;
+    readonly broken: boolean;
+  };
   readonly vegetation: {
     readonly species: readonly string[];
     readonly treeSpots: readonly Vec2[];
@@ -157,6 +164,7 @@ export const REGION_DEFINITIONS = [
       ]
     },
     water:{kind:"pond",position:{x:-8.5,z:-3.5},width:3.8,depth:3.2},
+    ruin:{position:{x:-1,z:-5},width:4.2,height:3.3,rotation:0.25,broken:true},
     vegetation: {
       species: ["birch canopy", "fern", "moss", "restoration sprout"],
       treeSpots: [
@@ -263,10 +271,11 @@ export const REGION_DEFINITIONS = [
       pathPoints:[{x:-8,z:8},{x:-5,z:6},{x:-2,z:4},{x:1,z:2},{x:4,z:1},{x:7,z:-3},{x:9,z:-8}]
     },
     water:{kind:"pond",position:{x:-8.5,z:-5.5},width:3.6,depth:3.8},
+    ruin:{position:{x:2,z:-5},width:4.6,height:3.6,rotation:-0.3,broken:true},
     vegetation:{
       species:["glow moss","pale cave fern","fungal lantern","hanging root"],
       treeSpots:[{x:-10,z:-9},{x:-8,z:-2},{x:-9,z:5},{x:-5,z:10},{x:1,z:10},{x:6,z:9},{x:10,z:4},{x:10,z:-5},{x:5,z:-10},{x:0,z:-10}],
-      rockOutcrops:[{x:-6,z:2},{x:-2,z:7},{x:2,z:8},{x:6,z:4},{x:8,z:-1},{x:1,z:-6},{x:-4,z:-9}],
+      rockOutcrops:[{x:-6,z:2},{x:-2,z:7},{x:2,z:8},{x:6,z:4},{x:8,z:-1},{x:-4,z:-9}],
       density:{canopy:10,groundCover:60}
     },
     lighting:{
@@ -338,10 +347,11 @@ export const REGION_DEFINITIONS = [
       pathPoints:[{x:-9,z:9},{x:-6,z:6},{x:-3,z:4},{x:0,z:2},{x:3,z:0},{x:6,z:-3},{x:10,z:-9}]
     },
     water:{kind:"river",position:{x:-10.5,z:-1},width:2.4,depth:9.5},
+    ruin:{position:{x:1,z:-6},width:5.2,height:4.2,rotation:0.15,broken:false},
     vegetation:{
       species:["wind grass","pale heather","weathered cypress","sun fern"],
       treeSpots:[{x:-11,z:-10},{x:-8,z:-4},{x:-10,z:4},{x:-5,z:11},{x:1,z:11},{x:6,z:9},{x:11,z:4},{x:11,z:-5},{x:4,z:-11},{x:-2,z:-11}],
-      rockOutcrops:[{x:-7,z:2},{x:-3,z:8},{x:2,z:7},{x:7,z:3},{x:9,z:-2},{x:-9,z:-6},{x:1,z:-7},{x:-5,z:-10}],
+      rockOutcrops:[{x:-7,z:2},{x:-3,z:8},{x:2,z:7},{x:7,z:3},{x:9,z:-2},{x:-9,z:-6},{x:-5,z:-10}],
       density:{canopy:8,groundCover:52}
     },
     lighting:{
@@ -412,6 +422,13 @@ export function validateRegionDefinitions(
           Math.abs(point.x) > halfWidth || Math.abs(point.z) > halfDepth) {
         throw new Error(region.id + " " + label + " point is outside its terrain bounds.");
       }
+    }
+    if (!Number.isFinite(region.ruin.position.x) || !Number.isFinite(region.ruin.position.z) ||
+        !Number.isFinite(region.ruin.width) || !Number.isFinite(region.ruin.height) ||
+        !Number.isFinite(region.ruin.rotation) || region.ruin.width <= 1 || region.ruin.height <= 1 ||
+        Math.abs(region.ruin.position.x) + region.ruin.width / 2 > halfWidth ||
+        Math.abs(region.ruin.position.z) + 1.0 > halfDepth) {
+      throw new Error(region.id + " has invalid or out-of-bounds ruin geometry.");
     }
     if ((region.water.kind !== "pond" && region.water.kind !== "river") ||
         !Number.isFinite(region.water.position.x) || !Number.isFinite(region.water.position.z) ||

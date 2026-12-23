@@ -5,6 +5,7 @@ for(const marker of [
   "createRegionScene(scene: Scene, region: RegionDefinition)",
   "region.terrain.height","region.vegetation.treeSpots","region.vegetation.rockOutcrops",
   "region.water","waterSurface","waterMaterial","waterKind:region.water.kind",
+  "region.ruin","ruinMeshes","kind:"ruin"","CreateBox",
   "region.resourceNodes","region.spiritSpawns","region.puzzles[0]",
   "region.runestone","region.discoveries","region.restoration.sproutSpots",
   "region.restoration.fireflySpawns","region.exitPoint",
