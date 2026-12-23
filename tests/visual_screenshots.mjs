@@ -42,12 +42,12 @@ try {
   }
   async function assertCoreTextContrast() {
     const ratios = await page.evaluate(() => {
-      const luminance = (hex: string) => {
+      const luminance = (hex) => {
         const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value,16)/255) ?? [0,0,0];
         const linear = values.map(value => value <= 0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
         return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
       };
-      const parse = (color: string) => {
+      const parse = (color) => {
         const values=color.match(/[\d.]+/g)?.map(Number)??[0,0,0,1];
         return {rgb:values.slice(0,3),alpha:values[3]??1};
       };
@@ -56,7 +56,7 @@ try {
         const rgb=f.rgb.map((v,i)=>Math.round(v*f.alpha+b.rgb[i]*(1-f.alpha)));
         return "rgb("+rgb.join(",")+")";
       };
-      const ratio=(a:string,b:string)=>{
+      const ratio=(a,b)=>{
         const l1=luminance(a),l2=luminance(b);
         return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
       };
