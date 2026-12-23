@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -140,6 +140,23 @@ jobs:
           cp web/index.html web/styles.css build/site/
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
+
+      - name: Install pinned visual test browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+
+      - name: Capture responsive UI screenshots
+        run: node tests/visual_screenshots.mjs
+
+      - name: Upload UI screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-ui-screenshots
+          path: build/visual
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Test generated WebAssembly module with Node
         run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
