@@ -33,6 +33,7 @@ type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const ACTIVE_REGION = REGION_BY_ID["veiled-grove"];
 const LEGACY_SAVE_KEY = "wildrune.grove.save.v1";
+const START_AFTER_RELOAD_KEY = "wildrune.start-after-reload.v1";
 const SETTINGS_KEY = "wildrune.settings.v1";
 const CHARACTER_KEY = "wildrune.character.v1";
 const canvas = required<HTMLCanvasElement>("game-canvas");
@@ -724,9 +725,15 @@ async function boot(): Promise<void> {
   // assembly is retired; there is deliberately no primitive or legacy fallback.
   const groveWorldMeshes = [...scene.meshes];
   const groveWorldLights = [...scene.lights];
-  function setGroveWorldVisible(visible:boolean):void {
-    groveWorldMeshes.forEach(mesh=>mesh.setEnabled(visible));
-    groveWorldLights.forEach(light=>light.setEnabled(visible));
+  const groveWorldMaterials = [...scene.materials];
+  let groveWorldDisposed=false;
+  function disposeGroveWorld():void {
+    if(groveWorldDisposed)return;
+    groveWorldMeshes.forEach(mesh=>mesh.dispose(false,false));
+    groveWorldLights.forEach(light=>light.dispose());
+    groveWorldMaterials.forEach(material=>material.dispose(false,true));
+    shadows.dispose();
+    groveWorldDisposed=true;
   }
 
   const player = new TransformNode("wildrune player root", scene);
@@ -940,8 +947,11 @@ async function boot(): Promise<void> {
   let stickX = 0;
   let stickY = 0;
   let sprinting = false;
-  let paused = true;
-  let mainMenuOpen = true;
+  let launchDirectly=false;
+  try{launchDirectly=localStorage.getItem(START_AFTER_RELOAD_KEY)==="1";if(launchDirectly)localStorage.removeItem(START_AFTER_RELOAD_KEY);}catch{}
+  let paused = !launchDirectly;
+  let mainMenuOpen = !launchDirectly;
+  if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
   let inventoryOpen = false;
   let jumpVelocity = 0;
@@ -1044,12 +1054,12 @@ async function boot(): Promise<void> {
   function activateRegion(regionId:typeof ACTIVE_REGION.id):void {
     activeRegionDefinition=REGION_BY_ID[regionId];
     if(regionId==="veiled-grove"){
+      if(groveWorldDisposed)throw new Error("The Grove scene was unloaded; reload the game to start a new journey.");
       regionSceneManager.dispose();
-      setGroveWorldVisible(true);
       scene.fogColor.copyFrom(groveFogColor);
       scene.fogDensity=groveFogDensity;
     }else{
-      setGroveWorldVisible(false);
+      disposeGroveWorld();
       regionSceneManager.activate(regionId);
       syncRegionSceneVisuals();
     }
@@ -1386,14 +1396,10 @@ async function boot(): Promise<void> {
   ui.menuNewGame.addEventListener("click",()=>{
     world.reset();
     puzzlePanelOpen=false;
-    activateRegion("veiled-grove");
-    resetRestorationVisuals();
-    ui.puzzle.hidden=true;
     const persisted=save();
-    mainMenuOpen=false;
-    ui.mainMenu.hidden=true;
-    setPaused(false);
-    showMessage(persisted ? "A new journey begins." : "A new journey begins. Saving is unavailable in this session.");
+    try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}
+    if(!persisted)showMessage("A new journey begins. Saving is unavailable in this session.");
+    window.location.reload();
   });
   ui.menuContinue.addEventListener("click",()=>{
     if (!hasValidSave) return;
@@ -1442,13 +1448,9 @@ async function boot(): Promise<void> {
   ui.restart.addEventListener("click",()=>{
     world.reset();
     puzzlePanelOpen=false;
-    activateRegion("veiled-grove");
-    resetRestorationVisuals();
-    setPaused(false);
-    ui.puzzle.hidden=true;
-    updateHud();
-    const resetSaved=save();
-    showMessage(resetSaved ? "The grove was reset and its fresh state was saved." : "The grove was reset for this session. Persistent storage is unavailable.");
+    save();
+    try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}
+    window.location.reload();
   });
 
   ui.closePuzzle.addEventListener("click",()=>{
