@@ -141,10 +141,11 @@ jobs:
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
-      - name: Install pinned visual test browser
-        run: |
-          npm install --no-save --package-lock=false playwright@1.57.0
-          npx playwright install --with-deps chromium
+      - name: Install pinned Playwright runner
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
+
+      - name: Install pinned Chromium browser
+        run: npx playwright install chromium
 
       - name: Capture responsive UI screenshots
         run: node tests/visual_screenshots.mjs
