@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import {Inventory,INVENTORY_CAPACITY,ITEM_STACK_LIMIT,ITEMS,RECIPES} from "../web/src/inventory.ts";
+const inventory=new Inventory();
+assert.equal(inventory.slots.length,24);
+assert.equal(ITEM_STACK_LIMIT,20);
+assert.equal(Object.keys(ITEMS).length,9);
+assert.equal(RECIPES.length,6);
+assert.equal(inventory.add("wood",42),0);
+assert.deepEqual(inventory.slots.slice(0,3),[
+ {itemId:"wood",quantity:20},{itemId:"wood",quantity:20},{itemId:"wood",quantity:2}
+]);
+assert.equal(inventory.transfer(0,3,7),true);
+assert.equal(inventory.slots[0]?.quantity,13);
+assert.deepEqual(inventory.slots[3],{itemId:"wood",quantity:7});
+assert.equal(inventory.transfer(0,3,14),false,"transfer cannot exceed target stack capacity");
+assert.equal(inventory.remove("wood",30),true);
+assert.equal(inventory.count("wood"),12);
+assert.equal(inventory.removeSlot(3,8),false,"slot removal cannot remove more than the slot contains");
+const full=new Inventory();
+assert.equal(full.add("stone",INVENTORY_CAPACITY*ITEM_STACK_LIMIT),0);
+assert.equal(full.add("herb",1),1,"full inventory reports unadded items");
+const crafting=new Inventory();
+crafting.add("herb",2);
+crafting.add("wood",1);
+assert.equal(crafting.craft("herbal-salve",false),false,"crafting requires a station");
+assert.equal(crafting.count("herb"),2,"failed craft preserves ingredients");
+assert.equal(crafting.craft("herbal-salve",true),true);
+assert.equal(crafting.count("herbal-salve"),1);
+assert.equal(crafting.count("herb"),0);
+assert.equal(crafting.count("wood"),0);
+const saved=crafting.toJSON();
+const restored=Inventory.fromJSON(saved);
+assert.ok(restored);
+assert.deepEqual(restored.slots,crafting.slots);
+assert.equal(Inventory.fromJSON({...saved,slots:saved.slots.slice(1)}),null,"wrong slot count is rejected");
+assert.equal(Inventory.fromJSON({...saved,slots:saved.slots.map((slot,index)=>index===0?{itemId:"unknown",quantity:1}:slot)}),null,"unknown item ids are rejected");
+console.log("WILDRUNE inventory model contract passed.");

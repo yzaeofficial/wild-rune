@@ -78,6 +78,11 @@ jobs:
       - name: Verify third-region rain and low-memory safeguards
         run: node tests/rain_effect_contract.mjs
 
+      - name: Verify 24-slot inventory, stacking, transfer and crafting rules
+        run: |
+          ./node_modules/.bin/esbuild tests/inventory_contract.mjs --bundle --platform=node --format=esm --outfile=build/inventory-test.mjs
+          node build/inventory-test.mjs
+
       - name: Verify real loading stages
         run: node tests/loading_contract.mjs
 
