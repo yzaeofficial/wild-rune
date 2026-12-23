@@ -40,3 +40,19 @@ This ledger records asset inputs currently used by the diagnostic character auth
 - Current CI verifies SHA-256 of the four source archives in .github/workflows/character-toolchain.yml. The generated inspection artifact includes archive-sha256.txt.
 - Do not introduce NonCommercial, NoDerivatives or ShareAlike assets into the release pipeline without recording terms and obtaining the required owner license decision.
 - This is an asset provenance ledger, not a declaration that candidate models passed visual, rigging or runtime acceptance.
+
+## Pinned source archive versions and retrieval evidence
+
+All four MakeHuman Community packs and the MakeHuman system-face archive below were downloaded by the pinned character workflow on **2026-12-22**. Archive SHA-256 values are the exact versions used by the diagnostic pipeline.
+
+| Source archive | Version identifier | License | Retrieved | SHA-256 |
+|---|---|---|---|---|
+| Hair 01 | `hair01_cc0.zip` | CC0 | 2026-12-22 | `49445d69848a313ec41a9970f6a0fe4bcf925c9f1c6ef40a76f119c2e07940c9` |
+| Shirts 01 | `shirts01_cc0.zip` | CC0 | 2026-12-22 | `a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3` |
+| Pants 03 | `pants03_ccby.zip` | CC-BY | 2026-12-22 | `8753f0cd79a9987a6f490ec5621a4a392df90647ca504fa2c1a500f9c3c2f26a` |
+| Shoes 02 | `shoes02_ccby.zip` | CC-BY | 2026-12-22 | `1b544d87dd8b3d3a9c8317e4f059be456491be979cbc9984fc53f403046f5061` |
+| MakeHuman system assets | `makehuman_system_assets_cc0.zip` | CC0 | 2026-12-22 | `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107` |
+
+Tool versions are pinned separately: Blender 4.2.3 LTS and MPFB2 source commit `30c159e4632ce72a6c0c6ec9650987cf432608cc`. The archive hashes and tool versions are reproduced in the CI inspection artifact and workflow.
+
+**Release license gate:** the exact CC-BY creator attribution strings for the shorts and sneakers must be extracted from the pack metadata and copied into shipped credits before either derived asset is included in a release. These assets remain diagnostic candidates; do not ship them until attribution is verified. The current artifact proves archive identity, not that every candidate is suitable for final character art.

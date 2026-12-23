@@ -1,0 +1,105 @@
+# WILDRUNE Save Schema v1
+
+**Status:** Design baseline, not yet the active browser persistence format.  
+**Defined:** 2026-12-23  
+**Compatibility rule:** Existing saves must remain readable until a tested, transactional migration is available.
+
+## Version boundaries
+
+The current `web/src/worldSave.ts` format is a low-level WorldCore envelope with `schema: 2` and 45 numeric state words under `wildrune.world.save.v2`. That number describes the current WorldCore save representation, not the full game-save schema.
+
+The full game save defined here is **application schema version 1**. It wraps the existing WorldCore v2 snapshot and adds typed data for character appearance and later gameplay systems. Do not rename or overwrite the existing key until migration tests prove that old primary and backup saves survive.
+
+## Canonical envelope
+
+```json
+{
+  "format": "wildrune-save",
+  "schemaVersion": 1,
+  "revision": 1,
+  "savedAt": "2026-12-23T00:00:00.000Z",
+  "checksum": "sha256:<hex>",
+  "payload": {
+    "worldCore": {
+      "abiVersion": 2,
+      "stateWords": [0]
+    },
+    "player": {
+      "regionId": "veiled-grove",
+      "position": { "x": -8, "z": 6 }
+    },
+    "character": {
+      "archetype": "male",
+      "appearance": {
+        "skinToneId": "default",
+        "hairStyleId": "style-1",
+        "hairColorId": "default",
+        "topId": "starter-top",
+        "pantsId": "starter-pants",
+        "shoesId": "starter-shoes"
+      }
+    },
+    "inventory": {
+      "capacity": 24,
+      "slots": []
+    },
+    "quests": {
+      "activeQuestIds": [],
+      "completedQuestIds": [],
+      "objectiveProgress": {}
+    },
+    "runestones": {
+      "restoredRegionIds": []
+    },
+    "zones": {
+      "unlockedRegionIds": ["veiled-grove"]
+    },
+    "progression": {
+      "experience": 0,
+      "level": 1,
+      "currency": 0
+    }
+  }
+}
+```
+
+The single-element `stateWords` above is illustrative only. A valid runtime v1 save must contain exactly the WorldCore ABI v2 word count (45) until a separately versioned core ABI migration is introduced.
+
+## Field rules
+
+- `format` is exactly `wildrune-save`; `schemaVersion` is a positive integer.
+- `revision` is a monotonically increasing non-negative integer; `savedAt` is an ISO-8601 UTC timestamp.
+- `checksum` is SHA-256 over the canonical serialized `payload`, excluding the envelope checksum field. A mismatch rejects the candidate save.
+- `worldCore.abiVersion` is independent of `schemaVersion`; schema v1 initially stores ABI v2's 45 finite numeric words.
+- `player.regionId` must be one of `veiled-grove`, `forgotten-hollow`, or `ancient-reach`; position must be finite and within that region's declared world bounds.
+- `character.archetype` is `male` or `female`. Appearance IDs must resolve to installed, licensed options. Missing appearance fields use the documented starter defaults; unknown IDs fall back safely without deleting the save.
+- Inventory slots contain a known `itemId` and a positive integer quantity within the item's stack limit. Slot count cannot exceed capacity.
+- Quest and runestone identifiers must resolve to registered definitions. Objective progress is finite, non-negative and bounded by the objective definition.
+- `zones.unlockedRegionIds` contains unique valid region IDs and must include the Veiled Grove.
+- `progression.experience` and `currency` are non-negative integers. Level is 1–10 and is derived/validated against the experience thresholds. Currency is gameplay-earned and only funds cosmetic unlocks.
+- Health is intentionally omitted unless the existing game code has a health state when this schema is implemented. No hunger or thirst fields are defined.
+- Local settings (graphics, audio, controls, text size and accessibility preferences) remain separate from the gameplay save unless a later owner-approved design requires otherwise.
+
+## Storage and recovery contract
+
+- New application keys: `wildrune.save.v1` and `wildrune.save.v1.backup`.
+- Keep `wildrune.world.save.v2`, its backup and any legacy Grove record intact until a successful migration has been written, read back, checksum-validated and tested.
+- Save by serializing and validating the complete next envelope before touching storage. Preserve the last verified primary as backup, write the new primary, read it back and verify checksum/schema. If any step fails, the previous valid backup remains recoverable.
+- Load primary first, then backup. If both are invalid, show a recoverable save error and do not silently reset or overwrite player data.
+- Reject unknown future schema versions without modifying any key.
+- Migrations are pure transformations: validate source, construct the full target object, validate target, write/read-back target, and only then consider the migration successful. Never delete source keys as part of migration.
+- Corrupt, truncated, inconsistent, interrupted and unknown-version cases require automated tests. Inject storage write failure to prove the previous complete save still loads.
+
+## Migration plan
+
+| Source | Target | Required handling |
+|---|---|---|
+| Legacy Grove record `version: 1` | App schema v1 + WorldCore ABI v2 | Use the existing validated `migrateLegacyGroveSave` mapping; preserve the source record. |
+| Current envelope `schema: 2`, 45 words | App schema v1 + WorldCore ABI v2 | Validate checksum and word count, wrap without changing core words, supply safe starter defaults for fields not yet implemented, preserve both old keys. |
+| App schema v1 | Future app schema v2+ | Add one explicit migration per version; never infer missing data or drop fields silently. |
+
+Each later system must add its fields through a new, tested migration. Do not change the meaning or ordering of the 45 WorldCore words in an application-schema migration.
+
+## Implementation gate
+
+Before character appearance persistence (checklist 2.14), implement and test the application envelope, current-save wrapping migration, legacy Grove migration, backup recovery, unknown-future-version rejection and interrupted-write behavior. Character appearance fields must be included in schema v1 from the first implementation; later systems add fields by versioned migrations.
