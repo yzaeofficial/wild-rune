@@ -10,6 +10,11 @@ The current `web/src/worldSave.ts` format is a low-level WorldCore envelope with
 
 The full game save defined here is **application schema version 1**. It wraps the existing WorldCore v2 snapshot and adds typed data for character appearance and later gameplay systems. Do not rename or overwrite the existing key until migration tests prove that old primary and backup saves survive.
 
+
+## Current transitional inventory persistence (2026-12-24)
+
+The current WorldCore v2 envelope remains the active low-level persistence format. It now optionally carries an `inventory` object (version 1, 24 slots) and an `inventoryChecksum` alongside the existing 45-word snapshot checksum. Older envelopes without these fields remain valid; malformed inventory invalidates that candidate and allows the last-known-good backup path to run. This extension is tested in CI #467. It is **not** the canonical application schema v1 described below, and it does not replace the planned full save envelope or character/progression data.
+
 ## Canonical envelope
 
 ```json

@@ -1,11 +1,13 @@
 # WILDRUNE v1 Status
 
-## Inventory model checkpoint (2026-12-24)
+## Inventory runtime and persistence checkpoint (2026-12-24)
 
-- **CI #464 core:** passed on exact code/workflow SHA `536c4371bddba17590761a44b1f17cd3efa8d8e3`. The new inventory contract passed, and `web/src/inventory.ts` was included in strict TypeScript compilation. Existing native/WASM, three-region, lighting, rain, save recovery, controls, collision, integration and browser-bundle checks also passed.
-- **Inventory model:** 24 slots; 20 items per stack; wood, stone, herb and six craftable item definitions; bounded add/remove/slot removal/transfer operations; six recipes; crafting requires a station flag; serialization validation rejects unknown items and invalid slot counts.
-- **Not yet integrated:** live herb gathering, 24-slot inventory screen, crafting station in the world, runtime crafting, and inclusion in the canonical application save. Do not mark these complete based on the model-only tests.
-- **Browser job:** queued after core success; no screenshots or browser playthrough are claimed yet.
+- **CI #467 core:** passed on exact code SHA `1dfc883e2fd7db538462738ec5132bed8d2ee6a8`. Inventory model, UI contract, WorldCore save/recovery, strict TypeScript, browser bundle, native/WASM, region lifecycle, lighting and rain contracts passed.
+- **Inventory model:** 24 slots; 20 items per stack; wood, stone, herb and six crafted-item definitions; bounded add/remove/slot removal/transfer operations; six recipes; station-gated crafting model; validated serialization.
+- **Inventory UI:** 24-slot four-column grid; material counts; select-source/select-target full-stack transfer; remove-one control; accessible slot labels and selection announcements.
+- **Persistence:** inventory is now embedded in the existing WorldCore v2 save envelope with an independent checksum and read-back verification. Older saves without inventory remain loadable and seed the current region's gathered wood/stone. This is a transitional extension, not the canonical application schema v1.
+- **Still unfinished:** live herb nodes/respawn, world crafting station, crafting UI/runtime, and complete application schema v1. The inventory UI currently shows herb count but herb gathering is not yet connected.
+- **Browser job:** still running; no screenshot or browser playthrough pass is claimed. Character-render remains skipped until a verified CC0 character base is installed.
 
 
 ## Verified environment build checkpoint (2026-12-24)
