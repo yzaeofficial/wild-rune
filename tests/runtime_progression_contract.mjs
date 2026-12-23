@@ -77,8 +77,8 @@ assert.ok(html.includes('id="inventory-button"') && html.includes('id="inventory
   "The player must have an inventory panel showing collected resources.");
 assert.ok(runtime.includes("function setInventoryOpen(value:boolean):void") &&
   runtime.includes('ui.inventoryPuzzle.textContent=') && runtime.includes('ui.inventoryRunestone.textContent=') &&
-  runtime.includes("!inventoryOpen && dt>0") &&
-  runtime.includes('event.key==="Escape" && inventoryOpen') &&
+  runtime.includes("!paused && !inventoryOpen && !puzzlePanelOpen && dt>0") &&
+  runtime.includes('if(event.key==="Escape"){ '.trim()) && runtime.includes("if(inventoryOpen){event.preventDefault();setInventoryOpen(false);return;}") && runtime.includes("if(puzzlePanelOpen){event.preventDefault();ui.closePuzzle.click();return;}") &&
   runtime.includes("ui.closeInventory.focus()") && runtime.includes("ui.inventory.focus()"),
   "Inventory must show progression state, suspend gameplay input, and support keyboard dismissal with focus return.");
 
