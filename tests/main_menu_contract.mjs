@@ -18,7 +18,7 @@ assert.ok(runtime.includes("ui.menuContinue.disabled = !hasValidSave"), "Continu
 assert.ok(runtime.includes("let mainMenuOpen = !launchDirectly") && runtime.includes("START_AFTER_RELOAD_KEY"), "game opens at the main menu unless a deliberate restart is resuming directly.");
 assert.ok(runtime.includes("window.location.reload()") && runtime.includes("world.reset()"), "New Game and Restart rebuild the Grove after unloading its previous scene.");
 assert.ok(runtime.includes("resetRestorationVisuals()"), "New Game resets restored grove visuals");
-assert.ok(html.includes("Pants 03 and Shoes 02 asset packs (CC-BY)"), "credits disclose CC-BY asset packs");
+assert.ok(!html.includes("Pants 03 and Shoes 02 asset packs (CC-BY)"), "credits do not present excluded diagnostic CC-BY assets as shipped runtime assets");
 assert.ok(html.includes('id="completion-layer"') && html.includes('id="completion-credits-button"'), "ending completion screen exposes the credits action");
 assert.ok(runtime.includes("ui.completionCredits.addEventListener") && runtime.includes("ui.completionMenu.addEventListener"), "ending screen actions are wired");
 assert.ok(runtime.includes("creditsFromCompletion=true") && runtime.includes("ui.completionLayer.hidden=false"), "credits can return to the completion screen");
