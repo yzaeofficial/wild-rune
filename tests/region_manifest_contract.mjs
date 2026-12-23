@@ -43,4 +43,6 @@ for (const id of ids) assert.ok(worldCore.includes('"'+id+'"'), "WorldCore confi
 for (const puzzle of ["Sequence", "FlowRouting", "LightAlignment"]) {
   assert.ok(worldCore.includes("WorldPuzzleType::"+puzzle), "WorldCore supports "+puzzle);
 }
+assert.ok(/targetAngles:\[20,145,265\]/.test(manifest), "Ancient Reach target angles match WorldCore.");
+assert.ok(/kAngles\{20,145,265\}/.test(worldCore), "WorldCore light-alignment target angles are explicit.");
 console.log("WILDRUNE three-region manifest contract passed.");
