@@ -34,6 +34,7 @@ import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivi
 import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
 import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
+import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -126,6 +127,18 @@ const ui = {
   craftingBack: required<HTMLButtonElement>("crafting-back-button"),
   inventoryPuzzle: required<HTMLElement>("inventory-puzzle-status"),
   inventoryRunestone: required<HTMLElement>("inventory-runestone-status"),
+  questButton: required<HTMLButtonElement>("quest-journal-button"),
+  questJournalLayer: required<HTMLElement>("quest-journal-layer"),
+  questJournalTitle: required<HTMLElement>("quest-journal-title"),
+  questJournalStatus: required<HTMLElement>("quest-journal-status"),
+  questJournalList: required<HTMLElement>("quest-journal-list"),
+  questJournalClose: required<HTMLButtonElement>("quest-journal-close"),
+  guideDialogueLayer: required<HTMLElement>("guide-dialogue-layer"),
+  guideDialogueTitle: required<HTMLElement>("guide-dialogue-title"),
+  guideDialogueCopy: required<HTMLElement>("guide-dialogue-copy"),
+  guideChoiceOne: required<HTMLButtonElement>("guide-choice-one"),
+  guideChoiceTwo: required<HTMLButtonElement>("guide-choice-two"),
+  guideDialogueClose: required<HTMLButtonElement>("guide-dialogue-close"),
   character: required<HTMLButtonElement>("character-button"),
   skin: required<HTMLButtonElement>("skin-button"),
   hair: required<HTMLButtonElement>("hair-button"),
@@ -858,6 +871,7 @@ async function boot(): Promise<void> {
   const spirit = MeshBuilder.CreateSphere(spiritSpawn.id, {diameter:0.72,segments:10},scene);
   spirit.position.set(spiritSpawn.position.x,spiritSpawn.height,spiritSpawn.position.z);
   spirit.material = spiritMat;
+  spirit.metadata={kind:"guide",guideName:"Guide Spirit",spiritId:spiritSpawn.id,regionId:ACTIVE_REGION.id};
   const spiritLight = new PointLight("spirit soft light", spirit.position.clone(), scene);
   spiritLight.diffuse = new Color3(0.32,0.85,0.65);
   spiritLight.intensity = 0.35;
@@ -1149,6 +1163,10 @@ async function boot(): Promise<void> {
   try{launchDirectly=localStorage.getItem(START_AFTER_RELOAD_KEY)==="1";if(launchDirectly)localStorage.removeItem(START_AFTER_RELOAD_KEY);}catch{}
   let paused = !launchDirectly;
   let mainMenuOpen = !launchDirectly;
+  let questJournalOpen=false;
+  let guideDialogueOpen=false;
+  let guideDialogueIndex=0;
+  const acceptedQuests=loadAcceptedQuests(localStorage);
   let creditsFromCompletion=false;
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
@@ -1202,6 +1220,7 @@ async function boot(): Promise<void> {
       const snapshot=world.exportState();
       saveWorld(localStorage,snapshot,inventory.toJSON());
       try{localStorage.setItem(HERB_RESPAWN_KEY,JSON.stringify(Array.from(herbRespawnAt.entries())));}catch{}
+      saveAcceptedQuests(localStorage,acceptedQuests);
       lastSavedX=world.status.x;
       lastSavedZ=world.status.z;
       autosaveElapsed=0;
@@ -1224,6 +1243,8 @@ async function boot(): Promise<void> {
       localStorage.removeItem(WORLD_SAVE_KEY);
       localStorage.removeItem(WORLD_SAVE_BACKUP_KEY);
       localStorage.removeItem(HERB_RESPAWN_KEY);
+      localStorage.removeItem("wildrune.quests.v1");
+      acceptedQuests.clear();
       hasValidSave=false;
       ui.menuContinue.disabled=true;
       return true;
@@ -1430,11 +1451,13 @@ async function boot(): Promise<void> {
     const regularTarget=targetIds.find(id=>world.canInteract(id))??0;
     const now=Date.now();
     const herbTarget=regularTarget===0?(region.herbNodes.find(node=>now>=(herbRespawnAt.get(node.targetId)??0)&&Math.hypot(state.x-node.position.x,state.z-node.position.z)<=1.75)?.targetId??0):0;
-    activeTarget=nearExit?-1:nearCraftingStation?-2:(regularTarget||herbTarget);
+    const guide=region.spiritSpawns[0];
+    const nearGuide=!!guide&&Math.hypot(state.x-guide.position.x,state.z-guide.position.z)<=1.9;
+    activeTarget=nearExit?-1:nearGuide?-3:nearCraftingStation?-2:(regularTarget||herbTarget);
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
     const herbTargetActive=region.herbNodes.some(node=>node.targetId===activeTarget);
-    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":herbTargetActive?"Gather herb":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
-    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":herbTargetActive?"Gather herb":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
+    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":activeTarget===-3?"Talk":herbTargetActive?"Gather herb":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
+    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":activeTarget===-3?"Talk to guide spirit":herbTargetActive?"Gather herb":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
     ui.wood.textContent=String(inventory.count("wood"));
     ui.stone.textContent=String(inventory.count("stone"));
     ui.inventoryWood.textContent=String(inventory.count("wood"));
@@ -1489,9 +1512,100 @@ async function boot(): Promise<void> {
     fireflies.forEach(mote=>mote.mesh.isVisible=false);
   }
 
+  function renderQuestJournal():void {
+    const progress=getQuestProgress(activeRegionDefinition,world.status,inventory);
+    const accepted=acceptedQuests.has(activeRegionDefinition.id);
+    ui.questJournalTitle.textContent=progress.title;
+    ui.questJournalStatus.textContent=progress.isComplete?"Completed":accepted?"In progress":"Available · speak with the guide spirit";
+    ui.questJournalList.replaceChildren();
+    for(const objective of progress.objectives){
+      const item=document.createElement("li");
+      item.className=objective.complete?"quest-objective complete":"quest-objective";
+      const marker=document.createElement("span");
+      marker.className="quest-objective-marker";
+      marker.setAttribute("aria-hidden","true");
+      marker.textContent=objective.complete?"✓":"○";
+      const copy=document.createElement("div");
+      const title=document.createElement("strong");
+      title.textContent=objective.title;
+      const description=document.createElement("p");
+      description.textContent=objective.description;
+      copy.append(title,description);
+      item.append(marker,copy);
+      ui.questJournalList.append(item);
+    }
+  }
+
+  function openQuestJournal():void {
+    questJournalOpen=true;
+    setPaused(true);
+    ui.pauseLayer.hidden=true;
+    ui.questJournalLayer.hidden=false;
+    renderQuestJournal();
+    ui.questJournalClose.focus();
+  }
+
+  function closeQuestJournal():void {
+    ui.questJournalLayer.hidden=true;
+    questJournalOpen=false;
+    setPaused(false);
+    ui.questButton.focus();
+  }
+
+  function renderGuideDialogue():void {
+    const line=GUIDE_DIALOGUE[activeRegionDefinition.id][guideDialogueIndex];
+    ui.guideDialogueTitle.textContent=activeRegionDefinition.name+" Guide Spirit";
+    ui.guideDialogueCopy.textContent=line.text;
+    ui.guideChoiceOne.textContent=line.choices[0].label;
+    ui.guideChoiceTwo.textContent=line.choices[1].label;
+  }
+
+  function openGuideDialogue():void {
+    guideDialogueOpen=true;
+    guideDialogueIndex=acceptedQuests.has(activeRegionDefinition.id)?2:0;
+    setPaused(true);
+    ui.pauseLayer.hidden=true;
+    ui.guideDialogueLayer.hidden=false;
+    renderGuideDialogue();
+    ui.guideChoiceOne.focus();
+  }
+
+  function closeGuideDialogue():void {
+    ui.guideDialogueLayer.hidden=true;
+    guideDialogueOpen=false;
+    setPaused(false);
+    ui.interact.focus();
+  }
+
+  function chooseGuideDialogue(choiceIndex:0|1):void {
+    const line=GUIDE_DIALOGUE[activeRegionDefinition.id][guideDialogueIndex];
+    const choice=line.choices[choiceIndex];
+    if(choice.action==="next"){
+      guideDialogueIndex=Math.min(guideDialogueIndex+1,GUIDE_DIALOGUE[activeRegionDefinition.id].length-1);
+      renderGuideDialogue();
+      ui.guideChoiceOne.focus();
+      return;
+    }
+    if(choice.action==="accept"){
+      acceptedQuests.add(activeRegionDefinition.id);
+      saveAcceptedQuests(localStorage,acceptedQuests);
+      closeGuideDialogue();
+      showMessage("Quest accepted: "+activeRegionDefinition.objectives[0].title+".");
+      return;
+    }
+    if(choice.action==="journal"){
+      ui.guideDialogueLayer.hidden=true;
+      guideDialogueOpen=false;
+      openQuestJournal();
+      return;
+    }
+    closeGuideDialogue();
+  }
+
   function interact():void {
     if (!activeTarget || paused || inventoryOpen || puzzlePanelOpen) return;
     if(activeTarget===-2){openCrafting();return;}
+    if(activeTarget===-3){openGuideDialogue();return;}
     if(activeTarget===-1){
       const transition=world.transitionToNext();
       if(transition===1){
@@ -1775,6 +1889,8 @@ async function boot(): Promise<void> {
   const movementKeys = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape"){
+      if(guideDialogueOpen){event.preventDefault();closeGuideDialogue();return;}
+      if(questJournalOpen){event.preventDefault();closeQuestJournal();return;}
       if(inventoryOpen){event.preventDefault();setInventoryOpen(false);return;}
       if(puzzlePanelOpen){event.preventDefault();ui.closePuzzle.click();return;}
       if(!mainMenuOpen){event.preventDefault();setPaused(!paused);}
@@ -1804,6 +1920,12 @@ async function boot(): Promise<void> {
   });
 
   ui.interact.addEventListener("click",interact);
+  ui.questButton.addEventListener("click",openQuestJournal);
+  ui.questJournalClose.addEventListener("click",closeQuestJournal);
+  ui.questJournalLayer.addEventListener("click",event=>{if(event.target===ui.questJournalLayer)closeQuestJournal();});
+  ui.guideChoiceOne.addEventListener("click",()=>chooseGuideDialogue(0));
+  ui.guideChoiceTwo.addEventListener("click",()=>chooseGuideDialogue(1));
+  ui.guideDialogueClose.addEventListener("click",closeGuideDialogue);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
   ui.audio.addEventListener("click",()=>{
@@ -1888,6 +2010,8 @@ async function boot(): Promise<void> {
     world.reset();
     inventory=new Inventory();
     herbRespawnAt.clear();
+    acceptedQuests.clear();
+    saveAcceptedQuests(localStorage,acceptedQuests);
     puzzlePanelOpen=false;
     const persisted=save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}

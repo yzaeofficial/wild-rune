@@ -30,6 +30,7 @@
       <span class="eyebrow">CURRENT JOURNEY</span>
       <h1 id="objective-title">A quiet light waits beyond the trees.</h1>
       <p id="objective-copy">Gather one wood and two stones. Read the glyph console, then restore the runestone.</p>
+      <button class="secondary-button quest-journal-button" id="quest-journal-button" type="button">Quest journal</button>
       <div class="objective-guidance">
         <span class="objective-compass" aria-hidden="true"><i id="objective-compass-arrow"></i></span>
         <span><small>NEXT DESTINATION</small><b id="objective-distance">-- m</b></span>
@@ -156,6 +157,27 @@
           <p id="inventory-runestone-status">Runestone: dormant</p>
         </div>
         <button class="primary-button" id="inventory-done-button" type="button">Return to journey</button>
+      </div>
+    </section>
+    <section class="story-layer" id="quest-journal-layer" hidden aria-labelledby="quest-journal-title">
+      <div class="quest-journal-card" role="dialog" aria-modal="true">
+        <span class="eyebrow">REGION QUEST</span>
+        <h2 id="quest-journal-title">Restoration</h2>
+        <p id="quest-journal-status" aria-live="polite">Available</p>
+        <ol class="quest-objectives" id="quest-journal-list"></ol>
+        <button class="primary-button" id="quest-journal-close" type="button">Return to journey</button>
+      </div>
+    </section>
+    <section class="story-layer" id="guide-dialogue-layer" hidden aria-labelledby="guide-dialogue-title">
+      <div class="guide-dialogue-card" role="dialog" aria-modal="true">
+        <span class="eyebrow">A GUIDE SPIRIT</span>
+        <h2 id="guide-dialogue-title">The Guide</h2>
+        <p id="guide-dialogue-copy"></p>
+        <div class="guide-dialogue-choices">
+          <button class="primary-button" id="guide-choice-one" type="button"></button>
+          <button class="secondary-button" id="guide-choice-two" type="button"></button>
+        </div>
+        <button class="secondary-button" id="guide-dialogue-close" type="button">Leave</button>
       </div>
     </section>
     <section class="story-layer" id="region-transition-layer" hidden>

@@ -118,6 +118,9 @@ jobs:
       - name: Verify shipped runtime credits
         run: node tests/credits_contract.mjs
 
+      - name: Verify guide dialogue and quest journal
+        run: node tests/quest_journal_contract.mjs
+
       - name: Test single-active-region lifecycle and geometry budgets
         run: |
           ./node_modules/.bin/esbuild tests/region_scene_manager.mjs --bundle --platform=node --format=esm --outfile=build/region-scene-manager-test.mjs

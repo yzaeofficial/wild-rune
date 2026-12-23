@@ -256,7 +256,7 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
     const mote=attach(MeshBuilder.CreateSphere(region.id+"-spirit-"+spirit.id,{diameter:0.42,segments:8},scene));
     mote.position.set(spirit.position.x,terrainHeight(spirit.position.x,spirit.position.z)+spirit.height,spirit.position.z);
     mote.material=glowMaterial;
-    mote.metadata={spiritId:spirit.id,behavior:spirit.behavior,regionId:region.id};
+    mote.metadata={kind:"guide",guideName:"Guide Spirit",spiritId:spirit.id,behavior:spirit.behavior,regionId:region.id};
     spiritMeshes.push(mote);
   }
 
