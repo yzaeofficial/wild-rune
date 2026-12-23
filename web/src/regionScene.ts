@@ -2,6 +2,7 @@ import {
   Color3,
   DirectionalLight,
   HemisphericLight,
+  InstancedMesh,
   Mesh,
   MeshBuilder,
   Scene,
@@ -17,6 +18,7 @@ export interface RegionSceneHandle {
   readonly region: RegionDefinition;
   readonly root: TransformNode;
   readonly resourceMeshes: Map<number, Mesh>;
+  readonly herbMeshes: Map<number, InstancedMesh>;
   readonly waterSurface: Mesh;
   readonly ruinMeshes: Mesh[];
   readonly puzzleMesh: Mesh;
@@ -192,6 +194,21 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
     resourceMeshes.set(node.targetId,mesh);
   }
 
+  const herbSource=attach(MeshBuilder.CreateSphere(region.id+"-herb-source",{diameter:1,segments:6},scene));
+  herbSource.material=leafMaterial;
+  herbSource.position.y=-40;
+  const herbMeshes=new Map<number,InstancedMesh>();
+  for(const node of region.herbNodes){
+    const mesh=herbSource.createInstance(region.id+"-herb-"+node.targetId);
+    mesh.parent=root;
+    mesh.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.2,node.position.z);
+    mesh.scaling.set(0.34,0.16,0.42);
+    mesh.rotation.y=node.targetId*0.71;
+    mesh.isPickable=false;
+    mesh.metadata={targetId:node.targetId,kind:"herb",regionId:region.id};
+    herbMeshes.set(node.targetId,mesh);
+  }
+
   const puzzle=region.puzzles[0];
   const puzzleMesh=attach(MeshBuilder.CreateCylinder(region.id+"-puzzle-"+puzzle.targetId,{height:0.48,diameter:2.0,tessellation:12},scene));
   puzzleMesh.position.set(puzzle.position.x,terrainHeight(puzzle.position.x,puzzle.position.z)+0.24,puzzle.position.z);
@@ -254,7 +271,7 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   exitMarker.material=glowMaterial; exitMarker.setEnabled(false);
 
   return {
-    region,root,resourceMeshes,waterSurface,ruinMeshes,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
+    region,root,resourceMeshes,herbMeshes,waterSurface,ruinMeshes,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
     setRouteOpen(open:boolean){exitMarker.setEnabled(open);},
     setRestored(restored:boolean){sprouts.forEach(mesh=>mesh.setEnabled(restored));fireflies.forEach(mesh=>mesh.setEnabled(restored));},
     dispose(){root.dispose(false,false);materials.forEach(material=>material.dispose());}

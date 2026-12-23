@@ -686,6 +686,16 @@ async function boot(): Promise<void> {
   }, scene);
   fernBase.material = fernMat;
   fernBase.position.y = -30;
+  const groveHerbMeshes=new Map<number,InstancedMesh>();
+  for(const node of ACTIVE_REGION.herbNodes){
+    const herb=fernBase.createInstance("grove herb "+node.targetId);
+    herb.position.set(node.position.x,terrainHeight(node.position.x,node.position.z)+0.2,node.position.z);
+    herb.scaling.set(0.34,0.16,0.42);
+    herb.rotation.y=node.targetId*0.71;
+    herb.isPickable=false;
+    herb.metadata={targetId:node.targetId,kind:"herb",regionId:ACTIVE_REGION.id};
+    groveHerbMeshes.set(node.targetId,herb);
+  }
   for (let i = 0; i < 48; i++) {
     const angle = i * 2.399;
     const radius = 3.1 + (i % 8) * 0.82;
@@ -1105,6 +1115,7 @@ async function boot(): Promise<void> {
   let inventory = new Inventory();
   let selectedInventorySlot:number|null=null;
   let nearCraftingStation=false;
+  const herbRespawnAt=new Map<number,number>();
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -1196,7 +1207,19 @@ async function boot(): Promise<void> {
   lastSavedX=world.status.x;
   lastSavedZ=world.status.z;
 
-    function syncRegionSceneVisuals():void {
+    function herbMesh(targetId:number):InstancedMesh|undefined {
+    return activeRegionDefinition.id==="veiled-grove"
+      ?groveHerbMeshes.get(targetId)
+      :regionSceneManager.current?.herbMeshes.get(targetId);
+  }
+  function syncHerbMeshes():void {
+    const now=performance.now();
+    for(const node of activeRegionDefinition.herbNodes){
+      herbMesh(node.targetId)?.setEnabled(now>=(herbRespawnAt.get(node.targetId)??0));
+    }
+  }
+
+  function syncRegionSceneVisuals():void {
     const handle=regionSceneManager.current;
     if(!handle)return;
     const status=world.status;
@@ -1207,6 +1230,7 @@ async function boot(): Promise<void> {
       handle.discoveryMeshes.get(node.targetId)?.setEnabled((status.discoveryMask&(1<<index))===0);
     });
     handle.setRestored(status.runestoneRestored);
+    syncHerbMeshes();
     handle.setRouteOpen(status.runestoneRestored);
   }
 
@@ -1339,10 +1363,15 @@ async function boot(): Promise<void> {
 
     const nearExit=state.runestoneRestored&&distance<=1.7;
     nearCraftingStation=region.id==="veiled-grove"&&Math.hypot(state.x-craftingStationPosition.x,state.z-craftingStationPosition.z)<=2.0;
-    activeTarget=nearExit?-1:nearCraftingStation?-2:(targetIds.find(id=>world.canInteract(id))??0);
+    syncHerbMeshes();
+    const regularTarget=targetIds.find(id=>world.canInteract(id))??0;
+    const now=performance.now();
+    const herbTarget=regularTarget===0?(region.herbNodes.find(node=>now>=(herbRespawnAt.get(node.targetId)??0)&&Math.hypot(state.x-node.position.x,state.z-node.position.z)<=1.75)?.targetId??0):0;
+    activeTarget=nearExit?-1:nearCraftingStation?-2:(regularTarget||herbTarget);
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
-    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
-    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
+    const herbTargetActive=region.herbNodes.some(node=>node.targetId===activeTarget);
+    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":herbTargetActive?"Gather herb":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
+    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":herbTargetActive?"Gather herb":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
     ui.wood.textContent=String(inventory.count("wood"));
     ui.stone.textContent=String(inventory.count("stone"));
     ui.inventoryWood.textContent=String(inventory.count("wood"));
@@ -1418,6 +1447,21 @@ async function boot(): Promise<void> {
         ui.objectiveCopy.textContent="The three regions have been restored.";
         ui.completionLayer.hidden=false;
       }
+      return;
+    }
+    const herbNode=activeRegionDefinition.herbNodes.find(node=>node.targetId===activeTarget);
+    if(herbNode){
+      const now=performance.now();
+      if(now<(herbRespawnAt.get(herbNode.targetId)??0)){showMessage("This plant is still regrowing.");return;}
+      const pending=Inventory.fromJSON(inventory.toJSON());
+      if(!pending||pending.add("herb",herbNode.yield)>0){showMessage("Your pack is full. Make room before gathering more.");return;}
+      inventory=pending;
+      herbRespawnAt.set(herbNode.targetId,now+herbNode.respawnSeconds*1000);
+      syncHerbMeshes();
+      playTone(560,0.12,0.04);
+      showMessage("Gathered herb. It will regrow in "+herbNode.respawnSeconds+" seconds.");
+      updateHud();
+      save();
       return;
     }
     const resourceNode=activeRegionDefinition.resourceNodes.find(node=>node.targetId===activeTarget);

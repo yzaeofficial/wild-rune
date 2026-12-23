@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const regions=readFileSync("web/src/regions.ts","utf8");
+const scene=readFileSync("web/src/regionScene.ts","utf8");
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+for(const id of ["grove-herb-01","hollow-herb-01","reach-herb-01"])assert.ok(regions.includes(id),"each region has herb gathering nodes");
+assert.equal((regions.match(/respawnSeconds:45/g)??[]).length,6,"all six herb nodes have a respawn timer");
+assert.ok(scene.includes("readonly herbMeshes: Map<number, InstancedMesh>"),"region scene exposes herb instances");
+assert.ok(scene.includes("herbSource.createInstance"),"region herb nodes use instancing");
+assert.ok(runtime.includes("const herbRespawnAt=new Map<number,number>()"),"herb respawn times are tracked");
+assert.ok(runtime.includes('pending.add("herb",herbNode.yield)'),"herb gathering adds items to inventory transactionally");
+assert.ok(runtime.includes("now+herbNode.respawnSeconds*1000"),"herbs receive a respawn deadline");
+assert.ok(runtime.includes("now>=(herbRespawnAt.get(node.targetId)??0)"),"respawned herbs become interactable again");
+assert.ok(runtime.includes('herbTargetActive?"Gather herb"'),"herb interaction is distinct from other targets");
+console.log("WILDRUNE herb gathering and respawn contract passed.");

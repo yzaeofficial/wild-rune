@@ -75,6 +75,7 @@ export interface RegionDefinition {
     readonly position: Vec2;
     readonly yield: number;
   }[];
+  readonly herbNodes: readonly { readonly id:string; readonly targetId:number; readonly position:Vec2; readonly yield:number; readonly respawnSeconds:number; }[];
   readonly spiritSpawns: readonly {
     readonly id: string;
     readonly position: Vec2;
@@ -202,6 +203,7 @@ export const REGION_DEFINITIONS = [
       {id:"grove-stone-01",targetId:2,kind:"stone",position:{x:-1.5,z:2.5},yield:1},
       {id:"grove-stone-02",targetId:3,kind:"stone",position:{x:1.5,z:0.5},yield:1}
     ],
+    herbNodes:[{id:"grove-herb-01",targetId:101,position:{x:3.5,z:-3.5},yield:2,respawnSeconds:45},{id:"grove-herb-02",targetId:102,position:{x:-7,z:-5},yield:2,respawnSeconds:45}],
     spiritSpawns: [
       {id:"grove-wisp",position:{x:0,z:7},height:1.4,behavior:"gentle-wisp"}
     ],
@@ -294,6 +296,7 @@ export const REGION_DEFINITIONS = [
       {id:"hollow-stone-02",targetId:4,kind:"stone",position:{x:2,z:3},yield:1},
       {id:"hollow-stone-03",targetId:5,kind:"stone",position:{x:6,z:-1},yield:1}
     ],
+    herbNodes:[{id:"hollow-herb-01",targetId:101,position:{x:0,z:-4.5},yield:2,respawnSeconds:45},{id:"hollow-herb-02",targetId:102,position:{x:7,z:6.5},yield:2,respawnSeconds:45}],
     spiritSpawns:[
       {id:"hollow-echo-wisp",position:{x:0,z:6},height:1.25,behavior:"echo-wisp"}
     ],
@@ -371,6 +374,7 @@ export const REGION_DEFINITIONS = [
       {id:"reach-stone-03",targetId:5,kind:"stone",position:{x:5,z:-1},yield:1},
       {id:"reach-stone-04",targetId:6,kind:"stone",position:{x:8,z:-5},yield:1}
     ],
+    herbNodes:[{id:"reach-herb-01",targetId:101,position:{x:0,z:5.5},yield:2,respawnSeconds:45},{id:"reach-herb-02",targetId:102,position:{x:8,z:-7},yield:2,respawnSeconds:45}],
     spiritSpawns:[
       {id:"reach-sun-mote",position:{x:1,z:7},height:1.7,behavior:"sun-mote"}
     ],

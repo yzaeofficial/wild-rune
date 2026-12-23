@@ -17,9 +17,10 @@ const types = [];
 for (let i=0;i<ids.length;i+=1) {
   const block = manifest.slice(starts[i], starts[i+1] ?? manifest.length);
   assert.ok(/water:\s*\{\s*kind:\s*"(pond|river)"/.test(block), ids[i]+" defines a pond or river");
+  assert.ok(/herbNodes:\s*\[\s*\{[^}]*targetId:\s*10[1-9][^}]*yield:\s*[1-9][^}]*respawnSeconds:\s*[1-9]/.test(block), ids[i]+" defines respawning herb nodes");
   assert.ok(/ruin:\s*\{\s*position:\s*\{[^}]+\}\s*,\s*width:\s*[\d.]+\s*,\s*height:\s*[\d.]+/.test(block), ids[i]+" defines a bounded ruin structure");
   for (const field of [
-    "name:", "entryPoint:", "exitPoint:", "terrain:", "water:", "ruin:", "vegetation:",
+    "name:", "entryPoint:", "exitPoint:", "terrain:", "water:", "ruin:", "vegetation:", "herbNodes:",
     "lighting:", "ambience:", "resourceNodes:", "spiritSpawns:",
     "puzzles:", "runestone:", "restoration:", "objectives:",
     "discoveries:", "transitions:", "budget:"
