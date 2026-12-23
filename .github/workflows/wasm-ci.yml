@@ -158,6 +158,24 @@ jobs:
       - name: Test generated WebAssembly module with Node
         run: node tests/wasm_smoke.mjs build/wasm/wildrune.js
 
+      - name: Write core summary
+        if: always()
+        run: |
+          mkdir -p build/evidence
+          printf '{"job":"core","sha":"%s","result":"%s"}\\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/core-summary.json
+          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| core | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload core evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-core-evidence
+          path: build/evidence
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload browser build
         if: always()
         uses: actions/upload-artifact@v4
@@ -171,7 +189,7 @@ jobs:
   browser:
     needs: core
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -194,7 +212,7 @@ jobs:
         timeout-minutes: 5
       - name: Install pinned Chromium browser
         run: npx playwright install chromium --only-shell
-        timeout-minutes: 8
+        timeout-minutes: 15
       - name: Download browser build
         uses: actions/download-artifact@v4
         with:
@@ -203,7 +221,15 @@ jobs:
       - name: Capture responsive UI screenshots and browser checks
         run: node tests/visual_screenshots.mjs
         timeout-minutes: 15
-      - name: Upload screenshots and logs
+      - name: Write browser summary
+        if: always()
+        run: |
+          mkdir -p build/evidence
+          printf '{"job":"browser","sha":"%s","result":"%s"}\\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/browser-summary.json
+          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| browser | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload screenshots, logs and summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -211,16 +237,9 @@ jobs:
           path: |
             build/visual
             build/**/*.log
+            build/evidence
           if-no-files-found: warn
           retention-days: 14
-      - name: Write browser summary
-        if: always()
-        run: |
-          mkdir -p build/evidence
-          printf '{"job":"browser","sha":"%s","result":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/browser-summary.json
-          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
-          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
-          echo "| browser | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
 
   character-render:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(join(github.event.head_commit.modified, ' '), 'assets/characters/'))
@@ -235,6 +254,14 @@ jobs:
           test -d assets/characters || { echo '::error::No CC0 character base is installed yet.'; exit 1; }
           test -f tools/characters/render_contact_sheet.py || { echo '::error::Contact-sheet renderer is not installed yet.'; exit 1; }
         timeout-minutes: 2
+      - name: Write character render summary
+        if: always()
+        run: |
+          mkdir -p build/evidence
+          printf '{"job":"character-render","sha":"%s","result":"%s"}\\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/character-render-summary.json
+          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| character-render | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload character render evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -243,14 +270,6 @@ jobs:
           path: build/evidence
           if-no-files-found: warn
           retention-days: 14
-      - name: Write character render summary
-        if: always()
-        run: |
-          mkdir -p build/evidence
-          printf '{"job":"character-render","sha":"%s","result":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/character-render-summary.json
-          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
-          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
-          echo "| character-render | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
 
   publish-preview:
     needs: [core, browser]

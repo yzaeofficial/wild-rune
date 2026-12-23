@@ -144,7 +144,7 @@ jobs:
         run: |
           mkdir -p "$WILDRUNE_OUTPUT_DIR"
           blender --background --factory-startup \
-            --python scripts/characters/generate_dressed_inspections.py
+            --python tools/characters/legacy-mpfb/generate_dressed_inspections.py
           cp "$WILDRUNE_ASSET_DIR/archive-sha256.txt" "$WILDRUNE_OUTPUT_DIR/"
           cp "$WILDRUNE_ASSET_DIR/system-assets-sha256.txt" "$WILDRUNE_OUTPUT_DIR/"
 
