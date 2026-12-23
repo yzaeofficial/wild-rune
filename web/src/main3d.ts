@@ -33,7 +33,7 @@ import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { normalizeJoystickInput } from "./touchInput";
 import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
-import { Inventory, ITEMS } from "./inventory";
+import { Inventory, ITEMS, RECIPES } from "./inventory";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -113,6 +113,10 @@ const ui = {
   inventoryGrid: required<HTMLElement>("inventory-grid"),
   inventorySelection: required<HTMLElement>("inventory-selection"),
   inventoryRemove: required<HTMLButtonElement>("inventory-remove-button"),
+  inventoryCraft: required<HTMLButtonElement>("inventory-craft-button"),
+  craftingPanel: required<HTMLElement>("crafting-panel"),
+  craftingRecipes: required<HTMLElement>("crafting-recipes"),
+  craftingBack: required<HTMLButtonElement>("crafting-back-button"),
   inventoryPuzzle: required<HTMLElement>("inventory-puzzle-status"),
   inventoryRunestone: required<HTMLElement>("inventory-runestone-status"),
   character: required<HTMLButtonElement>("character-button"),
@@ -706,6 +710,16 @@ async function boot(): Promise<void> {
     return mesh;
   }
 
+  const craftingStationPosition={x:-7,z:2};
+  const craftingStationMesh=box(
+    "Grove crafting bench",
+    new Vector3(1.25,0.72,0.72),
+    new Vector3(craftingStationPosition.x,terrainHeight(craftingStationPosition.x,craftingStationPosition.z)+0.36,craftingStationPosition.z),
+    barkMat
+  );
+  craftingStationMesh.metadata={kind:"crafting-station",regionId:"veiled-grove"};
+  obstacles.push({x:craftingStationPosition.x,z:craftingStationPosition.z,radius:0.82});
+
   // The route marker appears only after the Veiled Grove is restored.
   const routeMarkerRoot = new TransformNode("next region route marker", scene);
   routeMarkerRoot.position.set(
@@ -1090,6 +1104,7 @@ async function boot(): Promise<void> {
   let inventoryOpen = false;
   let inventory = new Inventory();
   let selectedInventorySlot:number|null=null;
+  let nearCraftingStation=false;
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -1323,10 +1338,11 @@ async function boot(): Promise<void> {
     ui.objectiveDistance.textContent=distance.toFixed(1)+" m";
 
     const nearExit=state.runestoneRestored&&distance<=1.7;
-    activeTarget=nearExit?-1:(targetIds.find(id=>world.canInteract(id))??0);
+    nearCraftingStation=region.id==="veiled-grove"&&Math.hypot(state.x-craftingStationPosition.x,state.z-craftingStationPosition.z)<=2.0;
+    activeTarget=nearExit?-1:nearCraftingStation?-2:(targetIds.find(id=>world.canInteract(id))??0);
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
-    ui.interact.textContent=activeTarget===-1?"➜":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
-    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
+    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
+    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
     ui.wood.textContent=String(inventory.count("wood"));
     ui.stone.textContent=String(inventory.count("stone"));
     ui.inventoryWood.textContent=String(inventory.count("wood"));
@@ -1334,6 +1350,7 @@ async function boot(): Promise<void> {
     ui.inventoryHerb.textContent=String(inventory.count("herb"));
     ui.inventoryPuzzle.textContent=state.puzzleSolved?"Puzzle: complete":state.puzzleStarted?"Puzzle: in progress":"Puzzle: undiscovered";
     ui.inventoryRunestone.textContent=state.runestoneRestored?"Runestone: restored":"Runestone: dormant";
+    ui.inventoryCraft.hidden=!nearCraftingStation;
     ui.inventory.setAttribute("aria-expanded",String(inventoryOpen));
     ui.inventory.setAttribute("aria-label",inventoryOpen?"Close inventory":"Open inventory");
     ui.state.textContent=paused?"Paused":inventoryOpen?"Inventory open":region.name;
@@ -1382,6 +1399,7 @@ async function boot(): Promise<void> {
 
   function interact():void {
     if (!activeTarget || paused || inventoryOpen || puzzlePanelOpen) return;
+    if(activeTarget===-2){openCrafting();return;}
     if(activeTarget===-1){
       const transition=world.transitionToNext();
       if(transition===1){
@@ -1543,6 +1561,7 @@ async function boot(): Promise<void> {
       ?ITEMS[selected.itemId].name+" · "+selected.quantity+" in this stack. Select another slot to transfer the full stack."
       :"Select a filled slot. Select a second slot to transfer its full stack.";
     ui.inventoryRemove.disabled=!selected;
+    ui.inventoryCraft.hidden=!nearCraftingStation;
   }
   ui.inventoryGrid.addEventListener("click",event=>{
     const target=(event.target as HTMLElement).closest<HTMLButtonElement>("[data-slot]");
@@ -1563,6 +1582,49 @@ async function boot(): Promise<void> {
     }
     renderInventory();
   });
+  function renderCrafting():void {
+    const reserved={wood:world.status.wood,stone:world.status.stone};
+    ui.craftingRecipes.replaceChildren();
+    RECIPES.forEach(recipe=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="crafting-recipe";
+      const ingredients=Object.entries(recipe.ingredients).map(([itemId,quantity])=>{
+        const item=ITEMS[itemId as keyof typeof ITEMS];
+        return quantity+" "+item.name;
+      }).join(" + ");
+      const available=Object.entries(recipe.ingredients).every(([itemId,quantity])=>{
+        const reservedCount=itemId==="wood"?reserved.wood:itemId==="stone"?reserved.stone:0;
+        return inventory.count(itemId as keyof typeof ITEMS)-reservedCount>=quantity;
+      });
+      button.disabled=!available;
+      const name=document.createElement("strong");
+      name.textContent=recipe.name;
+      const detail=document.createElement("small");
+      detail.textContent=ingredients+" → "+ITEMS[recipe.result].name;
+      button.append(name,detail);
+      button.addEventListener("click",()=>{
+        if(!inventory.craft(recipe.id,true,reserved)){
+          showMessage("Not enough available materials or pack space.");
+          return;
+        }
+        save();
+        renderInventory();
+        renderCrafting();
+        playTone(720,0.16,0.045);
+        showMessage(recipe.name+" crafted.");
+      });
+      ui.craftingRecipes.append(button);
+    });
+  }
+  function openCrafting():void {
+    if(!nearCraftingStation)return;
+    setInventoryOpen(true);
+    ui.craftingPanel.hidden=false;
+    renderCrafting();
+    ui.craftingBack.focus();
+  }
+
   ui.inventoryRemove.addEventListener("click",()=>{
     if(selectedInventorySlot!==null&&inventory.removeSlot(selectedInventorySlot,1)){
       save();
@@ -1574,6 +1636,7 @@ async function boot(): Promise<void> {
   function setInventoryOpen(value:boolean):void {
     inventoryOpen=value && !paused;
     ui.inventoryLayer.hidden=!inventoryOpen;
+    if(!inventoryOpen)ui.craftingPanel.hidden=true;
     if (inventoryOpen) {
       renderInventory();
       stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
@@ -1587,6 +1650,16 @@ async function boot(): Promise<void> {
     updateHud();
   }
   ui.inventory.addEventListener("click",()=>setInventoryOpen(!inventoryOpen));
+  ui.inventoryCraft.addEventListener("click",()=>{
+    if(!nearCraftingStation)return;
+    ui.craftingPanel.hidden=false;
+    renderCrafting();
+    ui.craftingBack.focus();
+  });
+  ui.craftingBack.addEventListener("click",()=>{
+    ui.craftingPanel.hidden=true;
+    ui.inventory.focus();
+  });
   const movementKeys = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape"){

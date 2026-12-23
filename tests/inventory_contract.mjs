@@ -23,6 +23,8 @@ const crafting=new Inventory();
 crafting.add("herb",2);
 crafting.add("wood",1);
 assert.equal(crafting.craft("herbal-salve",false),false,"crafting requires a station");
+assert.equal(crafting.craft("herbal-salve",true,{wood:1}),false,"quest-reserved materials cannot be spent at the crafting station");
+assert.equal(crafting.count("herb"),2,"reserved-material rejection preserves ingredients");
 assert.equal(crafting.count("herb"),2,"failed craft preserves ingredients");
 assert.equal(crafting.craft("herbal-salve",true),true);
 assert.equal(crafting.count("herbal-salve"),1);

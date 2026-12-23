@@ -103,6 +103,9 @@ jobs:
       - name: Verify inventory screen slots and accessible transfer/removal controls
         run: node tests/inventory_ui_contract.mjs
 
+      - name: Verify station-gated crafting UI and reserved quest supplies
+        run: node tests/inventory_ui_contract.mjs
+
       - name: Test single-active-region lifecycle and geometry budgets
         run: |
           ./node_modules/.bin/esbuild tests/region_scene_manager.mjs --bundle --platform=node --format=esm --outfile=build/region-scene-manager-test.mjs

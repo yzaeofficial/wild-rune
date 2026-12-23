@@ -116,13 +116,14 @@ export class Inventory {
     this.items[sourceIndex]=source.quantity===quantity?null:{itemId:source.itemId,quantity:source.quantity-quantity};
     return true;
   }
-  craft(recipeId:string,atCraftingStation:boolean):boolean{
+  craft(recipeId:string,atCraftingStation:boolean,reservedMaterials:Readonly<Partial<Record<MaterialItemId,number>>>={}):boolean{
     if(!atCraftingStation)return false;
     const recipe=RECIPES.find(entry=>entry.id===recipeId);
     if(!recipe)return false;
     const trial=new Inventory(this.items);
     for(const [itemId,quantity] of Object.entries(recipe.ingredients) as [MaterialItemId,number][]){
-      if(!trial.remove(itemId,quantity))return false;
+      const reserved=reservedMaterials[itemId]??0;
+      if(trial.count(itemId)-reserved<quantity||!trial.remove(itemId,quantity))return false;
     }
     if(trial.add(recipe.result,recipe.quantity)>0)return false;
     this.items=trial.items;
