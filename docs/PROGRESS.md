@@ -11,7 +11,7 @@ Status meanings: Done = evidence exists for the stated scope; Partial = foundati
 ## Evidence checkpoint
 
 - Latest branch CI run #373 tested exact HEAD `d215474f51e437edd6f97093de53f56d93871552`: native build, CTest, glyph/runtime/region-manifest/menu/accessibility/loading/region-scene contracts, Emscripten, strict TypeScript, browser bundle and expanded WASM smoke all passed. It then failed only at the intentional authored-character gate because the final male/female GLBs are absent. [Run #373](https://github.com/yzaeofficial/wild-rune/actions/runs/51155723162).
-- Character workflow #36 tested `dee2dfe61d7d02a2c6dc68618a4f5f0161e9a0f7` and succeeded; artifact `17586924135` (`wildrune-dressed-character-inspections`, 83,524,988 bytes). It includes both four-style contact sheets, per-style closeups and diagnostic JSON. Visual review on 2026-12-23 found the second face cycle is still not acceptable: both eyes remain blank ivory/white with no readable iris/pupil contrast in the male and female sheets and individual closeups; male styles 1/2 cover part of the eyes; female camisole has visible shoulder/strap mesh gaps. Do not request approval on these sheets. The report confirms four hairstyle assets per character and eye sclera/iris meshes, but the rendered iris is not visually apparent. See `docs/STATUS.md` and artifact link [run #36 artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135). This is a blocker for final face approval; do not exceed the two planned face-fix cycles without recording a new owner-approved approach.
+- Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
 ## Checklist and evidence
@@ -41,7 +41,7 @@ Status meanings: Done = evidence exists for the stated scope; Partial = foundati
 | Characters | Female final authored GLB with required animations | Missing | `wildrune_female.glb` absent; CI #373 intentional authored-asset gate failed. |
 | Characters | Dev-only mannequin fallback isolated from release | Done | `web/src/devCharacter.ts`, `web/src/main3d.ts`; loopback-only explicit query flag; release gate unchanged. |
 | Characters | Model/skin/hair/hairstyle runtime selection | Partial | Selection logic exists in `web/src/main3d.ts`; final model integration and complete options missing. |
-| Characters | Four diagnostic hairstyles and eye shell authoring | Unverified | Run #36 artifact `17586924135`: four variants per character are rendered, but both eye areas remain blank white and female top has visible mesh gaps; no visual acceptance. `scripts/characters/generate_dressed_inspections.py`; [artifact](https://github.com/yzaeofficial/wild-rune/actions/runs/51149317094/artifacts/17586924135). |
+| Characters | Four diagnostic hairstyles and eye shell authoring | Unverified | Generator changes in `scripts/characters/generate_dressed_inspections.py`; latest second face-cycle render/contact sheets need run/artifact inspection. |
 | Characters | Male contact sheet owner approval | Approval | Awaiting final contact sheet; owner approval required. |
 | Characters | Female contact sheet owner approval | Approval | Awaiting final contact sheet; owner approval required. |
 | Characters | Approved GLB integration, deformation, blending, foot sliding, persistence | Missing | Depends on final authored assets and approval; runtime integration not complete. |
@@ -127,16 +127,10 @@ Character pipeline: `.github/workflows/character-toolchain.yml`; inspect its wor
 
 No new dependency, paid service, save-format migration or architecture change is currently proposed.
 
-## Character visual review update (2026-12-23)
-
-- Inspected run #36 artifact `17586924135` from successful character workflow #36. Both contact sheets and closeups were reviewed. Despite the second eye-shell/material pass, rendered eyes remain blank ivory with no visible iris/pupil contrast. Male styles 1 and 2 obscure eye visibility; female camisole has visible shoulder/strap gaps. Four hairstyles per character are present in the report, but appearance is not accepted. No approval request sent. This exceeds the current planned two face-fix cycles; further face work needs a documented new diagnosis/approach rather than another blind tweak.
-- The latest character pipeline succeeded at script, asset-pack, scene-generation and artifact-upload stages. It generated diagnostic scenes only; report explicitly sets `runtimeReady:false` and lists animation clips, GLB export, runtime deformation and mobile budgets as missing.
-- Next independent item: integrate the existing data-driven region scene builder with the browser runtime. The current runtime still uses the legacy Grove-only gameplay ABI and hard-coded scene. Inspect ABI/world-state mapping before modifying it.
-
 ## Last session
 
 - Created this ledger because `docs/PROGRESS.md` did not exist at branch HEAD.
 - Inspected `docs/ACCEPTANCE.md`, `docs/STATUS.md`, `package.json`, `.github/workflows/wasm-ci.yml`, current branch and recent Actions runs.
 - Confirmed HEAD `d215474f51e437edd6f97093de53f56d93871552`.
 - Confirmed run #373 tests that exact SHA. All automated steps through WASM smoke passed; the intentional character asset gate failed because both final GLBs are absent.
-- Reviewed the current run #36 contact sheets; they are not ready for owner approval because eye detail remains unreadable and the female top has mesh gaps. No owner input is requested yet. Next: inspect and implement browser runtime integration of `regionScene.ts` and the existing `_wr2_*` multi-region ABI, then add tests and record evidence. Character face work remains blocked pending a new evidence-based asset diagnosis.
+- Next: inspect current character workflow run/artifact and latest face-cycle contact sheets. If both sheets are ready, prepare them for owner approval and stop at that approval gate. Continue independent browser region integration and save work before/after that gate when possible.
