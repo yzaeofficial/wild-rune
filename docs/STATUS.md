@@ -6,12 +6,14 @@
 - Commit `a4cfe114563b2b3e0646c056c7aca3b7945456e1`: the three-region integration test now persists each boundary and the ending through `saveWorld` / `loadWorld`; the menu contract checks the completion-to-credits return path. The workflow no longer cancels an in-progress build when a newer branch push arrives.
 - Commit `b884624a6376a4bc003922c842ac14881c4ca904`: `saveWorld` refuses to overwrite a primary or backup envelope from a newer schema and verifies the newly written primary. Added future-schema preservation tests. Its CI run #441 was cancelled before starting; no test result is claimed.
 - Commit `fd68f911a0db203b501e42606887d1d5038086cf`: added an opt-in performance overlay with FPS, rolling frame p50/p95 and JS heap usage where available. Added a 720×1576 screenshot and a contract test. CI #443 was cancelled before starting; no test result is claimed.
-- Commit `587fc7f5b9b3c7629dcc48ba6b5f67f66f484822`: switched Playwright to install only the headless Chromium shell and corrected screenshot filenames. CI #444 is queued; no test result is claimed.
+- Commit `587fc7f5b9b3c7629dcc48ba6b5f67f66f484822`: switched Playwright to install only the headless Chromium shell and corrected screenshot filenames. CI #444 was cancelled before starting.
+- Commit `261631d51cdb6a73fb815957470e10dedf6c3431`: added a persistent reduced-motion setting and CSS motion suppression, raised small HUD/close buttons to 44×44 px, and added browser checks for touch-target dimensions and core text contrast. CI #445 was cancelled before starting.
+- Commit `20e5e6a484ec797bc69665479e069806283d9775`: fixed reduced-motion persistence and removed TypeScript-only syntax from the browser test. CI #446 is queued; no result is claimed.
 - The previous WorldCore save key and 45-word ABI remain unchanged. No player-save migration or key deletion was performed.
 
 
 **Branch:** `feature/v1-completion`  
-**Current code HEAD at this checkpoint:** `587fc7f5b9b3c7629dcc48ba6b5f67f66f484822`.
+**Current code HEAD at this checkpoint:** `20e5e6a484ec797bc69665479e069806283d9775`.
 
 ### Current CI evidence
 - Build #437 tested `37fb2bf50fdb7b3015cd608a917d5b14becedb06`. Native/gameplay/region/collision/control-settings/keyboard/save/TypeScript/bundle steps passed; the workflow failed at the intentional missing-authored-character GLB gate. [Build #437](https://github.com/yzaeofficial/wild-rune/actions/runs/51295147905).

@@ -208,7 +208,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 14.13 save/load tests — **Not started**; no acceptance evidence recorded yet.
 - 14.14 zone transition tests — **Not started**; no acceptance evidence recorded yet.
 - 14.15 gameplay bugs — **Not started**; no acceptance evidence recorded yet.
-- 14.16 accessibility — **Not started**; no acceptance evidence recorded yet.
+- 14.16 accessibility — **In progress**; reduced-motion setting and 44×44 px minimum HUD/close button CSS are implemented; browser-measured visible touch-target and 4.5:1 core text contrast checks await CI #446.
 - 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; automated test and 720×1576 screenshot await CI #444.
 
 ## 15 Release

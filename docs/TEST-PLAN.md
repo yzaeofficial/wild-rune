@@ -60,3 +60,5 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - `tests/world_save_contract.mjs` now checks that unknown future schema versions in either save slot are never overwritten. Pending CI #441.
 - `web/src/worldSave.ts` verifies the new primary after writing and refuses to write if either slot contains a future schema. Existing keys and the 45-word WorldCore ABI are unchanged.
 - Character eye/hair visual thresholds are not yet set: there is no current accepted reference render from which to establish immutable thresholds. Do not invent thresholds or tune them after a reference render is approved. The next character method must first produce a reference candidate, then record thresholds once before automated visual acceptance.
+
+- Reduced-motion persistence and browser checks for 44px touch targets and core text contrast were added in commits `261631d51cdb6a73fb815957470e10dedf6c3431` and `20e5e6a484ec797bc69665479e069806283d9775`. CI #446 is queued; no browser evidence is claimed.
