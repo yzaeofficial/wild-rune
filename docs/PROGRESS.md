@@ -2,7 +2,7 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-Current HEAD before this update: `fa04fa9fc77971252d4d2ecbe0e413f3a30ef872`
+Current HEAD before this update: `9c4ffc9b519212098b892e393517a27c407a128e`
 Current milestone: **M1**
 Next item: **Complete region residency and progression presentation.** Dispose the legacy Grove environment safely when leaving it, verify scene restoration after Continue, add a dedicated transition card and proper completion/credits sequence, then run a complete headless browser playthrough. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
 
@@ -10,7 +10,7 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 
 ## Evidence checkpoint
 
-- CI #400 tested `fa04fa9fc77971252d4d2ecbe0e413f3a30ef872`: native build, CTest, gameplay/UI/region runtime contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #400](https://github.com/yzaeofficial/wild-rune/actions/runs/51222032437). Earlier test-only failures and syntax corrections are retained in branch history.
+- CI #405 tested `9c4ffc9b519212098b892e393517a27c407a128e`: native build, CTest, gameplay/UI/region runtime contracts, region lifecycle + geometry budget, WorldRuntime adapter, save backup/recovery + legacy migration, strict TypeScript, browser bundle and three-region WASM smoke passed. It stopped only at the intentional authored-character gate because final male/female GLBs are absent. [Run #405](https://github.com/yzaeofficial/wild-rune/actions/runs/51223189070). Earlier test-only failures and syntax corrections are retained in branch history.
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
@@ -51,7 +51,7 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 | Regions | Forgotten Hollow full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Ancient Reach full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Region scene builder and disposal contract | Done | CI #378 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region lifecycle and geometry budget test | Done | CI #387 passed `tests/region_scene_manager.mjs`: activation, previous-region disposal, idempotent activation, final disposal and declared triangle/draw-call ceilings. `web/src/regionSceneManager.ts`, `tests/region_scene_manager.mjs`. |\n| Regions | WorldCore v2 browser adapter | Partial | CI #393 passed `tests/world_runtime_contract.mjs`; `web/src/worldRuntime.ts` wraps region state, target queries, interactions, puzzles, transitions and 45-word save import/export. `main3d.ts` now uses it for Grove movement/progression, but region scene transitions and puzzle-type UI remain incomplete. |
-| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Partial | `main3d.ts` now uses `RegionSceneManager`, WorldCore v2 transitions and region-specific scene visuals. Hollow/Reach activate and the previous managed region is disposed. Legacy Grove meshes are currently hidden rather than disposed, so strict one-region memory residency is not met; transition card and browser boundary-save playthrough remain unverified. |
+| Regions | Runtime region switching, unload-before-load, cards and boundary saves | Partial | `main3d.ts` uses `RegionSceneManager`, WorldCore v2 transitions and region-specific scene visuals. Hollow/Reach activate and the previous managed region is disposed. Leaving Grove disposes its meshes, materials, lights and shadow generator; New Game/Restart reloads the initial scene rather than reusing disposed objects. Transition card and browser boundary-save playthrough remain unverified. |
 | Regions | Per-region budgets enforced in CI | Missing | No measured geometry/render budgets. |
 | Regions | Three runestones trigger ending, completion and credits | Partial | Runtime calls `world.transitionToNext()` and detects final completion; current response is a status message and objective update, not the finished ending/credits sequence. |
 | Regions | Continue restores completed save | Unverified | Menu gating exists; full browser multi-region restore not demonstrated. |
