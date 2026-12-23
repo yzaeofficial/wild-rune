@@ -1,5 +1,16 @@
 # WILDRUNE v1 Status
 
+## Current implementation checkpoint (2026-12-24)
+
+- **Branch:** `feature/v1-completion`; code SHA tested by CI #472: `d00f06b453c7cd5b57a28136ac8b10e1310260f5`.
+- **CI #472 core:** passed. This includes native/WASM, strict TypeScript and browser bundle; inventory model/UI/save contracts; crafting station/recipe contract; herb gathering/respawn contract; three-region manifest/scene/lifecycle/integration; camera/player collision; terrain ground tracking; lighting and rain contracts; and unchanged 100 draw-call geometry ceiling.
+- **Inventory and crafting:** 24-slot, 20-stack inventory; add/remove/transfer; six recipes; one Veiled Grove crafting bench; station-only crafting; runestone materials are reserved from crafting; inventory is embedded in the WorldCore v2 save envelope with checksum and recovery.
+- **Gathering:** wood/stone resource nodes feed inventory; two instanced herb nodes per region yield two herbs and regrow after 45 seconds. Herb timer currently resets after a full page reload; persistent timer state remains a follow-up.
+- **Environment:** water, ruins, terrain, trees, rocks, paths, hidden discovery meshes, three lighting presets, and Ancient Reach rain are implemented. Geometry budget remains 100 draw calls per active region.
+- **Still open:** canonical application save schema v1, item tile icons, herb respawn persistence, browser screenshot/playthrough acceptance, full NPC/quest progression, final CC0 character base, complete audio tracks, ending/credits QA, P1/P2 previews, and owner phone tests.
+- **CI follow-up:** browser job for #472 is queued; character-render is skipped because the verified CC0 character base is not integrated. No preview or production deployment has been created.
+
+
 ## Inventory runtime and persistence checkpoint (2026-12-24)
 
 - **CI #467 core:** passed on exact code SHA `1dfc883e2fd7db538462738ec5132bed8d2ee6a8`. Inventory model, UI contract, WorldCore save/recovery, strict TypeScript, browser bundle, native/WASM, region lifecycle, lighting and rain contracts passed.
