@@ -289,30 +289,112 @@ def split_eye_geometry(eyes):
         result[side] = (sclera, iris)
     return result
 
-def configure_eye_materials(eye_parts, asset_root):
-    """Apply distinct ivory sclera and glossy brown iris materials per eye."""
-    eye_texture = bpy.data.images.load(find_file(asset_root, "brown_eye.png"), check_existing=True)
-    for side, (sclera, iris) in eye_parts.items():
-        sclera_material = bpy.data.materials.new(f"WILDRUNE_EYE_{side.upper()}_SCLERA_MATERIAL")
-        sclera_material.use_nodes = True
-        sclera_shader = next(node for node in sclera_material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-        sclera_shader.inputs["Base Color"].default_value = (0.78, 0.73, 0.66, 1.0)
-        sclera_shader.inputs["Roughness"].default_value = 0.28
-        if "Specular IOR Level" in sclera_shader.inputs: sclera_shader.inputs["Specular IOR Level"].default_value = 0.48
-        sclera.data.materials.clear(); sclera.data.materials.append(sclera_material)
-        for polygon in sclera.data.polygons: polygon.material_index = 0
-        iris_material = bpy.data.materials.new(f"WILDRUNE_EYE_{side.upper()}_IRIS_MATERIAL")
-        iris_material.use_nodes = True
-        nodes = iris_material.node_tree.nodes
-        texture = nodes.new("ShaderNodeTexImage"); texture.image = eye_texture
-        shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
-        shader.inputs["Roughness"].default_value = 0.18
-        if "Coat Weight" in shader.inputs: shader.inputs["Coat Weight"].default_value = 0.3
-        if "Coat Roughness" in shader.inputs: shader.inputs["Coat Roughness"].default_value = 0.12
-        if "Specular IOR Level" in shader.inputs: shader.inputs["Specular IOR Level"].default_value = 0.65
-        iris_material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
-        iris.data.materials.clear(); iris.data.materials.append(iris_material)
-        for polygon in iris.data.polygons: polygon.material_index = 0
+def parent_to_head_bone(obj, rig, head_bone_name):
+    world_matrix = obj.matrix_world.copy()
+    obj.parent = rig
+    obj.parent_type = "BONE"
+    obj.parent_bone = head_bone_name
+    obj.matrix_world = world_matrix
+
+
+def create_eye_detail_mesh(name, location, radius, depth_ratio, material, rig, head_bone_name):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=24,
+        ring_count=12,
+        radius=1.0,
+        location=location,
+    )
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = (radius, radius * depth_ratio, radius)
+    obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    parent_to_head_bone(obj, rig, head_bone_name)
+    return obj
+
+
+def eye_detail_material(name, color, roughness, specular=0.5):
+    material = bpy.data.materials.new(name)
+    material.diffuse_color = (*color, 1.0)
+    material.use_nodes = True
+    shader = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value = (*color, 1.0)
+    shader.inputs["Roughness"].default_value = roughness
+    if "Specular IOR Level" in shader.inputs:
+        shader.inputs["Specular IOR Level"].default_value = specular
+    return material
+
+
+def configure_eye_materials(eye_parts, asset_root, rig):
+    """Build visible iris/pupil/catchlight overlays in front of the fitted sclera."""
+    head_bone = next(
+        (bone.name for bone in rig.data.bones if bone.name.lower() in ("head", "head.001")),
+        None,
+    )
+    if not head_bone:
+        raise RuntimeError("The character rig has no supported head bone for eye-detail parenting.")
+
+    iris_material = eye_detail_material("WILDRUNE_EYE_IRIS_BROWN", (0.12, 0.047, 0.018), 0.3, 0.65)
+    pupil_material = eye_detail_material("WILDRUNE_EYE_PUPIL_DARK", (0.006, 0.004, 0.003), 0.18, 0.7)
+    highlight_material = eye_detail_material("WILDRUNE_EYE_CATCHLIGHT", (0.96, 0.9, 0.78), 0.12, 0.7)
+    result = {}
+    for side, (sclera, source_iris) in eye_parts.items():
+        sclera_material = eye_detail_material(
+            f"WILDRUNE_EYE_{side.upper()}_SCLERA_MATERIAL",
+            (0.78, 0.73, 0.66),
+            0.28,
+            0.48,
+        )
+        sclera.data.materials.clear()
+        sclera.data.materials.append(sclera_material)
+        for polygon in sclera.data.polygons:
+            polygon.material_index = 0
+
+        # Run #36 bounds show this source shell is almost full-eye size and
+        # sits behind the sclera. Keep it for diagnostics, but never render it.
+        source_iris.name = f"WILDRUNE_EYE_{side.upper()}_IRIS_SOURCE_DISABLED"
+        source_iris.hide_render = True
+        source_iris.hide_set(True)
+
+        bpy.context.view_layer.update()
+        points = [sclera.matrix_world @ Vector(corner) for corner in sclera.bound_box]
+        center_x = (min(point.x for point in points) + max(point.x for point in points)) * 0.5
+        center_z = (min(point.z for point in points) + max(point.z for point in points)) * 0.5
+        front_y = min(point.y for point in points) - 0.0007
+        iris_radius = 0.0058
+        iris = create_eye_detail_mesh(
+            f"WILDRUNE_EYE_{side.upper()}_IRIS",
+            (center_x, front_y, center_z),
+            iris_radius,
+            0.22,
+            iris_material,
+            rig,
+            head_bone,
+        )
+        pupil = create_eye_detail_mesh(
+            f"WILDRUNE_EYE_{side.upper()}_PUPIL",
+            (center_x, front_y - 0.0008, center_z),
+            0.00235,
+            0.24,
+            pupil_material,
+            rig,
+            head_bone,
+        )
+        highlight_direction = -1.0 if side == "right" else 1.0
+        highlight = create_eye_detail_mesh(
+            f"WILDRUNE_EYE_{side.upper()}_CATCHLIGHT",
+            (center_x + highlight_direction * 0.0017, front_y - 0.00135, center_z + 0.0021),
+            0.00095,
+            0.35,
+            highlight_material,
+            rig,
+            head_bone,
+        )
+        result[side] = (sclera, iris, pupil, highlight)
+    bpy.context.view_layer.update()
+    return result
+
 def diagnostic_materials(obj):
     details = []
     for slot in obj.material_slots:
@@ -415,7 +497,7 @@ def build_character(character_id, gender_value, asset_root, output_dir):
 
     eyes = add_asset(HumanService, asset_root, "high-poly", body, "Eyes")
     eye_objects = split_eye_geometry(eyes)
-    configure_eye_materials(eye_objects, asset_root)
+    configure_eye_materials(eye_objects, asset_root, rig)
     eyebrows = add_asset(HumanService, asset_root, "eyebrow001", body, "Eyebrows")
     eyelashes = add_asset(HumanService, asset_root, "eyelashes01", body, "Eyelashes")
     face_objects = [*eye_objects["left"], *eye_objects["right"], eyebrows, eyelashes]
