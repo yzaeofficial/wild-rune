@@ -103,6 +103,13 @@ const ui = {
   puzzleClue: required<HTMLElement>("puzzle-clue"),
   glyphRow: required<HTMLElement>("glyph-row"),
   closePuzzle: required<HTMLButtonElement>("close-puzzle-button"),
+  regionTransitionLayer: required<HTMLElement>("region-transition-layer"),
+  regionTransitionTitle: required<HTMLElement>("region-transition-title"),
+  regionTransitionCopy: required<HTMLElement>("region-transition-copy"),
+  regionTransitionContinue: required<HTMLButtonElement>("region-transition-continue"),
+  completionLayer: required<HTMLElement>("completion-layer"),
+  completionCredits: required<HTMLButtonElement>("completion-credits-button"),
+  completionMenu: required<HTMLButtonElement>("completion-menu-button"),
   message: required<HTMLElement>("status-message"),
   fps: required<HTMLElement>("fps-readout"),
   joystick: required<HTMLElement>("joystick"),
@@ -951,6 +958,7 @@ async function boot(): Promise<void> {
   try{launchDirectly=localStorage.getItem(START_AFTER_RELOAD_KEY)==="1";if(launchDirectly)localStorage.removeItem(START_AFTER_RELOAD_KEY);}catch{}
   let paused = !launchDirectly;
   let mainMenuOpen = !launchDirectly;
+  let creditsFromCompletion=false;
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
   let inventoryOpen = false;
@@ -1185,14 +1193,19 @@ async function boot(): Promise<void> {
       const transition=world.transitionToNext();
       if(transition===1){
         activateRegion(world.status.regionId);
-        showMessage("Entering "+activeRegionDefinition.name+".");
         save();
         updateHud();
-      }else if(transition===2){
-        showMessage("All three runestones are restored. Your journey is complete.");
+        ui.regionTransitionTitle.textContent=activeRegionDefinition.name;
+        ui.regionTransitionCopy.textContent=activeRegionDefinition.objectives[0]?.description??"A new region of the world awaits discovery.";
+        ui.regionTransitionLayer.hidden=false;
         setPaused(true);
+        ui.pauseLayer.hidden=true;
+      }else if(transition===2){
+        setPaused(true);
+        ui.pauseLayer.hidden=true;
         ui.objective.textContent="Journey complete";
         ui.objectiveCopy.textContent="The three regions have been restored.";
+        ui.completionLayer.hidden=false;
       }
       return;
     }
@@ -1442,8 +1455,8 @@ async function boot(): Promise<void> {
   });
   ui.menuCreditsBack.addEventListener("click",()=>{
     ui.menuCreditsLayer.hidden=true;
-    ui.mainMenu.hidden=false;
-    ui.menuCredits.focus();
+    if(creditsFromCompletion){creditsFromCompletion=false;ui.completionLayer.hidden=false;ui.completionCredits.focus();}
+    else{ui.mainMenu.hidden=false;ui.menuCredits.focus();}
   });
   ui.restart.addEventListener("click",()=>{
     world.reset();
@@ -1451,6 +1464,25 @@ async function boot(): Promise<void> {
     save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}
     window.location.reload();
+  });
+
+  ui.regionTransitionContinue.addEventListener("click",()=>{
+    ui.regionTransitionLayer.hidden=true;
+    setPaused(false);
+    updateHud();
+  });
+  ui.completionCredits.addEventListener("click",()=>{
+    creditsFromCompletion=true;
+    ui.completionLayer.hidden=true;
+    ui.menuCreditsLayer.hidden=false;
+    ui.menuCreditsBack.focus();
+  });
+  ui.completionMenu.addEventListener("click",()=>{
+    ui.completionLayer.hidden=true;
+    mainMenuOpen=true;
+    ui.mainMenu.hidden=false;
+    setPaused(true);
+    ui.menuNewGame.focus();
   });
 
   ui.closePuzzle.addEventListener("click",()=>{
