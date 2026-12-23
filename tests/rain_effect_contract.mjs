@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+assert.ok(runtime.includes('activeRegionDefinition.id!=="ancient-reach"'),"rain is restricted to the third region");
+assert.ok(runtime.includes("function isLowMemoryDevice()"),"low-memory detection exists");
+assert.ok(runtime.includes("deviceMemory<=2"),"low-memory devices are excluded by reported device RAM");
+assert.ok(runtime.includes("memory.jsHeapSizeLimit<384*1024*1024"),"small JS heaps are excluded");
+assert.ok(runtime.includes("|| reducedMotion"),"reduced-motion preference disables rain");
+assert.ok(runtime.includes("for(let i=0;i<28;i++)"),"rain uses a bounded lightweight instance set");
+assert.ok(runtime.includes('rainSource.createInstance("ancient reach rain "+i)'),"rain uses instancing");
+assert.ok(runtime.includes("function clearRainEffect()"),"rain instances and material are disposed on region changes");
+assert.ok(runtime.includes("syncRainEffect();"),"rain is synchronized on every region activation");
+assert.ok(runtime.includes("updateRainEffect(dt)"),"rain moves during active gameplay");
+console.log("WILDRUNE rain effect contract passed.");

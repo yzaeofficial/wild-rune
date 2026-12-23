@@ -1180,6 +1180,60 @@ async function boot(): Promise<void> {
     handle.setRouteOpen(status.runestoneRestored);
   }
 
+  let rainSource:Mesh|null=null;
+  let rainMaterial:StandardMaterial|null=null;
+  let rainDrops:Mesh[]=[];
+  function isLowMemoryDevice():boolean {
+    const deviceMemory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
+    const memory=(performance as Performance & {memory?:{jsHeapSizeLimit?:number}}).memory;
+    return (typeof deviceMemory==="number" && deviceMemory<=2) ||
+      (typeof memory?.jsHeapSizeLimit==="number" && memory.jsHeapSizeLimit<384*1024*1024);
+  }
+  function clearRainEffect():void {
+    rainDrops.forEach(drop=>drop.dispose());
+    rainDrops=[];
+    rainSource?.dispose();
+    rainSource=null;
+    rainMaterial?.dispose();
+    rainMaterial=null;
+  }
+  function syncRainEffect():void {
+    clearRainEffect();
+    if(activeRegionDefinition.id!=="ancient-reach" || isLowMemoryDevice() || reducedMotion)return;
+    rainMaterial=new StandardMaterial("ancient reach rain material",scene);
+    rainMaterial.diffuseColor=new Color3(0.36,0.52,0.66);
+    rainMaterial.emissiveColor=new Color3(0.18,0.30,0.42);
+    rainMaterial.disableLighting=true;
+    rainMaterial.alpha=0.62;
+    rainSource=MeshBuilder.CreateBox("ancient reach rain source",{width:0.018,height:0.58,depth:0.018},scene);
+    rainSource.material=rainMaterial;
+    rainSource.position.y=-100;
+    rainSource.isPickable=false;
+    for(let i=0;i<28;i++){
+      const drop=rainSource.createInstance("ancient reach rain "+i);
+      drop.isPickable=false;
+      drop.rotation.z=-0.08;
+      drop.position.set(
+        player.position.x+Math.sin(i*12.9898)*8,
+        player.position.y+1.5+(i%8)*0.85,
+        player.position.z+Math.cos(i*7.233)*8
+      );
+      rainDrops.push(drop);
+    }
+  }
+  function updateRainEffect(deltaSeconds:number):void {
+    if(rainDrops.length===0)return;
+    const x=player.position.x,z=player.position.z;
+    const floorY=terrainHeight(x,z);
+    for(let i=0;i<rainDrops.length;i++){
+      const drop=rainDrops[i];
+      drop.position.x=x+Math.sin(i*12.9898)*8;
+      drop.position.z=z+Math.cos(i*7.233)*8;
+      drop.position.y-=13.5*deltaSeconds;
+      if(drop.position.y<floorY+0.35)drop.position.y=player.position.y+8+(i%5)*0.3;
+    }
+  }
+
   function activateRegion(regionId:typeof ACTIVE_REGION.id):void {
     activeRegionDefinition=REGION_BY_ID[regionId];
     if(regionId==="veiled-grove"){
@@ -1194,6 +1248,7 @@ async function boot(): Promise<void> {
     }
     const state=world.status;
     player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
+    syncRainEffect();
   }
 
   activateRegion(world.status.regionId);
@@ -1781,7 +1836,7 @@ async function boot(): Promise<void> {
     const now=performance.now();
     const dt=previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
     previousTime=now;
-    if(!paused && dt>0)updateLightingCycle(dt);
+    if(!paused && dt>0){updateLightingCycle(dt);updateRainEffect(dt);}
     if(!paused && !inventoryOpen && !puzzlePanelOpen && dt>0){
       const forward=new Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
       const right=new Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
