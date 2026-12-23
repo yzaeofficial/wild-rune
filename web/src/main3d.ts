@@ -48,6 +48,7 @@ const LEGACY_SAVE_KEY = "wildrune.grove.save.v1";
 const START_AFTER_RELOAD_KEY = "wildrune.start-after-reload.v1";
 const SETTINGS_KEY = "wildrune.settings.v1";
 const CHARACTER_KEY = "wildrune.character.v1";
+const HERB_RESPAWN_KEY = "wildrune.herb-respawn.v1";
 const canvas = required<HTMLCanvasElement>("game-canvas");
 
 const ui = {
@@ -1156,6 +1157,22 @@ async function boot(): Promise<void> {
   let selectedInventorySlot:number|null=null;
   let nearCraftingStation=false;
   const herbRespawnAt=new Map<number,number>();
+  const herbRespawnDurations=new Map<number,number>(Object.values(REGION_BY_ID).flatMap(region=>region.herbNodes.map(node=>[node.targetId,node.respawnSeconds*1000] as const)));
+  try{
+    const savedHerbTimers=JSON.parse(localStorage.getItem(HERB_RESPAWN_KEY)??"[]") as unknown;
+    if(Array.isArray(savedHerbTimers)){
+      const now=Date.now();
+      for(const entry of savedHerbTimers){
+        if(!Array.isArray(entry)||entry.length!==2)continue;
+        const [targetId,deadline]=entry;
+        const duration=typeof targetId==="number"?herbRespawnDurations.get(targetId):undefined;
+        if(duration&&typeof deadline==="number"&&Number.isFinite(deadline)&&deadline>now&&deadline<=now+duration)
+          herbRespawnAt.set(targetId,deadline);
+      }
+    }
+  }catch{
+    try{localStorage.removeItem(HERB_RESPAWN_KEY);}catch{}
+  }
   let jumpVelocity = 0;
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
@@ -1184,6 +1201,7 @@ async function boot(): Promise<void> {
     try {
       const snapshot=world.exportState();
       saveWorld(localStorage,snapshot,inventory.toJSON());
+      try{localStorage.setItem(HERB_RESPAWN_KEY,JSON.stringify(Array.from(herbRespawnAt.entries())));}catch{}
       lastSavedX=world.status.x;
       lastSavedZ=world.status.z;
       autosaveElapsed=0;
@@ -1205,6 +1223,7 @@ async function boot(): Promise<void> {
     try {
       localStorage.removeItem(WORLD_SAVE_KEY);
       localStorage.removeItem(WORLD_SAVE_BACKUP_KEY);
+      localStorage.removeItem(HERB_RESPAWN_KEY);
       hasValidSave=false;
       ui.menuContinue.disabled=true;
       return true;
@@ -1256,7 +1275,7 @@ async function boot(): Promise<void> {
       :regionSceneManager.current?.herbMeshes.get(targetId);
   }
   function syncHerbMeshes():void {
-    const now=performance.now();
+    const now=Date.now();
     for(const node of activeRegionDefinition.herbNodes){
       herbMesh(node.targetId)?.setEnabled(now>=(herbRespawnAt.get(node.targetId)??0));
     }
@@ -1345,6 +1364,7 @@ async function boot(): Promise<void> {
     }
     const state=world.status;
     player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
+    syncHerbMeshes();
     syncRainEffect();
   }
 
@@ -1494,7 +1514,7 @@ async function boot(): Promise<void> {
     }
     const herbNode=activeRegionDefinition.herbNodes.find(node=>node.targetId===activeTarget);
     if(herbNode){
-      const now=performance.now();
+      const now=Date.now();
       if(now<(herbRespawnAt.get(herbNode.targetId)??0)){showMessage("This plant is still regrowing.");return;}
       const pending=Inventory.fromJSON(inventory.toJSON());
       if(!pending||pending.add("herb",herbNode.yield)>0){showMessage("Your pack is full. Make room before gathering more.");return;}
@@ -1867,6 +1887,7 @@ async function boot(): Promise<void> {
   ui.menuNewGame.addEventListener("click",()=>{
     world.reset();
     inventory=new Inventory();
+    herbRespawnAt.clear();
     puzzlePanelOpen=false;
     const persisted=save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}

@@ -8,6 +8,12 @@ assert.equal((regions.match(/respawnSeconds:45/g)??[]).length,6,"all six herb no
 assert.ok(scene.includes("readonly herbMeshes: Map<number, Mesh | InstancedMesh>"),"region scene exposes herb instances");
 assert.ok(scene.includes("herbSource.createInstance"),"region herb nodes use instancing");
 assert.ok(runtime.includes("const herbRespawnAt=new Map<number,number>()"),"herb respawn times are tracked");
+assert.ok(runtime.includes('const HERB_RESPAWN_KEY = "wildrune.herb-respawn.v1"'),"herb timers use a separate versioned storage key");
+assert.ok(runtime.includes("localStorage.setItem(HERB_RESPAWN_KEY,JSON.stringify(Array.from(herbRespawnAt.entries())))"),"herb timers persist with successful saves");
+assert.ok(runtime.includes('const savedHerbTimers=JSON.parse(localStorage.getItem(HERB_RESPAWN_KEY)??"[]")'),"herb timers restore on reload");
+assert.ok(runtime.includes("deadline<=now+duration"),"invalid or stale timer values are rejected");
+assert.ok(runtime.includes("localStorage.removeItem(HERB_RESPAWN_KEY)"),"clearing the save removes herb timers");
+assert.ok(runtime.includes("herbRespawnAt.clear()"),"starting a new game clears old herb timers");
 assert.ok(runtime.includes('pending.add("herb",herbNode.yield)'),"herb gathering adds items transactionally");
 assert.ok(runtime.includes("now+herbNode.respawnSeconds*1000"),"herbs receive a respawn deadline");
 assert.ok(runtime.includes("now>=(herbRespawnAt.get(node.targetId)??0)"),"herbs become interactable after regrowth");
