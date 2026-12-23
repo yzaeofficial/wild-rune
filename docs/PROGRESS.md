@@ -2,15 +2,15 @@
 
 Updated: 2026-12-23
 Branch: `feature/v1-completion`
-Current HEAD before this change: `97352addc9ff3b97f66a25b2a610384182422b46`
+Current HEAD before this update: `647948efadbbea372073deb0cebd367a6f341b15`
 Current milestone: **M1**
-Next item: **Connect WorldCore v2 to the browser runtime.** First restore the single-active-region manager source and its CI lifecycle/budget test; the prior CI run exposed that the files were absent from the effective tree. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
+Next item: **Integrate the WorldCore v2 adapter, region scene manager and versioned save/backup layer into the Babylon runtime.** Preserve legacy v1 save data through an explicit migration path; do not overwrite or delete it until migrated data imports successfully. Character contact sheets from run #36 remain rejected pending a new evidence-based fix.
 
 Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverified includes owner-only approvals and physical-device evidence.
 
 ## Evidence checkpoint
 
-- CI #378 tested `97352addc9ff3b97f66a25b2a610384182422b46`: native build, CTest, contracts, Emscripten, strict TypeScript, browser bundle and WASM smoke passed. It failed at the intentional authored-character gate because both final GLBs are absent. The manager lifecycle test was not executed because its source and workflow step were absent from the checked-out tree. [Run #378](https://github.com/yzaeofficial/wild-rune/actions/runs/51214292873).
+- CI #379 exposed a JavaScript syntax issue in the new region-manager test: a TypeScript type annotation was present in an `.mjs` file. The test was corrected to plain JavaScript. Run #383 tests the corrected region manager, WorldRuntime adapter and save-storage tests; status was pending at ledger update. Earlier run #378 passed the baseline native/WASM/TS/bundle checks and stopped at the expected missing-character gate. [Run #379](https://github.com/yzaeofficial/wild-rune/actions/runs/51218061440) · [Run #383](https://github.com/yzaeofficial/wild-rune/actions/runs/51218479211).
 - Character pipeline evidence and face-cycle state are documented in `docs/STATUS.md`. Previous completed visual artifact is run #31, not final approval. Current second face-cycle render status must be checked from the character workflow before claiming new evidence.
 - `docs/ACCEPTANCE.md` remains the detailed acceptance ledger. This file is the session-by-session operational source of truth.
 
@@ -50,13 +50,13 @@ Status meanings: **Done**, **Partial**, **Missing**, or **Unverified**. Unverifi
 | Regions | Veiled Grove objectives/discoveries/restoration/exit/boundary save | Missing | Browser-region completion and headless browser playthrough absent. |
 | Regions | Forgotten Hollow full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
 | Regions | Ancient Reach full browser region | Missing | Region definition exists; runtime scene and gameplay integration incomplete. |
-| Regions | Region scene builder and disposal contract | Done | CI #378 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region lifecycle and geometry budget test | Partial | Test source existed but its manager import and workflow step were missing from the effective tree in run #378. This commit restores both; awaiting CI evidence. |
+| Regions | Region scene builder and disposal contract | Done | CI #378 `node tests/region_scene_contract.mjs` succeeded; `web/src/regionScene.ts`, `tests/region_scene_contract.mjs`. |\n| Regions | Single-active-region lifecycle and geometry budget test | Partial | `web/src/regionSceneManager.ts` and `tests/region_scene_manager.mjs` now exist, with CI step in `.github/workflows/wasm-ci.yml`. CI #379 found and exposed a TypeScript annotation in the JS test; fixed in commit `8674ea0`; CI #383 pending. |\n| Regions | WorldCore v2 browser adapter | Partial | `web/src/worldRuntime.ts` wraps region state, target queries, interactions, puzzles, transitions and 45-word save import/export. `tests/world_runtime_contract.mjs` and CI step added; awaiting run #383. Not yet integrated into `main3d.ts`. |
 | Regions | Runtime region switching, unload-before-load, cards and boundary saves | Missing | Standalone lifecycle manager only; `web/src/main3d.ts` still uses legacy Grove-only `_wr_*` API. No browser region transition integration. |
 | Regions | Per-region budgets enforced in CI | Missing | No measured geometry/render budgets. |
 | Regions | Three runestones trigger ending, completion and credits | Missing | Core has completion state; browser ending sequence/UI absent. |
 | Regions | Continue restores completed save | Unverified | Menu gating exists; full browser multi-region restore not demonstrated. |
 | Saves | Existing local validation/autosave foundations | Partial | `web/src/main3d.ts`, `engine/src/core.cpp`; not full schema. |
-| Saves | Versioned full schema, migrations, checksums, backup | Missing | No complete browser schema/backup implementation; avoid destructive format change. |
+| Saves | Versioned browser world-save envelope, checksum and last-known-good backup | Partial | `web/src/worldSave.ts` adds schema v2, FNV-1a integrity check, backup-before-primary replacement and backup recovery; `tests/world_save_contract.mjs` covers corruption and interrupted write. Awaiting CI #383. Not yet connected to runtime; legacy v1 migration not implemented. |
 | Saves | Persist appearance, regions, objectives, discoveries, current region/position | Missing | WASM core state is not yet fully integrated with browser localStorage. |
 | Saves | Corruption cases and backup recovery | Missing | Truncated/checksum/future-version/missing-field recovery tests absent. |
 | Saves | Mid-write failure keeps last complete save | Missing | Failure injection absent. |
@@ -133,4 +133,4 @@ No new dependency, paid service, save-format migration or architecture change is
 - Re-inspected `docs/ACCEPTANCE.md`, `docs/STATUS.md`, `package.json`, `.github/workflows/wasm-ci.yml`, current branch and recent Actions runs.
 - Confirmed branch HEAD `97352addc9ff3b97f66a25b2a610384182422b46`.
 - Confirmed run #373 tests that exact SHA. All automated steps through WASM smoke passed; the intentional character asset gate failed because both final GLBs are absent.
-- Reconciled CI #378: automated steps through WASM smoke passed; the intentional authored-character gate failed because the final GLBs are absent. The manager lifecycle test was not run because its source and CI step were absent from the effective tree.\n- This commit restores `web/src/regionSceneManager.ts`, the lifecycle/geometry budget test and its CI step using the actual current tree as the base.\n- Next: verify that test in CI, then connect WorldCore v2 to `main3d.ts`. Character sheets are not approval-ready.
+- Reconciled CI #378: automated steps through WASM smoke passed; the intentional authored-character gate failed because the final GLBs are absent. The manager lifecycle test was not run because its source and CI step were absent from the effective tree.\n- Restored `web/src/regionSceneManager.ts`, the lifecycle/geometry budget test and CI step using the actual current tree as the base. Run #379 caught a TS annotation in an `.mjs` test; removed it.\n- Added `web/src/worldRuntime.ts` typed adapter and contract test for v2 region state, interaction, transition, and memory-safe save import/export.\n- Added `web/src/worldSave.ts` schema-v2 local storage envelope, checksum validation, backup recovery and interrupted-write preservation; added a contract test. The adapter and storage layer are not integrated into the live game yet.\n- Latest branch CI run #383 is pending.\n- Next: integrate adapter, manager and storage with the live Babylon runtime, preserving the old Grove save through a non-destructive migration. Character sheets are not approval-ready.
