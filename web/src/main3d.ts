@@ -72,6 +72,7 @@ const ui = {
   menuCameraSensitivity: required<HTMLButtonElement>("menu-camera-sensitivity-button"),
   menuKeyboardLayout: required<HTMLButtonElement>("menu-keyboard-layout-button"),
   menuDebugOverlay: required<HTMLButtonElement>("menu-debug-overlay-button"),
+  menuLightingCycle: required<HTMLButtonElement>("menu-lighting-cycle-button"),
   debugOverlay: required<HTMLButtonElement>("debug-overlay-button"),
   performanceOverlay: required<HTMLElement>("performance-overlay"),
   performanceFps: required<HTMLElement>("performance-fps"),
@@ -221,6 +222,9 @@ async function boot(): Promise<void> {
   type GraphicsQuality = "low" | "balanced" | "high";
   const graphicsQualities: GraphicsQuality[] = ["low", "balanced", "high"];
   let graphicsQuality: GraphicsQuality = "balanced";
+  let lightingCycleEnabled = true;
+  let lightingElapsed = 0;
+  let activeLightingPreset = -1;
   let audioEnabled = true;
   let textSize: "standard" | "large" = "standard";
   let highContrast = false;
@@ -234,7 +238,7 @@ async function boot(): Promise<void> {
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;reducedMotion?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown;debugOverlay?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;reducedMotion?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown;debugOverlay?:unknown;lightingCycle?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
@@ -246,6 +250,7 @@ async function boot(): Promise<void> {
       if (parsed.version === 1 && cameraSensitivityLevels.includes(parsed.cameraSensitivity as CameraSensitivity)) cameraSensitivity = parsed.cameraSensitivity as CameraSensitivity;
       if (parsed.version === 1 && keyboardLayouts.includes(parsed.keyboardLayout as KeyboardLayout)) keyboardLayout = parsed.keyboardLayout as KeyboardLayout;
       if (parsed.version === 1 && typeof parsed.debugOverlay === "boolean") debugOverlayEnabled = parsed.debugOverlay;
+      if (parsed.version === 1 && typeof parsed.lightingCycle === "boolean") lightingCycleEnabled = parsed.lightingCycle;
     }
   } catch {
     // Settings are optional; use the balanced default when storage is unavailable.
@@ -258,7 +263,7 @@ async function boot(): Promise<void> {
   function persistSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, reducedMotion, cameraSensitivity, keyboardLayout, debugOverlay: debugOverlayEnabled
+        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, reducedMotion, cameraSensitivity, keyboardLayout, debugOverlay: debugOverlayEnabled, lightingCycle: lightingCycleEnabled
       }));
     } catch {
       // Settings still apply for the current session.
@@ -439,6 +444,43 @@ async function boot(): Promise<void> {
   }
 
   document.addEventListener("pointerdown", startAmbientAudio, {once:true, capture:true});
+
+  const lightingPresets = [
+    {name:"Dawn",clear:new Color4(0.19,0.22,0.27,1),fog:new Color3(0.28,0.31,0.34),fogDensity:0.0085,ambient:0.62,sun:0.72,sunColor:new Color3(0.78,0.76,0.84),ground:new Color3(0.16,0.18,0.20)},
+    {name:"Daylight",clear:new Color4(0.12,0.18,0.15,1),fog:new Color3(0.17,0.23,0.19),fogDensity:0.0105,ambient:0.76,sun:1.2,sunColor:new Color3(1,0.88,0.72),ground:new Color3(0.15,0.20,0.15)},
+    {name:"Dusk",clear:new Color4(0.22,0.15,0.16,1),fog:new Color3(0.31,0.20,0.18),fogDensity:0.012,ambient:0.54,sun:0.82,sunColor:new Color3(0.92,0.57,0.39),ground:new Color3(0.19,0.14,0.13)}
+  ] as const;
+  const LIGHTING_PRESET_DURATION_MS=120_000;
+  function applyLightingPreset(index:number):void {
+    const preset=lightingPresets[index];
+    if(!preset)return;
+    activeLightingPreset=index;
+    scene.clearColor.copyFrom(preset.clear);
+    scene.fogColor.copyFrom(preset.fog);
+    scene.fogDensity=preset.fogDensity;
+    hemi.intensity=preset.ambient;
+    hemi.groundColor.copyFrom(preset.ground);
+    sun.intensity=preset.sun;
+    sun.diffuse.copyFrom(preset.sunColor);
+    sun.specular.copyFrom(preset.sunColor);
+  }
+  function updateLightingCycle(deltaSeconds:number):void {
+    if(lightingCycleEnabled)lightingElapsed+=deltaSeconds*1000;
+    const index=lightingCycleEnabled
+      ?Math.floor(lightingElapsed/LIGHTING_PRESET_DURATION_MS)%lightingPresets.length
+      :Math.max(0,activeLightingPreset);
+    if(index!==activeLightingPreset)applyLightingPreset(index);
+    const label="Lighting cycle: "+(lightingCycleEnabled?"On":"Off");
+    ui.menuLightingCycle.textContent=label;
+    ui.menuLightingCycle.setAttribute("aria-pressed",String(lightingCycleEnabled));
+  }
+  function toggleLightingCycle():void {
+    lightingCycleEnabled=!lightingCycleEnabled;
+    if(!lightingCycleEnabled && activeLightingPreset<0)applyLightingPreset(0);
+    updateLightingCycle(0);
+    persistSettings();
+  }
+  applyLightingPreset(1);
 
   function applyGraphicsQuality(): void {
     const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
@@ -1548,6 +1590,7 @@ async function boot(): Promise<void> {
   ui.keyboardLayout.addEventListener("click",cycleKeyboardLayout);
   ui.menuKeyboardLayout.addEventListener("click",cycleKeyboardLayout);
   ui.menuDebugOverlay.addEventListener("click",toggleDebugOverlay);
+  ui.menuLightingCycle.addEventListener("click",toggleLightingCycle);
   ui.debugOverlay.addEventListener("click",toggleDebugOverlay);
   ui.menuGraphics.addEventListener("click",()=>{
     ui.graphics.click();
@@ -1737,6 +1780,7 @@ async function boot(): Promise<void> {
     const now=performance.now();
     const dt=previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
     previousTime=now;
+    if(!paused && dt>0)updateLightingCycle(dt);
     if(!paused && !inventoryOpen && !puzzlePanelOpen && dt>0){
       const forward=new Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
       const right=new Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));

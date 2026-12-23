@@ -72,6 +72,9 @@ jobs:
       - name: Verify optional performance diagnostics overlay
         run: node tests/performance_overlay_contract.mjs
 
+      - name: Verify slow three-preset lighting cycle and settings toggle
+        run: node tests/lighting_cycle_contract.mjs
+
       - name: Verify real loading stages
         run: node tests/loading_contract.mjs
 
