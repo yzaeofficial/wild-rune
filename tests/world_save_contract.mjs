@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {loadWorld,saveWorld,WORLD_SAVE_KEY,WORLD_SAVE_BACKUP_KEY} from "../web/src/worldSave";
 class MemoryStorage {
- values=new Map<string,string>();
+ values=new Map();
  failNextPrimaryWrite=false;
- getItem(key:string){return this.values.get(key)??null;}
- setItem(key:string,value:string){if(key===WORLD_SAVE_KEY&&this.failNextPrimaryWrite){this.failNextPrimaryWrite=false;throw new Error("simulated quota/write failure");}this.values.set(key,value);}
+ getItem(key){return this.values.get(key)??null;}
+ setItem(key,value){if(key===WORLD_SAVE_KEY&&this.failNextPrimaryWrite){this.failNextPrimaryWrite=false;throw new Error("simulated quota/write failure");}this.values.set(key,value);}
 }
 const storage=new MemoryStorage();
 const first={words:Float32Array.from({length:45},(_,i)=>i)};
