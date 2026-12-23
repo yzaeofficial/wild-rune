@@ -11,5 +11,5 @@ assert.ok(runtime.includes('LIGHTING_PRESET_DURATION_MS=120_000'),"lighting chan
 for(const name of ["Dawn","Daylight","Dusk"]) assert.ok(runtime.includes('name:"'+name+'"'),"lighting preset exists: "+name);
 for(const field of ["scene.clearColor.copyFrom(preset.clear)","scene.fogColor.copyFrom(preset.fog)","hemi.intensity=preset.ambient","sun.intensity=preset.sun"])
   assert.ok(runtime.includes(field),"lighting preset applies "+field);
-assert.ok(runtime.includes("if(!paused && dt>0)updateLightingCycle(dt)"),"lighting clock pauses with gameplay");
+assert.ok(runtime.includes("if(!paused && dt>0){updateLightingCycle(dt);updateRainEffect(dt);}"),"lighting and weather clocks pause with gameplay");
 console.log("WILDRUNE lighting cycle contract passed.");
