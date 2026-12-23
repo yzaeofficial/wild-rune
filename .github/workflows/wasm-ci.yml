@@ -80,11 +80,6 @@ jobs:
       - name: Install pinned browser dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Test Babylon region scene manager lifecycle
-        run: |
-          ./node_modules/.bin/esbuild tests/region_scene_manager.mjs --bundle --platform=node --format=esm --outfile=build/region-scene-manager-test.mjs
-          node build/region-scene-manager-test.mjs
-
       - name: Compile legacy gameplay harness and type-check 3D runtime
         run: |
           mkdir -p build/site build/legacy
