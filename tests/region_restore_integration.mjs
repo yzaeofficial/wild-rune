@@ -19,6 +19,8 @@ function walkTo(targetId){
 }
 function syncScene(){
  const state=world.status,handle=manager.activate(state.regionId);
+ assert.equal(handle.waterSurface.metadata.waterKind,handle.region.water.kind,state.regionId+" water surface is created from its region definition");
+ assert.equal(handle.waterSurface.isPickable,false,state.regionId+" water surface does not intercept gameplay targets");
  handle.region.resourceNodes.forEach((node,index)=>handle.resourceMeshes.get(node.targetId)?.setEnabled((state.collectedMask&(1<<index))===0));
  handle.region.discoveries.forEach((node,index)=>handle.discoveryMeshes.get(node.targetId)?.setEnabled((state.discoveryMask&(1<<index))===0));
  handle.setRestored(state.runestoneRestored);handle.setRouteOpen(state.runestoneRestored);return handle;

@@ -29,6 +29,12 @@ export interface RegionDefinition {
     };
     readonly pathPoints: readonly Vec2[];
   };
+  readonly water: {
+    readonly kind: "pond" | "river";
+    readonly position: Vec2;
+    readonly width: number;
+    readonly depth: number;
+  };
   readonly vegetation: {
     readonly species: readonly string[];
     readonly treeSpots: readonly Vec2[];
@@ -150,17 +156,18 @@ export const REGION_DEFINITIONS = [
         {x:2,z:0.2},{x:4.5,z:-0.5},{x:6.2,z:-1.7},{x:8,z:-3}
       ]
     },
+    water:{kind:"pond",position:{x:-8.5,z:-3.5},width:3.8,depth:3.2},
     vegetation: {
       species: ["birch canopy", "fern", "moss", "restoration sprout"],
       treeSpots: [
-        {x:-10,z:-8},{x:-8,z:-3},{x:-10,z:1},{x:-7,z:10},{x:-4,z:9},
+        {x:-10,z:-8},{x:-10,z:1},{x:-7,z:10},{x:-4,z:9},
         {x:-1,z:10},{x:2,z:9},{x:5,z:9},{x:9,z:8},{x:10,z:4},
         {x:9,z:1},{x:10,z:-7},{x:6,z:-9},{x:2,z:-8},{x:-3,z:-7},
         {x:-9,z:-10},{x:-5,z:-2},{x:7,z:5},{x:-1,z:5},{x:3,z:6},
         {x:-10,z:6},{x:10,z:-10},{x:5,z:-5},{x:-6,z:1},{x:0,z:-10},{x:8,z:-5}
       ],
       rockOutcrops: [
-        {x:-6,z:3},{x:-2,z:7},{x:2,z:7},{x:6,z:3},{x:-9,z:-5},
+        {x:-6,z:3},{x:-2,z:7},{x:2,z:7},{x:6,z:3},
         {x:8,z:6},{x:4,z:-8},{x:-5,z:-9},{x:9,z:-2}
       ],
       density: {canopy: 26, groundCover: 48}
@@ -255,10 +262,11 @@ export const REGION_DEFINITIONS = [
       },
       pathPoints:[{x:-8,z:8},{x:-5,z:6},{x:-2,z:4},{x:1,z:2},{x:4,z:1},{x:7,z:-3},{x:9,z:-8}]
     },
+    water:{kind:"pond",position:{x:-8.5,z:-5.5},width:3.6,depth:3.8},
     vegetation:{
       species:["glow moss","pale cave fern","fungal lantern","hanging root"],
       treeSpots:[{x:-10,z:-9},{x:-8,z:-2},{x:-9,z:5},{x:-5,z:10},{x:1,z:10},{x:6,z:9},{x:10,z:4},{x:10,z:-5},{x:5,z:-10},{x:0,z:-10}],
-      rockOutcrops:[{x:-6,z:2},{x:-2,z:7},{x:2,z:8},{x:6,z:4},{x:8,z:-1},{x:-8,z:-5},{x:1,z:-6},{x:-4,z:-9}],
+      rockOutcrops:[{x:-6,z:2},{x:-2,z:7},{x:2,z:8},{x:6,z:4},{x:8,z:-1},{x:1,z:-6},{x:-4,z:-9}],
       density:{canopy:10,groundCover:60}
     },
     lighting:{
@@ -329,6 +337,7 @@ export const REGION_DEFINITIONS = [
       },
       pathPoints:[{x:-9,z:9},{x:-6,z:6},{x:-3,z:4},{x:0,z:2},{x:3,z:0},{x:6,z:-3},{x:10,z:-9}]
     },
+    water:{kind:"river",position:{x:-10.5,z:-1},width:2.4,depth:9.5},
     vegetation:{
       species:["wind grass","pale heather","weathered cypress","sun fern"],
       treeSpots:[{x:-11,z:-10},{x:-8,z:-4},{x:-10,z:4},{x:-5,z:11},{x:1,z:11},{x:6,z:9},{x:11,z:4},{x:11,z:-5},{x:4,z:-11},{x:-2,z:-11}],
@@ -403,6 +412,14 @@ export function validateRegionDefinitions(
           Math.abs(point.x) > halfWidth || Math.abs(point.z) > halfDepth) {
         throw new Error(region.id + " " + label + " point is outside its terrain bounds.");
       }
+    }
+    if ((region.water.kind !== "pond" && region.water.kind !== "river") ||
+        !Number.isFinite(region.water.position.x) || !Number.isFinite(region.water.position.z) ||
+        !Number.isFinite(region.water.width) || !Number.isFinite(region.water.depth) ||
+        region.water.width <= 0 || region.water.depth <= 0 ||
+        Math.abs(region.water.position.x) + region.water.width / 2 > halfWidth ||
+        Math.abs(region.water.position.z) + region.water.depth / 2 > halfDepth) {
+      throw new Error(region.id + " has invalid or out-of-bounds water geometry.");
     }
     if (region.resourceNodes.length < 3 || region.puzzles.length < 1 ||
         region.objectives.length < 3 || region.discoveries.length < 2 ||

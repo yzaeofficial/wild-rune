@@ -17,6 +17,7 @@ export interface RegionSceneHandle {
   readonly region: RegionDefinition;
   readonly root: TransformNode;
   readonly resourceMeshes: Map<number, Mesh>;
+  readonly waterSurface: Mesh;
   readonly puzzleMesh: Mesh;
   readonly runestone: Mesh;
   readonly discoveryMeshes: Map<number, Mesh>;
@@ -96,6 +97,29 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   VertexData.ComputeNormals(positions,indices,normals);
   ground.setVerticesData(VertexBuffer.NormalKind,normals);
   ground.material=groundMaterial;
+
+  const waterColor = profile === "karst-basin"
+    ? new Color3(0.08,0.25,0.39)
+    : profile === "highland-ruins"
+      ? new Color3(0.21,0.36,0.44)
+      : new Color3(0.10,0.32,0.28);
+  const waterMaterial = makeMaterial("water",waterColor,waterColor.scale(0.08),0.76);
+  waterMaterial.specularColor = new Color3(0.48,0.65,0.72);
+  waterMaterial.backFaceCulling = false;
+  const waterSurface = attach(MeshBuilder.CreateGround(region.id+"-water-surface",{
+    width:region.water.width,height:region.water.depth,subdivisions:1
+  },scene));
+  const waterHalfWidth=region.water.width/2,waterHalfDepth=region.water.depth/2;
+  const waterLevel=Math.max(
+    terrainHeight(region.water.position.x-waterHalfWidth,region.water.position.z-waterHalfDepth),
+    terrainHeight(region.water.position.x+waterHalfWidth,region.water.position.z-waterHalfDepth),
+    terrainHeight(region.water.position.x-waterHalfWidth,region.water.position.z+waterHalfDepth),
+    terrainHeight(region.water.position.x+waterHalfWidth,region.water.position.z+waterHalfDepth)
+  )+0.035;
+  waterSurface.position.set(region.water.position.x,waterLevel,region.water.position.z);
+  waterSurface.material=waterMaterial;
+  waterSurface.isPickable=false;
+  waterSurface.metadata={kind:"water",waterKind:region.water.kind,regionId:region.id};
 
   const pathPoints=region.terrain.pathPoints.map(point=>new Vector3(point.x,terrainHeight(point.x,point.z)+0.035,point.z));
   if(pathPoints.length>=2){
@@ -207,7 +231,7 @@ export function createRegionScene(scene: Scene, region: RegionDefinition): Regio
   exitMarker.material=glowMaterial; exitMarker.setEnabled(false);
 
   return {
-    region,root,resourceMeshes,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
+    region,root,resourceMeshes,waterSurface,puzzleMesh,runestone,discoveryMeshes,spiritMeshes,exitMarker,ambience:region.ambience,terrainHeight,
     setRouteOpen(open:boolean){exitMarker.setEnabled(open);},
     setRestored(restored:boolean){sprouts.forEach(mesh=>mesh.setEnabled(restored));fireflies.forEach(mesh=>mesh.setEnabled(restored));},
     dispose(){root.dispose(false,false);materials.forEach(material=>material.dispose());}
