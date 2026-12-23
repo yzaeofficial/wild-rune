@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const html=readFileSync("web/index.html","utf8");
+const runtime=readFileSync("web/src/main3d.ts","utf8");
+const inventory=readFileSync("web/src/inventory.ts","utf8");
+assert.ok(runtime.includes('const craftingStationPosition={x:-7,z:2}'),"one Grove crafting station is placed");
+assert.ok(runtime.includes('craftingStationMesh.metadata={kind:"crafting-station"'),"station is tagged");
+assert.ok(runtime.includes("nearCraftingStation?-2"),"station has a dedicated interaction target");
+assert.ok(runtime.includes("function openCrafting():void")&&runtime.includes("function renderCrafting():void"),"crafting panel is functional");
+for(const id of ["crafting-recipes","crafting-back-button"])assert.ok(html.includes('id="'+id+'"'),"crafting control exists: "+id);
+assert.ok(runtime.includes("RECIPES.forEach(recipe=>"),"recipe definitions render in the panel");
+assert.ok(runtime.includes("inventory.craft(recipe.id,true,reserved)"),"crafting consumes only unreserved materials");
+assert.ok(inventory.includes("reservedMaterials:Readonly<Partial<Record<MaterialItemId,number>>>={}"),"crafting accepts reserved material counts");
+assert.ok(inventory.includes("trial.count(itemId)-reserved<quantity"),"crafting cannot spend supplies reserved for the active runestone");
+console.log("WILDRUNE crafting station contract passed.");

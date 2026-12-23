@@ -104,7 +104,10 @@ jobs:
         run: node tests/inventory_ui_contract.mjs
 
       - name: Verify station-gated crafting UI and reserved quest supplies
-        run: node tests/inventory_ui_contract.mjs
+        run: node tests/crafting_station_contract.mjs
+
+      - name: Verify herb gathering and respawn behavior
+        run: node tests/herb_gathering_contract.mjs
 
       - name: Test single-active-region lifecycle and geometry budgets
         run: |
