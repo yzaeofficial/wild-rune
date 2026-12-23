@@ -1,17 +1,16 @@
 # WILDRUNE v1 Status
 
-## Latest code checkpoint (2026-12-24)
+## Latest verified checkpoint (2026-12-24)
 
-- **Branch:** `feature/v1-completion`; latest code/docs SHA at this checkpoint: `39bd332902e6f585aa4263936ae536d1e34bb6d3`.
-- **CI #476:** core job is still running against code SHA `0bd9e64d0e97bc46cabe5daf3621bdca7359cdc9`; strict TypeScript/runtime compilation is in progress. This run does not include the latest credits-only correction. Do not claim the latest SHA is CI-verified yet.
-- **Audio implementation:** original browser-synthesized menu music and three distinct region themes were added, using WebAudio and no external music assets. Audio toggle and browser gesture restrictions are respected. Automated contract is included in CI.
-- **Inventory presentation:** all nine material/crafted item types now have distinct flat tile glyphs in the 24-slot inventory. Glyphs are hidden from assistive technology; accessible labels retain item names and quantities.
-- **Herb respawn persistence:** herb regrowth deadlines now use wall-clock time and a versioned localStorage key, restore across reloads, validate against known node IDs and durations, resync visibility after region changes, and clear on new game/save deletion. Automated contract is included in CI.
-- **Credits accuracy:** player-facing credits now list only runtime technologies and original procedural/audio work. Diagnostic MakeHuman/CC-BY candidates are not presented as shipped assets.
-- **Character candidate:** Quaternius Universal Base Characters Standard remains a CC0 candidate only. Its actual archive/license has not been downloaded and inspected; no model is integrated.
-- **Still open:** canonical application save schema v1, full NPC/guide/dialogue/quest progression, final authored character GLBs, animation validation, complete ending/credits browser QA, browser screenshots/playthrough, P1/P2 previews, and owner phone tests.
+- **Branch:** `feature/v1-completion`; verified code SHA: `ea2bde4146b7017fbbab8fac2e786018b758e0c8`.
+- **CI #479 core:** **passed** on that exact SHA. Native C++ build/CTest, WASM build and smoke, strict TypeScript, Babylon bundle, browser-script syntax, region lifecycle and 100-draw-call budget, three-region WorldCore/Babylon playthrough, player/camera collision, terrain tracking, mobile touch, save recovery, inventory, crafting, herb respawn persistence, procedural music, inventory tile icons, runtime credits, lighting, rain and accessibility contracts all passed.
+- **CI #479 browser:** queued after core success. Chromium installation and responsive screenshots/browser checks have not passed yet. Character-render is skipped because no verified final CC0 player-character GLBs are integrated.
+- **Audio:** original WebAudio themes now cover the main menu and all three regions. The existing ambient wind/drone and interaction/footstep effects remain synthesized. Automated music contract passed in core CI; actual browser playback remains unverified.
+- **Inventory/gathering:** 24 slots, 20-item stacks, nine item definitions, six recipes, one Grove crafting station, station-gated crafting, reserved runestone materials, flat tile glyphs, six herb nodes and validated persistent 45-second herb regrowth timers. The core contracts passed in #479.
+- **Credits and provenance:** player-facing credits now list only technologies and original procedural/audio work currently in the runtime. Diagnostic MakeHuman and CC-BY candidate assets are not presented as shipped content.
+- **Character candidate:** Quaternius Universal Base Characters Standard remains a CC0 candidate only. Its actual archive/license has not been downloaded and inspected; no final character is integrated.
+- **Still open:** canonical application save schema v1, guide NPC/dialogue/quest system, XP/currency and rewards, final authored character GLBs and animation validation, browser screenshots/full playthrough, ending/credits QA, P1/P2 previews, and owner phone tests.
 - **Release state:** no preview or production deployment, no merge to `main`, and no publish authorization.
-
 
 ## Current implementation checkpoint (2026-12-24)
 

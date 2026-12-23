@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #476 is compiling the browser runtime against code SHA `0bd9e64d0e97bc46cabe5daf3621bdca7359cdc9`. Latest credits correction is on `39bd332902e6f585aa4263936ae536d1e34bb6d3` and has not yet been tested. Browser screenshots/playthrough and authored-character validation remain pending.
+- 1.10 automated build and CI checks — **In progress**; CI #479 core passed on exact code SHA `ea2bde4146b7017fbbab8fac2e786018b758e0c8`, including native/CTest, WASM, strict TypeScript, browser bundle, all gameplay/region/inventory/crafting/herb/music/credits contracts and three-region integration. Browser screenshot/playthrough job is queued; character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -71,7 +71,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 5.1 resource system — **In progress**; Gathering/resource logic exists in the prototype; complete persistence/respawn acceptance is pending.
 - 5.2 wood — **Not started**; no acceptance evidence recorded yet.
 - 5.3 stone — **Not started**; no acceptance evidence recorded yet.
-- 5.4 plants and herbs — **In progress**; two gatherable herb nodes per region are instanced, yield two herbs and regrow after 45 seconds. Respawn deadlines now persist across reloads using a validated versioned localStorage record; CI #476 is checking the implementation.
+- 5.4 plants and herbs — **In progress**; two instanced herb nodes per region yield two herbs and regrow after 45 seconds. Deadlines persist across reloads with validated wall-clock timestamps; the gathering/respawn contract passed CI #479. Browser behavior remains unverified.
 - 5.5 respawn — **Not started**; no acceptance evidence recorded yet.
 - 5.6 interaction detection — **Not started**; no acceptance evidence recorded yet.
 - 5.7 prompts — **Not started**; no acceptance evidence recorded yet.
@@ -80,7 +80,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 5.10 resource storage — **Not started**; no acceptance evidence recorded yet.
 
 ## 6 Inventory and crafting
-- 6.1 inventory — **In progress**; 24-slot model/UI, gathering, transfers/removal, six recipes, current-envelope persistence and distinct flat item tile glyphs are implemented. Herb respawn deadlines also persist across reloads. CI #476 is checking the current code; canonical application schema v1 and browser acceptance remain unfinished.
+- 6.1 inventory — **In progress**; 24-slot model/UI, gathering, transfers/removal, six recipes, current-envelope persistence and distinct flat item tile glyphs are implemented. Herb respawn deadlines persist across reloads. Inventory, crafting and icon contracts passed CI #479; canonical application schema v1 and browser acceptance remain unfinished.
 - 6.2 item definitions — **Done with evidence**; nine material/crafted item definitions are typed and validated by inventory contract in CI #464.
 - 6.3 icons and descriptions — **Not started**; no acceptance evidence recorded yet.
 - 6.4 slots — **Done with evidence**; inventory model enforces exactly 24 slots and rejects oversized saves; CI #464.
@@ -165,7 +165,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 11.15 notifications and prompts — **Not started**; no acceptance evidence recorded yet.
 
 ## 12 Audio and VFX
-- 12.1 music — **In progress**; original synthesized menu and three region music themes are implemented with WebAudio; automated contract and browser playback acceptance remain pending.
+- 12.1 music — **In progress**; original synthesized menu and three region themes use WebAudio with no external tracks. The automated music contract passed CI #479; actual browser playback and mobile audio behavior remain unverified.
 - 12.2 ambience — **Not started**; no acceptance evidence recorded yet.
 - 12.3 footsteps — **Not started**; no acceptance evidence recorded yet.
 - 12.4 gathering sounds — **Not started**; no acceptance evidence recorded yet.
