@@ -70,6 +70,13 @@ const ui = {
   menuContrast: required<HTMLButtonElement>("menu-contrast-button"),
   menuCameraSensitivity: required<HTMLButtonElement>("menu-camera-sensitivity-button"),
   menuKeyboardLayout: required<HTMLButtonElement>("menu-keyboard-layout-button"),
+  menuDebugOverlay: required<HTMLButtonElement>("menu-debug-overlay-button"),
+  debugOverlay: required<HTMLButtonElement>("debug-overlay-button"),
+  performanceOverlay: required<HTMLElement>("performance-overlay"),
+  performanceFps: required<HTMLElement>("performance-fps"),
+  performanceP50: required<HTMLElement>("performance-p50"),
+  performanceP95: required<HTMLElement>("performance-p95"),
+  performanceMemory: required<HTMLElement>("performance-memory"),
   textSize: required<HTMLButtonElement>("text-size-button"),
   contrast: required<HTMLButtonElement>("contrast-button"),
   cameraSensitivity: required<HTMLButtonElement>("camera-sensitivity-button"),
@@ -215,6 +222,7 @@ async function boot(): Promise<void> {
   let audioEnabled = true;
   let textSize: "standard" | "large" = "standard";
   let highContrast = false;
+  let debugOverlayEnabled = false;
   const cameraSensitivityLevels: CameraSensitivity[] = ["low","standard","high"];
   const keyboardLayouts: KeyboardLayout[] = ["wasd","arrows"];
   let cameraSensitivity: CameraSensitivity = "standard";
@@ -223,7 +231,7 @@ async function boot(): Promise<void> {
   try {
     const storedSettings = localStorage.getItem(SETTINGS_KEY);
     if (storedSettings) {
-      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown};
+      const parsed = JSON.parse(storedSettings) as {version?:unknown;graphics?:unknown;audio?:unknown;textSize?:unknown;highContrast?:unknown;cameraSensitivity?:unknown;keyboardLayout?:unknown;debugOverlay?:unknown};
       if (parsed.version === 1 && graphicsQualities.includes(parsed.graphics as GraphicsQuality)) {
         graphicsQuality = parsed.graphics as GraphicsQuality;
       }
@@ -232,6 +240,7 @@ async function boot(): Promise<void> {
       if (parsed.version === 1 && typeof parsed.highContrast === "boolean") highContrast = parsed.highContrast;
       if (parsed.version === 1 && cameraSensitivityLevels.includes(parsed.cameraSensitivity as CameraSensitivity)) cameraSensitivity = parsed.cameraSensitivity as CameraSensitivity;
       if (parsed.version === 1 && keyboardLayouts.includes(parsed.keyboardLayout as KeyboardLayout)) keyboardLayout = parsed.keyboardLayout as KeyboardLayout;
+      if (parsed.version === 1 && typeof parsed.debugOverlay === "boolean") debugOverlayEnabled = parsed.debugOverlay;
     }
   } catch {
     // Settings are optional; use the balanced default when storage is unavailable.
@@ -244,7 +253,7 @@ async function boot(): Promise<void> {
   function persistSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, cameraSensitivity, keyboardLayout
+        version: 1, graphics: graphicsQuality, audio: audioEnabled, textSize, highContrast, cameraSensitivity, keyboardLayout, debugOverlay: debugOverlayEnabled
       }));
     } catch {
       // Settings still apply for the current session.
@@ -265,6 +274,19 @@ async function boot(): Promise<void> {
   }
   applyAccessibilitySettings();
 
+  function applyDebugOverlaySettings():void {
+    const label="Performance overlay: "+(debugOverlayEnabled?"On":"Off");
+    ui.menuDebugOverlay.textContent=label;
+    ui.debugOverlay.textContent=label;
+    ui.menuDebugOverlay.setAttribute("aria-pressed",String(debugOverlayEnabled));
+    ui.debugOverlay.setAttribute("aria-pressed",String(debugOverlayEnabled));
+    ui.performanceOverlay.hidden=!debugOverlayEnabled;
+  }
+  function toggleDebugOverlay():void {
+    debugOverlayEnabled=!debugOverlayEnabled;
+    applyDebugOverlaySettings();
+    persistSettings();
+  }
   function applyControlSettings(): void {
     const sensitivityLabel = "Camera sensitivity: " + cameraSensitivity[0].toUpperCase() + cameraSensitivity.slice(1);
     const layoutLabel = "Keyboard layout: " + (keyboardLayout === "wasd" ? "WASD" : "Arrow keys");
@@ -274,6 +296,7 @@ async function boot(): Promise<void> {
     ui.menuKeyboardLayout.textContent = layoutLabel;
   }
   applyControlSettings();
+  applyDebugOverlaySettings();
 
   function cycleCameraSensitivity(): void {
     const current = cameraSensitivityLevels.indexOf(cameraSensitivity);
@@ -1019,6 +1042,7 @@ async function boot(): Promise<void> {
   let lastSavedZ = world.status.z;
   let frameCount = 0;
   let fpsTimer = 0;
+  const frameTimes:number[]=[];
 
   function save(): boolean {
     try {
@@ -1505,6 +1529,8 @@ async function boot(): Promise<void> {
   ui.menuCameraSensitivity.addEventListener("click",cycleCameraSensitivity);
   ui.keyboardLayout.addEventListener("click",cycleKeyboardLayout);
   ui.menuKeyboardLayout.addEventListener("click",cycleKeyboardLayout);
+  ui.menuDebugOverlay.addEventListener("click",toggleDebugOverlay);
+  ui.debugOverlay.addEventListener("click",toggleDebugOverlay);
   ui.menuGraphics.addEventListener("click",()=>{
     ui.graphics.click();
     ui.menuGraphics.textContent=ui.graphics.textContent;
@@ -1822,7 +1848,21 @@ async function boot(): Promise<void> {
     camera.setTarget(cameraTarget);
     frameCount++;
     fpsTimer+=dt;
-    if(fpsTimer>=1){ui.fps.textContent=String(Math.round(frameCount/fpsTimer))+" FPS";frameCount=0;fpsTimer=0;}
+    frameTimes.push(Math.max(0,dt*1000));
+    if(frameTimes.length>120)frameTimes.shift();
+    if(fpsTimer>=1){
+      ui.fps.textContent=String(Math.round(frameCount/fpsTimer))+" FPS";
+      if(debugOverlayEnabled){
+        const sorted=[...frameTimes].sort((a,b)=>a-b);
+        const percentile=(p:number)=>sorted[Math.min(sorted.length-1,Math.max(0,Math.ceil(sorted.length*p)-1))]??0;
+        ui.performanceFps.textContent=String(Math.round(frameCount/fpsTimer));
+        ui.performanceP50.textContent=percentile(0.50).toFixed(1)+" ms";
+        ui.performanceP95.textContent=percentile(0.95).toFixed(1)+" ms";
+        const memory=(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory;
+        ui.performanceMemory.textContent=memory?((memory.usedJSHeapSize/1048576).toFixed(1)+" MiB"):"Unavailable";
+      }
+      frameCount=0;fpsTimer=0;
+    }
   });
 
   updateHud();

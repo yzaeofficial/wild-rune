@@ -47,14 +47,19 @@ try {
   await page.locator("#menu-settings").click();
   await page.waitForFunction(() => document.querySelector("#menu-settings-layer")?.hidden === false);
   await capture("02-menu-settings-720x1576.png", 720, 1576);
+  await page.locator("#menu-debug-overlay-button").click();
+  await page.waitForFunction(() => document.querySelector("#performance-overlay")?.hidden === false);
+  await page.waitForFunction(() => document.querySelector("#performance-p95")?.textContent !== "-- ms");
+  await capture("03-performance-overlay-720x1576.png", 720, 1576);
+  await page.locator("#menu-debug-overlay-button").click();
   await page.locator("#menu-camera-sensitivity-button").click();
   await page.locator("#menu-keyboard-layout-button").click();
-  await capture("03-control-settings-720x1576.png", 720, 1576);
+  await capture("04-control-settings-720x1576.png", 720, 1576);
   await page.locator("#menu-settings-back").click();
 
   await page.locator("#menu-character").click();
   await page.waitForFunction(() => document.querySelector("#character-creation-layer")?.hidden === false);
-  await capture("04-character-creation-720x1576.png", 720, 1576);
+  await capture("05-character-creation-720x1576.png", 720, 1576);
   await page.locator("#creation-done-button").click();
 
   await Promise.all([
@@ -66,10 +71,10 @@ try {
   await page.waitForTimeout(800);
   if (await page.locator("#pause-layer").isVisible()) await page.locator("#resume-button").click();
   await page.waitForTimeout(800);
-  await capture("05-gameplay-1576x720.png", 1576, 720);
+  await capture("06-gameplay-1576x720.png", 1576, 720);
   await page.locator("#pause-button").click();
   await page.waitForFunction(() => document.querySelector("#pause-layer")?.hidden === false);
-  await capture("06-pause-settings-1576x720.png", 1576, 720);
+  await capture("08-pause-settings-1576x720.png", 1576, 720);
   await page.setViewportSize({ width: 720, height: 1576 });
   await page.addStyleTag({ content: "#orientation-overlay{display:none!important}" });
   await capture("07-pause-settings-720x1576.png", 720, 1576);

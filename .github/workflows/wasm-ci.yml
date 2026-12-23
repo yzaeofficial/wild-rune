@@ -64,6 +64,8 @@ jobs:
 
       - name: Verify text-size, contrast and color-independent resource cues
         run: node tests/accessibility_contract.mjs
+      - name: Verify optional performance diagnostics overlay
+        run: node tests/performance_overlay_contract.mjs
 
       - name: Verify real loading stages
         run: node tests/loading_contract.mjs

@@ -178,3 +178,15 @@ body.high-contrast .credits-list, body.high-contrast .credits-link { color:#fff;
 .story-card p { color:#c9d0c2;line-height:1.6;font-size:14px;margin:0 0 18px; }
 .story-card .eyebrow { color:#d6bd82;font:11px ui-monospace,monospace;letter-spacing:.18em; }
 .story-card button { margin-top:8px; }
+
+.performance-overlay {
+  position:absolute;z-index:18;top:calc(60px + env(safe-area-inset-top));right:12px;
+  display:grid;gap:5px;min-width:154px;padding:10px 12px;
+  border:1px solid rgba(238,233,210,.45);border-radius:5px;
+  background:rgba(4,12,8,.92);color:#f4f0df;
+  font:10px ui-monospace,monospace;pointer-events:none;
+}
+.performance-overlay strong { color:#e2c987;font-size:9px;letter-spacing:.14em; }
+.performance-overlay span { display:flex;justify-content:space-between;gap:12px; }
+.performance-overlay b { font-weight:700;font-variant-numeric:tabular-nums; }
+body.high-contrast .performance-overlay { background:#000;border:2px solid #fff;color:#fff; }

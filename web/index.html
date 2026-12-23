@@ -46,6 +46,13 @@
       </div>
     </section>
     <div class="runtime-state" id="runtime-state">Loading 3D world…</div>
+    <aside class="performance-overlay" id="performance-overlay" aria-label="Performance diagnostics" aria-live="polite" hidden>
+      <strong>PERFORMANCE</strong>
+      <span>FPS <b id="performance-fps">--</b></span>
+      <span>Frame p50 <b id="performance-p50">-- ms</b></span>
+      <span>Frame p95 <b id="performance-p95">-- ms</b></span>
+      <span>JS heap <b id="performance-memory">Unavailable</b></span>
+    </aside>
     <div class="toast" id="status-message" role="status" aria-live="polite"></div>
     <section class="main-menu-layer" id="main-menu-layer" aria-labelledby="main-menu-title">
       <div class="main-menu-card">
@@ -69,6 +76,7 @@
         <button class="secondary-button" id="menu-contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
         <button class="secondary-button" id="menu-camera-sensitivity-button" type="button">Camera sensitivity: Standard</button>
         <button class="secondary-button" id="menu-keyboard-layout-button" type="button">Keyboard layout: WASD</button>
+        <button class="secondary-button" id="menu-debug-overlay-button" type="button" aria-pressed="false">Performance overlay: Off</button>
         <button class="primary-button" id="menu-settings-back" type="button">Back</button>
       </div>
     </section>
@@ -178,6 +186,7 @@
         <button class="secondary-button" id="contrast-button" type="button" aria-pressed="false">High contrast: Off</button>
         <button class="secondary-button" id="camera-sensitivity-button" type="button">Camera sensitivity: Standard</button>
         <button class="secondary-button" id="keyboard-layout-button" type="button">Keyboard layout: WASD</button>
+        <button class="secondary-button" id="debug-overlay-button" type="button" aria-pressed="false">Performance overlay: Off</button>
         <button class="secondary-button" id="character-button" type="button">Character: Male</button>
         <button class="secondary-button" id="skin-button" type="button">Skin tone: Natural</button>
         <button class="secondary-button" id="hair-button" type="button">Hair color: Dark</button>
