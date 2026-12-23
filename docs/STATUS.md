@@ -1,5 +1,15 @@
 # WILDRUNE v1 Status
 
+## Active execution checkpoint (2026-12-24, water pass)
+
+- **Code HEAD tested:** `14ba8cc5c91ce6ef02050e260c776664d559285a` on `feature/v1-completion`.
+- **CI run #453:** core job passed on this exact SHA. The three-region WorldCore + Babylon integration playthrough passed, including region activation, scene disposal, save/reload boundaries, and assertions that each region creates its defined non-pickable water surface. Native tests, WASM build/smoke, strict TypeScript, browser bundle, camera/collision/touch/save contracts, and JavaScript syntax check also passed. Browser screenshot job is queued; no screenshot result is claimed yet.
+- **Water implementation:** two ponds and one river are defined in `web/src/regions.ts`; `web/src/regionScene.ts` creates flat water surfaces with region-specific material, bounds validation and cleanup. Automated coverage is in `tests/region_manifest_contract.mjs`, `tests/region_scene_contract.mjs`, and `tests/region_restore_integration.mjs`.
+- **Superseded CI runs:** #450 and #451 completed their core jobs successfully but their browser jobs were cancelled by later branch pushes; #452 was also cancelled by the next correction. Run #449 remains the earlier browser Chromium timeout. Run #453 is the first run testing the final water implementation and corrected manifest assertion.
+- **Character gate:** no production character assets have been integrated. Quaternius Universal Base Characters remains a CC0 candidate only; the free Standard archive and its license have not been downloaded or inspected. Legacy MPFB2 remains quarantined and diagnostic-only.
+- **Release:** no preview deployment, owner phone test, production publish, or merge to `main` has occurred.
+
+
 ## Active execution checkpoint (2026-12-24)
 
 - **Branch:** `feature/v1-completion`; code HEAD before this documentation-only checkpoint: `d89917a720dc2eef2fb1e51f09815c74be7c9df2`.
