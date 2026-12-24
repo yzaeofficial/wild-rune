@@ -36,6 +36,7 @@ import { loadWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KE
 import { loadApplicationSave, saveApplicationSave, toWorldSnapshot, APPLICATION_SAVE_KEY, APPLICATION_SAVE_BACKUP_KEY, type ApplicationLoadResult, type ApplicationSavePayload } from "./applicationSave";
 import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
+import { applyProgressionReward, type ProgressionState } from "./progression";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -101,6 +102,8 @@ const ui = {
 
   wood: required<HTMLElement>("wood-count"),
   stone: required<HTMLElement>("stone-count"),
+  progressionLevel: required<HTMLElement>("progression-level"),
+  progressionCurrency: required<HTMLElement>("progression-currency"),
   objective: required<HTMLElement>("objective-title"),
   objectiveCopy: required<HTMLElement>("objective-copy"),
   objectiveArrow: required<HTMLElement>("objective-compass-arrow"),
@@ -1181,6 +1184,7 @@ async function boot(): Promise<void> {
   let corruptSaveDetected=startupApplicationSave.kind==="corrupt";
   let inventoryOpen = false;
   let inventory = new Inventory();
+  let progression:ProgressionState={experience:0,level:1,currency:0};
   let selectedInventorySlot:number|null=null;
   let nearCraftingStation=false;
   const herbRespawnAt=new Map<number,number>();
@@ -1245,7 +1249,7 @@ async function boot(): Promise<void> {
       quests:{activeQuestIds,completedQuestIds,objectiveProgress:{}},
       runestones:{restoredRegionIds},
       zones:{unlockedRegionIds},
-      progression:{experience:0,level:1,currency:0},
+      progression:{...progression},
       gathering:{herbRespawnAt:Array.from(herbRespawnAt.entries())}
     };
   }
@@ -1322,6 +1326,9 @@ async function boot(): Promise<void> {
           return false;
         }
         inventory=restoredInventory;
+        progression={...envelope.payload.progression};
+        ui.progressionLevel.textContent="Lv "+progression.level;
+        ui.progressionCurrency.textContent=String(progression.currency);
         characterGender=envelope.payload.character.archetype;
         skinIndex=skinSaveIds.indexOf(envelope.payload.character.appearance.skinToneId);
         hairIndex=hairColorSaveIds.indexOf(envelope.payload.character.appearance.hairColorId);
@@ -1598,6 +1605,14 @@ async function boot(): Promise<void> {
     fireflies.forEach(mote=>mote.mesh.isVisible=false);
   }
 
+  function grantProgression(experience:number,currency=0):void {
+    const result=applyProgressionReward(progression,{experience,currency});
+    progression=result.state;
+    ui.progressionLevel.textContent="Lv "+progression.level;
+    ui.progressionCurrency.textContent=String(progression.currency);
+    if(result.levelsGained>0)showMessage("Level up! You reached level "+progression.level+".");
+  }
+
   function renderQuestJournal():void {
     const progress=getQuestProgress(activeRegionDefinition,world.status,inventory);
     const accepted=acceptedQuests.has(activeRegionDefinition.id);
@@ -1741,7 +1756,9 @@ async function boot(): Promise<void> {
       }
     }
     const result = world.interact(activeTarget);
-    if(result===1&&pendingInventory)inventory=pendingInventory;
+    if(result===1&&pendingInventory){inventory=pendingInventory;grantProgression(5);}
+    if(result===9)grantProgression(15);
+    if(result===3)grantProgression(100,25);
     if (result === 1) playTone(620,0.10,0.035);
     if (result === 3) playTone(760,0.32,0.055);
     const messages:Record<number,string> = {
@@ -2100,6 +2117,9 @@ async function boot(): Promise<void> {
     }
     world.reset();
     inventory=new Inventory();
+    progression={experience:0,level:1,currency:0};
+    ui.progressionLevel.textContent="Lv 1";
+    ui.progressionCurrency.textContent="0";
     herbRespawnAt.clear();
     acceptedQuests.clear();
     saveAcceptedQuests(localStorage,acceptedQuests);
@@ -2166,6 +2186,9 @@ async function boot(): Promise<void> {
   ui.restart.addEventListener("click",()=>{
     world.reset();
     inventory=new Inventory();
+    progression={experience:0,level:1,currency:0};
+    ui.progressionLevel.textContent="Lv 1";
+    ui.progressionCurrency.textContent="0";
     puzzlePanelOpen=false;
     save();
     try{localStorage.setItem(START_AFTER_RELOAD_KEY,"1");}catch{}

@@ -27,6 +27,9 @@ button { font:inherit; color:inherit; }
 .resources { gap:6px; padding:7px 10px; border:1px solid var(--line); border-radius:5px; background:var(--glass); backdrop-filter:blur(10px); }
 .resources span { gap:6px; min-width:24px; font:12px ui-monospace,monospace; }
 .resources i { display:block; width:7px; height:7px; border-radius:50%; }
+.progression-chip { display:flex; align-items:center; gap:9px; min-height:34px; padding:6px 9px; border:1px solid rgba(217,189,123,.34); border-radius:5px; background:var(--glass); color:#eee4c7; font:11px ui-monospace,monospace; white-space:nowrap; }
+.progression-chip span:last-child { display:flex; align-items:center; gap:5px; }
+.progression-chip i { color:var(--gold); font-style:normal; font-size:10px; }
 .wood-dot { background:#c79a62; }.stone-dot { background:#b8c1bd; }
 .icon-button { width:44px; min-width:44px; min-height:44px; height:44px; border:1px solid var(--line); border-radius:5px; background:var(--glass); font-size:17px; cursor:pointer; }
 .objective { position:absolute; z-index:2; top:82px; left:16px; max-width:min(390px,calc(100% - 32px)); padding:13px 15px; border:1px solid rgba(238,233,210,.14); border-radius:6px; background:rgba(17,28,22,.94); backdrop-filter:blur(10px); pointer-events:none; }
@@ -69,6 +72,7 @@ button { font:inherit; color:inherit; }
   .objective p { font-size:10px; }
   .runtime-state { top:calc(153px + env(safe-area-inset-top)); right:12px; }
   .fps { display:none; }
+  .progression-chip { gap:6px; padding:6px 7px; font-size:10px; }
   .controls { padding-left:13px; padding-right:13px; padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
   .joystick { width:116px; height:116px; }
   .joystick-knob { width:44px; height:44px; margin:-22px; }

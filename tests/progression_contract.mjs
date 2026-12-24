@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {applyProgressionReward,levelForExperience,MAX_LEVEL} from "../web/src/progression.ts";
+assert.equal(levelForExperience(0),1);
+assert.equal(levelForExperience(99),1);
+assert.equal(levelForExperience(100),2);
+assert.equal(levelForExperience(2900),10);
+assert.equal(levelForExperience(999999),MAX_LEVEL);
+const first=applyProgressionReward({experience:95,level:1,currency:0},{experience:10,currency:5});
+assert.deepEqual(first,{state:{experience:105,level:2,currency:5},levelsGained:1});
+const second=applyProgressionReward(first.state,{experience:15,currency:25});
+assert.deepEqual(second,{state:{experience:120,level:2,currency:30},levelsGained:0});
+assert.throws(()=>applyProgressionReward({experience:-1,level:1,currency:0},{experience:1}),/Invalid progression state/);
+assert.throws(()=>applyProgressionReward({experience:0,level:1,currency:0},{experience:-1}),/Invalid progression reward/);
+console.log("WILDRUNE progression reward and level threshold contract passed.");
