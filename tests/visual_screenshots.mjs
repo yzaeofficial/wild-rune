@@ -24,7 +24,7 @@ try {
   browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
   });
   const page = await browser.newPage({ viewport: { width: 720, height: 1576 }, deviceScaleFactor: 1 });
   const pageErrors = [];

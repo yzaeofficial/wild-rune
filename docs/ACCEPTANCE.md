@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #486 core passed on exact code SHA `e388cce1705b1a51c3f1c11a840d187cb78942a2`. Browser runner uses preinstalled Chrome, but the screenshot test times out waiting for the loading layer to finish. The next run captures boot state and network/runtime errors at that earlier gate. Character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #487 core passed on exact code SHA `f073f707794b468871bb300c888a8942470d4aae`. Browser diagnostics identify WebGL initialization failure because Chrome's SwiftShader fallback is disabled by default; the next run explicitly enables the isolated CI software-WebGL path. Character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
