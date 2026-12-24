@@ -27,19 +27,33 @@ try{
   assert.match(pageText,/No thanks, just take me to the downloads/i,"Free skip-payment option must be present.");
   assert.match(pageText,/122 MB/i,"Standard archive size is the known 122 MB release.");
   const noThanks=page.getByText("No thanks, just take me to the downloads",{exact:true}).first();
+  const popupPromise=context.waitForEvent("page",{timeout:12000}).catch(()=>null);
   await noThanks.click({timeout:15000});
-  await page.waitForLoadState("domcontentloaded",{timeout:30000}).catch(()=>{});
-  await page.getByText(expectedName,{exact:false}).first().waitFor({state:"visible",timeout:30000});
-  const links=await page.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({
+  const popup=await popupPromise;
+  const downloadsPage=popup??page;
+  await downloadsPage.waitForLoadState("domcontentloaded",{timeout:30000}).catch(()=>{});
+  await downloadsPage.getByText(expectedName,{exact:false}).first().waitFor({state:"visible",timeout:30000}).catch(async()=>{
+    const diagnostic={
+      url:downloadsPage.url(),
+      title:await downloadsPage.title().catch(()=>""),
+      bodyText:await downloadsPage.locator("body").innerText().catch(()=>""),
+      links:await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({text:(anchor.textContent??"").trim(),href:anchor.href}))).catch(()=>[]),
+      buttons:await downloadsPage.locator("button").evaluateAll(buttons=>buttons.map(button=>(button.textContent??"").trim())).catch(()=>[])
+    };
+    await writeFile(join(output,"download-page-diagnostic.json"),JSON.stringify(diagnostic,null,2)+"\\n");
+    await downloadsPage.screenshot({path:join(output,"download-page-diagnostic.png"),fullPage:true}).catch(()=>{});
+    throw new Error("The free-download popup did not expose the Standard file. Diagnostic saved.");
+  });
+  const links=await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({
     text:(anchor.textContent??"").trim(),
     href:anchor.href
   })));
   const standardLink=links.find(link=>link.text.includes(expectedName));
-  assert.ok(standardLink,"The no-payment downloads page must expose the exact Standard file.");
+  assert.ok(standardLink,"The no-payment downloads page must expose the exact Standard file. Available links: "+JSON.stringify(links));
   assert.ok(!/Source/i.test(standardLink.text+standardLink.href),"Never request the paid Source archive.");
-  const downloadLink=page.locator("a[href]").filter({hasText:"Universal Base Characters[Standard].zip"}).first();
+  const downloadLink=downloadsPage.locator("a[href]").filter({hasText:"Universal Base Characters[Standard].zip"}).first();
   const [download]=await Promise.all([
-    page.waitForEvent("download",{timeout:60000}),
+    downloadsPage.waitForEvent("download",{timeout:60000}),
     downloadLink.click({timeout:15000})
   ]);
   const suggested=download.suggestedFilename();
@@ -60,7 +74,7 @@ try{
     failedRequests:requests
   };
   await writeFile(join(output,"download-flow.json"),JSON.stringify(metadata,null,2)+"\n");
-  await page.screenshot({path:join(output,"itch-downloads-page.png"),fullPage:true}).catch(()=>{});
+  await downloadsPage.screenshot({path:join(output,"itch-downloads-page.png"),fullPage:true}).catch(()=>{});
   console.log("Downloaded the free Standard archive via the official no-payment flow; no account or payment was used.");
 }catch(error){
   console.error("Official Standard download flow failed:",error);

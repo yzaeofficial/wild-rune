@@ -7,10 +7,11 @@
   "licenseClaim": "CC0 1.0 Universal; must be verified from the downloaded archive license text before integration",
   "excluded": "Universal Base Characters[Source].zip is paid and must not be downloaded or used",
   "inspectionRequest": {
-    "status": "second-official-download-flow-attempt",
-    "attempt": 2,
+    "status": "retry-after-checkout-opens-downloads-in-popup",
+    "attempt": 3,
     "account": "none",
-    "payment": "none"
+    "payment": "none",
+    "archive": "Standard only"
   },
   "downloadFlow": "Official itch.io free-download route: purchase page → No thanks, just take me to the downloads → Standard archive only."
 }
