@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #481 core passed on exact code SHA `fe01fadb04bac578dda4e7cd450ea721ce5951f4`, including native/CTest, WASM, strict TypeScript, browser bundle, all region/inventory/crafting/herb/music/credits/quest contracts and three-region integration. Browser screenshot/playthrough job is still running; character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #485 core passed on exact code SHA `c729035d8c08035fd8f5e0038329200173fc8053`. Browser runner now uses preinstalled Chrome, but its screenshot test currently times out waiting for the main menu; diagnostic evidence is being added. Character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -208,8 +208,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 14.13 save/load tests — **Not started**; no acceptance evidence recorded yet.
 - 14.14 zone transition tests — **Not started**; no acceptance evidence recorded yet.
 - 14.15 gameplay bugs — **Not started**; no acceptance evidence recorded yet.
-- 14.16 accessibility — **In progress**; reduced-motion setting and 44×44 px minimum HUD/close button CSS are implemented; browser-measured visible touch-target and 4.5:1 core text contrast checks await CI #446.
-- 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; automated test and 720×1576 screenshot await CI #444.
+- 14.16 accessibility — **In progress**; reduced-motion setting and 44×44 px minimum HUD/close button CSS are implemented; browser-measured visible touch-target and 4.5:1 core text contrast checks have not run because the browser test currently fails at initial menu readiness.
+- 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; browser-measured p95 and 720×1576 screenshot remain pending the menu-readiness fix.
 
 ## 15 Release
 - 15.1 final build — **Not started**; no acceptance evidence recorded yet.

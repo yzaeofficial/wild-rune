@@ -28,10 +28,31 @@ try {
   });
   const page = await browser.newPage({ viewport: { width: 720, height: 1576 }, deviceScaleFactor: 1 });
   const pageErrors = [];
+  const consoleErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await page.goto(baseUrl + "/?DEV_CHARACTER_FALLBACK=1", { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
-  await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === false, { timeout: 30000 });
+  try {
+    await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === false, { timeout: 10000 });
+  } catch (error) {
+    const initialState = await page.evaluate(() => {
+      const menu = document.querySelector("#main-menu-layer");
+      const loading = document.querySelector("#loading-layer");
+      return {
+        menuExists: !!menu,
+        menuHidden: menu instanceof HTMLElement ? menu.hidden : null,
+        menuMarkup: menu?.outerHTML.slice(0, 2400) ?? null,
+        loadingHidden: loading instanceof HTMLElement ? loading.hidden : null,
+        bodyText: document.body.innerText.slice(0, 1600),
+        readyState: document.readyState,
+        canvasExists: !!document.querySelector("#game-canvas")
+      };
+    });
+    await page.screenshot({ path: output + "/00-initial-menu-failure.png", fullPage: true }).catch(() => {});
+    console.error("Initial menu diagnostic:", JSON.stringify({ initialState, pageErrors, consoleErrors }));
+    throw error;
+  }
 
 
   async function assertTouchTargets() {
