@@ -7,8 +7,10 @@
   "licenseClaim": "CC0 1.0 Universal; must be verified from the downloaded archive license text before integration",
   "excluded": "Universal Base Characters[Source].zip is paid and must not be downloaded or used",
   "inspectionRequest": {
-    "status": "waiting-for-corrected-character-render-condition",
+    "status": "pending-first-runner-download",
     "attempt": 1,
-    "scope": "download-and-inspect-free-Standard-archive-only"
+    "requestedArchive": "Universal Base Characters[Standard].zip",
+    "sourceUrl": "https://quaternius.itch.io/universal-base-characters/download/15861669",
+    "payment": "none"
   }
 }
