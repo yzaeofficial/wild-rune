@@ -7,7 +7,7 @@
   "licenseClaim": "CC0 1.0 Universal; must be verified from the downloaded archive license text before integration",
   "excluded": "Universal Base Characters[Source].zip is paid and must not be downloaded or used",
   "inspectionRequest": {
-    "status": "request-triggered-by-character-asset-path-change",
+    "status": "waiting-for-corrected-character-render-condition",
     "attempt": 1,
     "scope": "download-and-inspect-free-Standard-archive-only"
   }

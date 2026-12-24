@@ -337,11 +337,7 @@ jobs:
           retention-days: 14
 
   character-render:
-    if: github.event_name == 'push' && (
-      contains(join(github.event.head_commit.added, ' '), 'web/assets/characters/') ||
-      contains(join(github.event.head_commit.modified, ' '), 'web/assets/characters/') ||
-      contains(join(github.event.head_commit.removed, ' '), 'web/assets/characters/')
-    )
+    if: ${{ github.event_name == 'push' && (contains(join(github.event.head_commit.added, ' '), 'web/assets/characters/') || contains(join(github.event.head_commit.modified, ' '), 'web/assets/characters/') || contains(join(github.event.head_commit.removed, ' '), 'web/assets/characters/')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
