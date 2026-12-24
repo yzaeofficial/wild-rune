@@ -169,6 +169,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/world_save_contract.mjs --bundle --platform=node --format=esm --outfile=build/world-save-test.mjs
           node build/world-save-test.mjs
 
+      - name: Test canonical application save schema v1
+        run: |
+          ./node_modules/.bin/esbuild tests/application_save_contract.mjs --bundle --platform=node --format=esm --outfile=build/application-save-test.mjs
+          node build/application-save-test.mjs
+
       - name: Test WorldCore and Babylon three-region integration playthrough
         run: |
           ./node_modules/.bin/esbuild tests/region_restore_integration.mjs --bundle --platform=node --format=esm --outfile=build/region-restore-test.mjs

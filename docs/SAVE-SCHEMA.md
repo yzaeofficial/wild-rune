@@ -81,12 +81,14 @@ The single-element `stateWords` above is illustrative only. A valid runtime v1 s
 - Quest and runestone identifiers must resolve to registered definitions. Objective progress is finite, non-negative and bounded by the objective definition.
 - `zones.unlockedRegionIds` contains unique valid region IDs and must include the Veiled Grove.
 - `progression.experience` and `currency` are non-negative integers. Level is 1–10 and is derived/validated against the experience thresholds. Currency is gameplay-earned and only funds cosmetic unlocks.
+- `gathering.herbRespawnAt` stores unique `[targetId, deadlineEpochMs]` pairs for registered herb nodes. Expired deadlines are treated as ready; unknown node IDs and non-finite timestamps are rejected.
 - Health is intentionally omitted unless the existing game code has a health state when this schema is implemented. No hunger or thirst fields are defined.
 - Local settings (graphics, audio, controls, text size and accessibility preferences) remain separate from the gameplay save unless a later owner-approved design requires otherwise.
 
 ## Storage and recovery contract
 
 - New application keys: `wildrune.save.v1` and `wildrune.save.v1.backup`.
+- The application schema v1 envelope is implemented in `web/src/applicationSave.ts` with canonical key ordering, synchronous SHA-256, revision increments, primary/backup recovery, unknown-future-version protection and read-back verification. It is currently a tested module; the browser runtime has not yet switched to it.
 - Keep `wildrune.world.save.v2`, its backup and any legacy Grove record intact until a successful migration has been written, read back, checksum-validated and tested.
 - Save by serializing and validating the complete next envelope before touching storage. Preserve the last verified primary as backup, write the new primary, read it back and verify checksum/schema. If any step fails, the previous valid backup remains recoverable.
 - Load primary first, then backup. If both are invalid, show a recoverable save error and do not silently reset or overwrite player data.
