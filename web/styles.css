@@ -29,7 +29,7 @@ button { font:inherit; color:inherit; }
 .resources i { display:block; width:7px; height:7px; border-radius:50%; }
 .wood-dot { background:#c79a62; }.stone-dot { background:#b8c1bd; }
 .icon-button { width:44px; min-width:44px; min-height:44px; height:44px; border:1px solid var(--line); border-radius:5px; background:var(--glass); font-size:17px; cursor:pointer; }
-.objective { position:absolute; z-index:2; top:82px; left:16px; max-width:min(390px,calc(100% - 32px)); padding:13px 15px; border:1px solid rgba(238,233,210,.14); border-radius:6px; background:rgba(17,28,22,.62); backdrop-filter:blur(10px); pointer-events:none; }
+.objective { position:absolute; z-index:2; top:82px; left:16px; max-width:min(390px,calc(100% - 32px)); padding:13px 15px; border:1px solid rgba(238,233,210,.14); border-radius:6px; background:rgba(17,28,22,.94); backdrop-filter:blur(10px); pointer-events:none; }
 .objective h1 { margin:6px 0 5px; font:700 clamp(16px,3vw,22px) system-ui,sans-serif; line-height:1.2; }
 .objective p { margin:0; max-width:340px; color:#d0d5c8; font-size:11px; line-height:1.5; }
 .objective-guidance { display:flex; align-items:center; gap:9px; margin-top:10px; padding-top:8px; border-top:1px solid rgba(238,233,210,.12); }

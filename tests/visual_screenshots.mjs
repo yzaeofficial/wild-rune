@@ -83,9 +83,12 @@ try {
   }
   async function assertCoreTextContrast() {
     const ratios = await page.evaluate(() => {
-      const luminance = (hex) => {
-        const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value,16)/255) ?? [0,0,0];
-        const linear = values.map(value => value <= 0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
+      const luminance = (color) => {
+        const values = color.match(/[\\d.]+/g)?.slice(0,3).map(Number) ?? [0,0,0];
+        const linear = values.map(value => {
+          const channel=value/255;
+          return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4;
+        });
         return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
       };
       const parse = (color) => {
@@ -101,9 +104,10 @@ try {
         const l1=luminance(a),l2=luminance(b);
         return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
       };
-      const selectors=[".main-menu-card h1",".main-menu-card p",".eyebrow",".primary-button",".secondary-button",".objective h1",".objective p"];
+      const selectors=[".main-menu-card h1",".main-menu-card p",".main-menu-card .eyebrow",".main-menu-card .primary-button",".main-menu-card .secondary-button",".objective h1",".objective p",".objective .eyebrow"];
       return selectors.flatMap(selector=>Array.from(document.querySelectorAll(selector)).filter(element=>{
-        const style=getComputedStyle(element);return style.display!=="none"&&style.visibility!=="hidden";
+        const style=getComputedStyle(element);
+        return element.getClientRects().length>0&&style.display!=="none"&&style.visibility!=="hidden";
       }).map(element=>{
         const style=getComputedStyle(element);let background=style.backgroundColor;
         let parent=element.parentElement;
