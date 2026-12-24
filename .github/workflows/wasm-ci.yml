@@ -287,6 +287,55 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  v1-gate:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/v1-completion') || (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    needs: [core, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install pinned Node.js LTS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.13.0
+      - name: Install project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        timeout-minutes: 10
+      - name: Verify runner-provided Chrome
+        run: |
+          command -v google-chrome
+          google-chrome --version
+      - name: Install pinned Playwright runner
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
+        timeout-minutes: 5
+      - name: Download tested browser build
+        uses: actions/download-artifact@v4
+        with:
+          name: wildrune-browser-build
+          path: build/site
+      - name: Run complete WILDRUNE v1 verification
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          V1_SUMMARY_PATH: build/evidence/v1-summary.json
+        run: node scripts/verify-v1.mjs
+        timeout-minutes: 30
+      - name: Write v1 gate summary
+        if: always()
+        run: |
+          mkdir -p build/evidence
+          echo '| Gate | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo "| v1-gate | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload v1 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildrune-v1-summary
+          path: build/evidence/v1-summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
   character-render:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(join(github.event.head_commit.modified, ' '), 'assets/characters/'))
     runs-on: ubuntu-24.04
