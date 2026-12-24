@@ -9,12 +9,15 @@ readonly ARCHIVE_PATH="$WORK_DIR/$EXPECTED_ARCHIVE"
 readonly EXTRACT_DIR="$WORK_DIR/extracted"
 
 mkdir -p "$OUT_DIR" "$WORK_DIR" "$EXTRACT_DIR"
-rm -f "$ARCHIVE_PATH"
-
-echo "Downloading only the free Standard archive from the official Quaternius itch.io download endpoint."
-curl --fail --location --retry 2 --retry-all-errors --connect-timeout 30 --max-time 720 \
-  --user-agent "WILDRUNE-V1-CC0-Asset-Verification/1.0" \
-  "$SOURCE_URL" --output "$ARCHIVE_PATH"
+if [[ -n "${WILDRUNE_CHARACTER_ARCHIVE:-}" ]]; then
+  test -f "$WILDRUNE_CHARACTER_ARCHIVE"
+  cp "$WILDRUNE_CHARACTER_ARCHIVE" "$ARCHIVE_PATH"
+else
+  echo "Downloading the free Standard archive from the official Quaternius itch.io endpoint."
+  curl --fail --location --retry 2 --retry-all-errors --connect-timeout 30 --max-time 720 \
+    --user-agent "WILDRUNE-V1-CC0-Asset-Verification/1.0" \
+    "$SOURCE_URL" --output "$ARCHIVE_PATH"
+fi
 
 file "$ARCHIVE_PATH" | tee "$OUT_DIR/archive-file-type.txt"
 unzip -tq "$ARCHIVE_PATH"

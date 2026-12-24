@@ -23,12 +23,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         timeout-minutes: 2
+      - name: Install Node.js for the official free-download flow
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.13.0
+      - name: Install pinned Playwright downloader
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
+        timeout-minutes: 5
+      - name: Download only the free Standard file without payment or account
+        run: node tools/characters/download_quaternius_standard.mjs
+        timeout-minutes: 8
       - name: Install archive inspection tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
         timeout-minutes: 5
-      - name: Download and inspect official Quaternius Standard CC0 archive
+      - name: Inspect archive integrity, file inventory and bundled license
+        env:
+          WILDRUNE_CHARACTER_ARCHIVE: build/character-inspection/Universal Base Characters[Standard].zip
         run: bash tools/characters/inspect_quaternius_standard.sh
-        timeout-minutes: 12
+        timeout-minutes: 5
       - name: Upload exact archive and license inspection evidence
         uses: actions/upload-artifact@v4
         with:
