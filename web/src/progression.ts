@@ -12,6 +12,7 @@ export interface ProgressionResult {
   readonly levelsGained:number;
 }
 export const MAX_LEVEL=10;
+export const QUEST_COMPLETION_REWARD={experience:50,currency:15} as const;
 export const LEVEL_THRESHOLDS:readonly number[]=[0,100,250,450,700,1000,1400,1850,2350,2900];
 export function levelForExperience(experience:number):number {
   if(!Number.isSafeInteger(experience)||experience<0)throw new Error("Experience must be a non-negative safe integer.");

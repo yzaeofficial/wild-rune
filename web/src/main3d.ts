@@ -36,7 +36,7 @@ import { loadWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KE
 import { loadApplicationSave, saveApplicationSave, toWorldSnapshot, APPLICATION_SAVE_KEY, APPLICATION_SAVE_BACKUP_KEY, type ApplicationLoadResult, type ApplicationSavePayload } from "./applicationSave";
 import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
-import { applyProgressionReward, type ProgressionState } from "./progression";
+import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState } from "./progression";
 
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
@@ -1758,7 +1758,13 @@ async function boot(): Promise<void> {
     const result = world.interact(activeTarget);
     if(result===1&&pendingInventory){inventory=pendingInventory;grantProgression(5);}
     if(result===9)grantProgression(15);
-    if(result===3)grantProgression(100,25);
+    if(result===3){
+      grantProgression(100,25);
+      if(acceptedQuests.has(activeRegionDefinition.id)){
+        grantProgression(QUEST_COMPLETION_REWARD.experience,QUEST_COMPLETION_REWARD.currency);
+        showMessage("Restoration quest complete. Earned "+QUEST_COMPLETION_REWARD.experience+" XP and "+QUEST_COMPLETION_REWARD.currency+" crystals.");
+      }
+    }
     if (result === 1) playTone(620,0.10,0.035);
     if (result === 3) playTone(760,0.32,0.055);
     const messages:Record<number,string> = {

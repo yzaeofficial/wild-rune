@@ -156,3 +156,6 @@ assert.ok(runtime.includes("footstepBuffer = audioContext.createBuffer") &&
   "Procedural footsteps and data-driven environmental ambience must be available without external audio assets.");
 assert.ok(runtime.includes("[1,2,3,4].some(style=>!availableHairStyles.has(style))"),
   "The authored character runtime must validate every one of the four hairstyle slots.");
+
+assert.ok(runtime.includes("QUEST_COMPLETION_REWARD")&&runtime.includes("acceptedQuests.has(activeRegionDefinition.id)")&&runtime.includes("Restoration quest complete"),
+  "An accepted regional quest must grant its completion reward when the runestone is restored.");
