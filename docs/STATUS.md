@@ -2,16 +2,18 @@
 
 ## Latest verified checkpoint (2026-12-24)
 
-- **Branch:** `feature/v1-completion`; latest code SHA: `c729035d8c08035fd8f5e0038329200173fc8053`.
-- **CI #485 core:** **passed** on the exact SHA. Native C++ build/CTest, WASM build and smoke, strict TypeScript, browser bundle, and all existing core contracts passed.
-- **CI #490 browser:** WebGL, scene boot, settings contrast and touch-target checks passed far enough to reach the New Game playthrough. The test exposed a real runtime bug: boot unconditionally made the title menu visible after a direct New Game reload, leaving it over the gameplay/pause layer and intercepting the Resume button. The next correction preserves `mainMenuOpen` when boot finishes and adds a browser assertion that the title menu remains hidden after New Game. No full browser pass is claimed yet.
-- **CI #484 browser:** failed at the pinned Chromium installation step after the download reached 100% and then stalled for the 30-minute timeout. This was an environment/tool-install failure; the screenshot test never started.
+- **Branch:** `feature/v1-completion`; latest code SHA: `e22d343aacf5ee67e47785f68c8044a199540521`.
+- **CI #491 core:** **passed** on the exact SHA. Native C++ build/CTest, WASM build and smoke, strict TypeScript, browser bundle, and all existing core contracts passed.
+- **CI #491 browser:** **passed** on the exact SHA. The headless Chrome run completed the settings, reduced-motion, performance-overlay, control-settings, character-creation, New Game, gameplay and pause checks. Nine screenshots were uploaded and dimensions verified: portrait 720×1576 and landscape 1576×720. Artifact: `17738471535`.
+- **Visual review:** settings and pause panels are legible in both orientations; character-creation controls are visible. The gameplay capture uses the loopback-only development mannequin fallback, so it is diagnostic evidence only and is not final character art.
+- **Browser scope limit:** this is a responsive UI smoke test through New Game and pause, not a complete three-region-to-ending playthrough. No physical Android test is claimed.
+- **CI fixes:** runner-provided Chrome replaces the stalled Playwright Chromium download; isolated CI enables SwiftShader WebGL. The contrast test now parses computed RGB channels correctly and checks only rendered elements. New Game boot preserves `mainMenuOpen`, preventing the title menu from covering active gameplay.
 - **Guide/quest implementation:** each region uses its existing guide spirit as a non-combat guide NPC, with three dialogue stages and two choices per stage. Quest acceptance persists locally; the journal derives objective completion from the live WorldCore and inventory state. No XP/currency rewards yet.
-- **Audio:** original WebAudio themes cover the main menu and all three regions. Ambient wind/drone and interaction/footstep effects remain synthesized. Automated music contracts pass; actual browser playback remains unverified.
+- **Audio:** original WebAudio themes cover the main menu and all three regions. Ambient wind/drone and interaction/footstep effects remain synthesized. Automated music contracts pass; actual browser playback and mobile audio behavior remain unverified.
 - **Inventory/gathering:** 24 slots, 20-item stacks, nine item definitions, six recipes, one Grove crafting station, station-gated crafting, reserved runestone materials, flat tile glyphs, six herb nodes and validated persistent 45-second herb regrowth timers.
 - **Credits/provenance:** player-facing credits list only technologies and original procedural/audio work currently used in the runtime. Diagnostic MakeHuman and CC-BY candidates are not presented as shipped assets.
 - **Character candidate:** Quaternius Universal Base Characters Standard remains a CC0 candidate only. Its actual archive/license has not been downloaded and inspected; no final model is integrated.
-- **Still open:** canonical application save schema v1, XP/currency and quest rewards, final authored character GLBs and animation validation, full browser playthrough and screenshots, ending/credits QA, P1/P2 previews, and owner phone tests.
+- **Still open:** canonical application save schema v1, XP/currency and quest rewards, final authored character GLBs and animation validation, full browser playthrough through the ending, audio playback QA, P1/P2 previews, and owner phone tests.
 - **Release state:** no preview or production deployment, no merge to `main`, and no publish authorization.
 
 ## Current implementation checkpoint (2026-12-24)

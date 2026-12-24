@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #490 core passed on exact code SHA `753f8b0ea0946ce08073a66fcd4725f47e477eb9`. Browser scene boot, contrast and touch-target assertions pass; New Game navigation exposes a real menu-layer bug where the title menu is shown over the active world. The next commit preserves menu visibility state and asserts the title menu stays hidden after a New Game reload. Character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #491 core and browser jobs passed on exact code SHA `e22d343aacf5ee67e47785f68c8044a199540521`. Browser smoke covers settings, accessibility checks, character creation, New Game, gameplay and pause, with nine portrait/landscape screenshots. Character-render remains skipped until final CC0 character GLBs are integrated; full ending playthrough and phone tests remain pending.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -199,7 +199,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 14.4 LOD — **Not started**; no acceptance evidence recorded yet.
 - 14.5 asset loading — **Not started**; no acceptance evidence recorded yet.
 - 14.6 memory — **Not started**; no acceptance evidence recorded yet.
-- 14.7 desktop browsers (headless CI only) — **Not started**; no acceptance evidence recorded yet.
+- 14.7 desktop browsers (headless CI only) — **In progress**; Chrome on ubuntu-24.04 passed the responsive browser smoke and produced nine 720×1576 / 1576×720 screenshots in CI #491. Other desktop browser engines and the complete ending flow remain untested.
 - 14.8 mobile browsers — **Not started**; no acceptance evidence recorded yet.
 - 14.9 touch controls — **Not started**; no acceptance evidence recorded yet.
 - 14.10 character tests — **Not started**; no acceptance evidence recorded yet.
@@ -208,8 +208,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 14.13 save/load tests — **Not started**; no acceptance evidence recorded yet.
 - 14.14 zone transition tests — **Not started**; no acceptance evidence recorded yet.
 - 14.15 gameplay bugs — **Not started**; no acceptance evidence recorded yet.
-- 14.16 accessibility — **In progress**; reduced-motion setting and 44×44 px minimum HUD/close button CSS are implemented; browser-measured visible touch-target and 4.5:1 core text contrast checks have not run because the browser test currently fails at initial menu readiness.
-- 14.17 benchmarks — **In progress**; optional FPS, frame-time p50/p95 and JS heap overlay is implemented in commit `fd68f911a0db203b501e42606887d1d5038086cf`; browser-measured p95 and 720×1576 screenshot remain pending the menu-readiness fix.
+- 14.16 accessibility — **In progress**; CI #491 browser measured visible touch targets at or above 44×44 px and core menu/objective text at or above 4.5:1 contrast. Reduced-motion, high-contrast and text-size settings are present; colorblind-palette review and physical-device accessibility checks remain pending.
+- 14.17 benchmarks — **In progress**; CI #491 opened the performance overlay and verified that p95 frame time is populated, with a 720×1576 screenshot captured. The ≤33 ms p95 target and memory stability must still be measured on the owner's Android phone.
 
 ## 15 Release
 - 15.1 final build — **Not started**; no acceptance evidence recorded yet.
