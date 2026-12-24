@@ -153,13 +153,18 @@ function validatePayload(value:unknown):value is ApplicationSavePayload{
     appearance.topId!=="starter-top"||appearance.pantsId!=="starter-pants"||appearance.shoesId!=="starter-shoes")return false;
   if(!Inventory.fromJSON(inventory))return false;
   if(!isRecord(quests)||!uniqueRegionIds(quests.activeQuestIds)||!uniqueRegionIds(quests.completedQuestIds)||!isRecord(quests.objectiveProgress))return false;
-  if(quests.activeQuestIds.some(id=>quests.completedQuestIds.includes(id)))return false;
+  const activeQuestIds=quests.activeQuestIds as RegionId[];
+  const completedQuestIds=quests.completedQuestIds as RegionId[];
+  if(activeQuestIds.some(id=>completedQuestIds.includes(id)))return false;
   for(const [id,progress] of Object.entries(quests.objectiveProgress)){
     if(!OBJECTIVE_IDS.has(id)||!isFiniteNumber(progress)||progress<0)return false;
   }
   if(!isRecord(runestones)||!uniqueRegionIds(runestones.restoredRegionIds))return false;
-  if(!isRecord(zones)||!uniqueRegionIds(zones.unlockedRegionIds)||!zones.unlockedRegionIds.includes("veiled-grove")||
-    !zones.unlockedRegionIds.includes(player.regionId)||runestones.restoredRegionIds.some(id=>!zones.unlockedRegionIds.includes(id)))return false;
+  const restoredRegionIds=runestones.restoredRegionIds as RegionId[];
+  if(!isRecord(zones)||!uniqueRegionIds(zones.unlockedRegionIds))return false;
+  const unlockedRegionIds=zones.unlockedRegionIds as RegionId[];
+  if(!unlockedRegionIds.includes("veiled-grove")||!unlockedRegionIds.includes(player.regionId)||
+    restoredRegionIds.some(id=>!unlockedRegionIds.includes(id)))return false;
   if(!isRecord(progression)||!isInteger(progression.experience,0,Number.MAX_SAFE_INTEGER)||
     !isInteger(progression.level,1,10)||!isInteger(progression.currency,0,Number.MAX_SAFE_INTEGER))return false;
   if(!isRecord(gathering)||!Array.isArray(gathering.herbRespawnAt))return false;
