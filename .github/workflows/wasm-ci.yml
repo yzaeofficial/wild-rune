@@ -336,29 +336,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  character-render:
-    if: ${{ github.event_name == 'push' && contains(toJSON(github.event.commits), 'web/assets/characters/') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        timeout-minutes: 2
-      - name: Install archive inspection tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
-        timeout-minutes: 5
-      - name: Download and inspect official Quaternius Standard CC0 archive
-        run: |
-          bash tools/characters/inspect_quaternius_standard.sh
-        timeout-minutes: 12
-      - name: Upload exact archive and license inspection evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: wildrune-quaternius-standard-inspection
-          path: build/character-inspection/
-          if-no-files-found: error
-          retention-days: 14
-
   publish-preview:
     needs: [core, browser]
     if: false # Preview workflow is introduced at P1; production publishing is never automatic.
