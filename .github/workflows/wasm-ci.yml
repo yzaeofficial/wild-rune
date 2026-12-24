@@ -337,33 +337,26 @@ jobs:
           retention-days: 14
 
   character-render:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(join(github.event.head_commit.modified, ' '), 'assets/characters/'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(join(github.event.head_commit.modified, ' '), 'web/assets/characters/'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         timeout-minutes: 2
-      - name: Verify active character render inputs
+      - name: Install archive inspection tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+        timeout-minutes: 5
+      - name: Download and inspect official Quaternius Standard CC0 archive
         run: |
-          test -d assets/characters || { echo '::error::No CC0 character base is installed yet.'; exit 1; }
-          test -f tools/characters/render_contact_sheet.py || { echo '::error::Contact-sheet renderer is not installed yet.'; exit 1; }
-        timeout-minutes: 2
-      - name: Write character render summary
-        if: always()
-        run: |
-          mkdir -p build/evidence
-          printf '{"job":"character-render","sha":"%s","result":"%s"}\\n' "$GITHUB_SHA" "${{ job.status }}" > build/evidence/character-render-summary.json
-          echo '| Job | Result | SHA |' >> "$GITHUB_STEP_SUMMARY"
-          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
-          echo "| character-render | ${{ job.status }} | $GITHUB_SHA |" >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload character render evidence
-        if: always()
+          bash tools/characters/inspect_quaternius_standard.sh
+        timeout-minutes: 12
+      - name: Upload exact archive and license inspection evidence
         uses: actions/upload-artifact@v4
         with:
-          name: wildrune-character-render-evidence
-          path: build/evidence
-          if-no-files-found: warn
+          name: wildrune-quaternius-standard-inspection
+          path: build/character-inspection/
+          if-no-files-found: error
           retention-days: 14
 
   publish-preview:
