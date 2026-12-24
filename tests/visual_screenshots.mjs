@@ -84,7 +84,8 @@ try {
   async function assertCoreTextContrast() {
     const ratios = await page.evaluate(() => {
       const luminance = (color) => {
-        const values = color.match(/[\\d.]+/g)?.slice(0,3).map(Number) ?? [0,0,0];
+        const open=color.indexOf("("),close=color.lastIndexOf(")");
+        const values=open>=0&&close>open?color.slice(open+1,close).split(",").map(value=>Number(value.trim())).slice(0,3):[0,0,0];
         const linear = values.map(value => {
           const channel=value/255;
           return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4;

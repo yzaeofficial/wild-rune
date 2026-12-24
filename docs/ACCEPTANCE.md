@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #488 core passed on exact code SHA `6e1f60d326779658bf5293c62f5ef07d2f89184f`. The browser starts the 3D scene and reaches the settings/accessibility assertions, where the contrast test fails due to its CSS RGB parser and hidden-descendant filter. The parser/visibility logic and objective-panel readability are corrected in the next commit. Character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #489 core passed on exact code SHA `56e97b6da04c6c71da88f0faaf8616dba9584a7a`. Browser reaches settings/accessibility checks; the contrast test still fails because the revised RGB parser used an over-escaped digit regex. The next correction uses direct comma-separated channel parsing. Character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
