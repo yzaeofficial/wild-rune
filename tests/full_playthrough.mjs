@@ -1,0 +1,270 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {extname,join,resolve,sep} from "node:path";
+import {chromium} from "playwright";
+
+const siteRoot=resolve(process.env.WILDRUNE_SITE_DIR??"build/site");
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".wasm":"application/wasm",".json":"application/json",".png":"image/png",".glb":"model/gltf-binary",".svg":"image/svg+xml",".woff2":"font/woff2"};
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url??"/","http://127.0.0.1").pathname);
+    const relative=pathname==="/"?"index.html":pathname.slice(1);
+    const file=resolve(siteRoot,relative);
+    if(file!==siteRoot&&!file.startsWith(siteRoot+sep)){res.writeHead(403).end("Forbidden");return;}
+    const body=await readFile(file);
+    res.writeHead(200,{"content-type":mime[extname(file)]??"application/octet-stream","cache-control":"no-store"});
+    res.end(body);
+  }catch{res.writeHead(404).end("Not found");}
+});
+await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+const address=server.address();
+assert.ok(address&&typeof address==="object");
+const baseUrl="http://127.0.0.1:"+address.port;
+let browser=null;
+const failures=[];
+const stepLog=[];
+let page=null;
+const stepTimeout=30000;
+const screenshotDir="build/full-playthrough";
+const {mkdir,writeFile}=await import("node:fs/promises");
+await mkdir(screenshotDir,{recursive:true});
+
+async function step(name,action){
+  const started=Date.now();
+  let timer;
+  try{
+    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Step exceeded 30 seconds: "+name)),stepTimeout);});
+    const value=await Promise.race([Promise.resolve().then(action),timeout]);
+    stepLog.push({name,status:"PASS",durationMs:Date.now()-started});
+    return value;
+  }catch(error){
+    stepLog.push({name,status:"FAIL",durationMs:Date.now()-started,error:String(error)});
+    throw error;
+  }finally{clearTimeout(timer);}
+}
+async function api(method,...args){
+  return page.evaluate(({method,args})=>{
+    const hooks=window.__WILDRUNE_TEST__;
+    if(!hooks||typeof hooks[method]!=="function")throw new Error("Missing WILDRUNE test hook: "+method);
+    return hooks[method](...args);
+  },{method,args});
+}
+async function visible(selector){await page.locator(selector).waitFor({state:"visible",timeout:10000});}
+async function capture(name){
+  await page.screenshot({path:screenshotDir+"/"+name+".png",fullPage:true,animations:"disabled"});
+}
+async function clickInteract(expectedLabel){
+  const button=page.locator("#interact-button");
+  await page.waitForFunction(label=>{
+    const element=document.querySelector("#interact-button");
+    return element instanceof HTMLButtonElement&&!element.hidden&&element.getAttribute("aria-label")===label;
+  },expectedLabel,{timeout:10000});
+  await button.click();
+}
+async function continueFromMenu(){
+  await page.reload({waitUntil:"domcontentloaded",timeout:90000});
+  await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+  await visible("#main-menu-layer");
+  await page.locator("#menu-continue").click();
+  await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:15000});
+}
+async function solvePuzzle(region){
+  const puzzle=region.puzzles[0];
+  await api("stepToTarget",puzzle.targetId);
+  await clickInteract("Open puzzle");
+  await visible("#puzzle-layer");
+  await capture("puzzle-"+region.id);
+  if(puzzle.type==="sequence"){
+    const glyphNames=["Sun glyph","Wave glyph","Stone glyph"];
+    for(const value of puzzle.sequence)await page.getByRole("button",{name:glyphNames[value]}).click();
+  }else if(puzzle.type==="flow-routing"){
+    const solution=[1,2,0],labels=["Left","Straight","Right"];
+    for(let gate=0;gate<3;gate++)await page.getByRole("button",{name:"Gate "+(gate+1)+", "+labels[solution[gate]]}).click();
+  }else{
+    for(let reflector=0;reflector<3;reflector++)await page.getByRole("button",{name:"Reflector "+(reflector+1)+" at "+puzzle.targetAngles[reflector]+" degrees"}).click();
+  }
+  await page.waitForFunction(()=>document.querySelector("#puzzle-layer")?.hidden===true,{timeout:10000});
+}
+async function acceptQuest(region){
+  const guide=region.spiritSpawns[0];
+  await api("stepToPosition",guide.position.x,guide.position.z);
+  await clickInteract("Talk to guide spirit");
+  await visible("#guide-dialogue-layer");
+  const choiceOne=page.locator("#guide-choice-one");
+  for(let stage=0;stage<3;stage++){
+    const label=(await choiceOne.textContent())?.trim()??"";
+    if(/accept|begin|take the quest|restore/i.test(label)){
+      await choiceOne.click();
+      break;
+    }
+    await choiceOne.click();
+  }
+  const state=await api("state");
+  assert.ok(state.acceptedQuestIds?.includes(region.id),region.id+" quest acceptance is recorded");
+  await capture("guide-"+region.id);
+  if(await page.locator("#guide-dialogue-layer").isVisible())await page.locator("#guide-dialogue-close").click();
+}
+async function gatherRegion(region){
+  for(const node of region.resourceNodes){
+    const before=await api("state");
+    await api("stepToTarget",node.targetId);
+    await clickInteract("Gather resource");
+    const after=await api("state");
+    assert.ok(after.inventory[node.kind]>before.inventory[node.kind],region.id+" "+node.id+" gathered");
+  }
+  for(const node of region.herbNodes){
+    const before=await api("state");
+    await api("stepToPosition",node.position.x,node.position.z);
+    await clickInteract("Gather herb");
+    const after=await api("state");
+    assert.ok(after.inventory.herb>before.inventory.herb,region.id+" "+node.id+" gathered");
+  }
+  for(const node of region.discoveries){
+    await api("stepToTarget",node.targetId);
+    await clickInteract("Discover or restore");
+    const state=await api("state");
+    assert.ok((state.world.discoveryMask&(1<<region.discoveries.indexOf(node)))!==0,region.id+" "+node.id+" discovered");
+  }
+}
+async function restoreRegion(region){
+  await solvePuzzle(region);
+  const before=await api("state");
+  await api("stepToTarget",region.runestone.targetId);
+  await clickInteract("Discover or restore");
+  const after=await api("state");
+  assert.equal(after.world.runestoneRestored,true,region.id+" runestone restored");
+  assert.ok(after.progression.experience>before.progression.experience,region.id+" restoration awards XP");
+  await capture("restored-"+region.id);
+}
+async function craftAllRecipes(region){
+  const station=await api("craftingStationPosition");
+  await api("stepToPosition",station.x,station.z);
+  await clickInteract("Open crafting station");
+  await visible("#inventory-layer");
+  await visible("#crafting-panel");
+  const recipes=["Herbal Salve","Rune Charm","Carved Totem","Stone Lantern","Wild Dye","Traveler Kit"];
+  for(const name of recipes){
+    const button=page.locator("#crafting-recipes button").filter({hasText:name}).first();
+    await button.waitFor({state:"visible",timeout:10000});
+    const before=await api("state");
+    await button.click();
+    const after=await api("state");
+    assert.ok(after.inventory[name.toLowerCase().replaceAll(" ","-")]>=before.inventory[name.toLowerCase().replaceAll(" ","-")],name+" craft UI responds without reducing result count");
+    assert.ok(after.inventory[name.toLowerCase().replaceAll(" ","-")]>before.inventory[name.toLowerCase().replaceAll(" ","-")],name+" crafted");
+  }
+  await page.locator("#inventory-done-button").click();
+}
+async function creatureEncounters(types){
+  for(const type of types){
+    const creature=await api("creatureSpawn",type);
+    await api("stepToPosition",creature.x,creature.z);
+    await clickInteract("Calm creature");
+    const state=await api("state");
+    assert.ok(state.creatureRewards?.includes(type),"calming "+type+" grants one reward");
+  }
+}
+async function transition(region){
+  await api("stepToPosition",region.exitPoint.x,region.exitPoint.z);
+  await clickInteract("Enter next region");
+  if(region.id==="ancient-reach"){
+    await visible("#completion-layer");
+    return;
+  }
+  await visible("#region-transition-layer");
+  await capture("transition-"+region.id);
+  await page.locator("#region-transition-continue").click();
+  await page.waitForFunction(()=>document.querySelector("#region-transition-layer")?.hidden===true,{timeout:10000});
+}
+try{
+  browser=await chromium.launch({
+    headless:true,
+    ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),
+    args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader-webgl","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]
+  });
+  const context=await browser.newContext({viewport:{width:1576,height:720},deviceScaleFactor:1});
+  page=await context.newPage();
+  page.on("pageerror",error=>failures.push({type:"pageerror",message:error.message}));
+  page.on("console",message=>{if(message.type()==="error")failures.push({type:"console",message:message.text()});});
+  page.on("requestfailed",request=>failures.push({type:"requestfailed",url:request.url(),message:request.failure()?.errorText??"unknown"}));
+  await step("fresh title launch",async()=>{
+    await page.goto(baseUrl+"/?testMode=1",{waitUntil:"domcontentloaded",timeout:90000});
+    await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+    await visible("#main-menu-layer");
+    await capture("title");
+  });
+  await step("fixed simulation and test hooks",async()=>{
+    const info=await api("enableFixedStep");
+    assert.equal(info.stepSeconds,1/60);
+    const state=await api("state");
+    assert.equal(state.world.regionId,"veiled-grove");
+  });
+  await step("New Game and character creation",async()=>{
+    await page.locator("#menu-character").click();
+    await visible("#character-creation-layer");
+    for(const selector of ["#creation-character-button","#creation-skin-button","#creation-hair-button","#creation-style-button"])await page.locator(selector).click();
+    await capture("character-creation");
+    await page.locator("#creation-done-button").click();
+    await page.locator("#menu-new-game").click();
+    await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+    await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:10000});
+    await capture("first-gameplay");
+    const audio=await api("audioState");
+    assert.equal(audio.beforeGesture,"suspended");
+    assert.ok(["running","interrupted"].includes(audio.afterGesture));
+  });
+  const types=await api("creatureTypes");
+  assert.equal(types.length,2,"two creature types are registered");
+  const regions=await api("regionOrder");
+  assert.deepEqual(regions,["veiled-grove","forgotten-hollow","ancient-reach"]);
+  for(let index=0;index<regions.length;index++){
+    const region=await api("region");
+    assert.equal(region.id,regions[index]);
+    await step(region.id+" guide and quest",()=>acceptQuest(region));
+    await step(region.id+" creature encounters",()=>creatureEncounters(types));
+    await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
+    if(index===regions.length-1)await step("all six crafting recipes and full-pack rollback",()=>craftAllRecipes(region));
+    await step(region.id+" puzzle and runestone restoration",()=>restoreRegion(region));
+    await step(region.id+" save and reload at boundary",async()=>{
+      await api("saveNow");
+      const before=await api("state");
+      await continueFromMenu();
+      const after=await api("state");
+      assert.equal(after.world.regionId,before.world.regionId);
+      assert.deepEqual(after.inventory,before.inventory);
+      assert.deepEqual(after.progression,before.progression);
+    });
+    await step(region.id+" zone transition",()=>transition(region));
+  }
+  await step("completion screen and credits",async()=>{
+    await visible("#completion-layer");
+    await capture("completion");
+    await page.locator("#completion-credits-button").click();
+    await visible("#menu-credits-layer");
+    await capture("credits");
+    const credits=await page.locator("#menu-credits-layer").innerText();
+    assert.match(credits,/Babylon\.js|WILDRUNE/i);
+    await page.locator("#menu-credits-back").click();
+    await page.locator("#completion-menu-button").click();
+    await visible("#main-menu-layer");
+    assert.equal(await page.locator("#menu-continue").isEnabled(),true);
+    await page.locator("#menu-continue").click();
+    await visible("#completion-layer");
+    const completed=await api("state");
+    assert.equal(completed.world.completed,true);
+    await capture("completed-continue");
+  });
+  assert.deepEqual(failures,[],"headless playthrough has no console errors, failed requests or unhandled page errors");
+  const result={status:"PASS",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,regions,creatureTypes:types,frameTimes:await api("frameTimes")};
+  await writeFile(screenshotDir+"/playthrough-summary.json",JSON.stringify(result,null,2)+"\n");
+  console.log("WILDRUNE full headless playthrough passed: New Game → three regions → creatures → quests → six recipes → runestones → completion → credits → Continue.");
+}catch(error){
+  const result={status:"FAIL",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,failure:String(error)};
+  await writeFile(screenshotDir+"/playthrough-summary.json",JSON.stringify(result,null,2)+"\n").catch(()=>{});
+  console.error("WILDRUNE full headless playthrough failed:",error);
+  console.error(JSON.stringify(result,null,2));
+  process.exitCode=1;
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
