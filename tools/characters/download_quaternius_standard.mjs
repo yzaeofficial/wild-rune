@@ -33,7 +33,7 @@ try{
   const downloadsPage=popup??page;
   await downloadsPage.waitForLoadState("domcontentloaded",{timeout:30000}).catch(()=>{});
   const downloadsUrl=downloadsPage.url();
-  assert.match(downloadsUrl,/\\/download\\//,"The no-payment flow must reach itch.io's download page.");
+  assert.ok(downloadsUrl.includes("/download/"),"The no-payment flow must reach itch.io's download page.");
   const downloadSection=downloadsPage.locator("#game_download_7251445");
   await downloadSection.waitFor({state:"visible",timeout:30000});
   const sectionText=await downloadSection.innerText();
