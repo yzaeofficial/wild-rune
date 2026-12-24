@@ -13,8 +13,8 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.6 WASM↔browser messaging — **Done with evidence**; WASM v2 browser adapter and gameplay smoke passed in build #416.
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
-- 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #491 core and browser jobs passed on exact code SHA `e22d343aacf5ee67e47785f68c8044a199540521`. Browser smoke covers settings, accessibility checks, character creation, New Game, gameplay and pause, with nine portrait/landscape screenshots. Character-render remains skipped until final CC0 character GLBs are integrated; full ending playthrough and phone tests remain pending.
+- 1.9 local save architecture — **In progress**; canonical application save schema v1 now stores world, player, appearance, inventory, quests, zones, progression and herb timers. SHA-256 validation, revisioning, backup recovery, future-version protection and interrupted-write handling pass CI #496. Runtime migration/restore wiring has a static contract; full browser migration and recovery playthrough remains pending.
+- 1.10 automated build and CI checks — **In progress**; CI #496 core and browser jobs passed on exact code SHA `17bcc1dcadcd1aa81ba04f43f5aaf55e06d6c2e4`. Browser job captured responsive UI screenshots with verified dimensions. This is not a full ending playthrough; character-render remains skipped until final CC0 character GLBs are integrated, and phone tests remain pending.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -133,17 +133,17 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 9.10 tracking — **Not started**; no acceptance evidence recorded yet.
 - 9.11 completion — **Not started**; no acceptance evidence recorded yet.
 - 9.12 rewards — **Not started**; no acceptance evidence recorded yet.
-- 9.13 quest saving — **In progress**; accepted region quest IDs persist in a validated versioned localStorage record and clear on New Game/save deletion; contract passed CI #481. Canonical application save schema v1 is still unfinished.
+- 9.13 quest saving — **Done with evidence**; accepted/completed region quest IDs are included in canonical application save v1 and restored by the runtime; save validation and runtime wiring contracts passed CI #496. Browser migration/reload acceptance remains pending.
 
 ## 10 Progression and rewards
-- 10.1 experience — **Not started**; no acceptance evidence recorded yet.
+- 10.1 experience — **In progress**; one-time resource gathering grants 5 XP, discoveries grant 15 XP, and runestone restoration grants 100 XP; progression contract passed CI #496. Quest rewards remain unfinished.
 - 10.2 levels — **Not started**; no acceptance evidence recorded yet.
 - 10.3 progression rewards — **Not started**; no acceptance evidence recorded yet.
-- 10.4 currency — **Not started**; no acceptance evidence recorded yet.
+- 10.4 currency — **In progress**; runestone restoration grants 25 earned currency; value is persisted in application save v1 and shown in HUD; progression and save contracts passed CI #496. Spending/unlocks remain unfinished.
 - 10.5 cosmetic unlocks — **Not started**; no acceptance evidence recorded yet.
 - 10.6 clothing rewards — **Not started**; no acceptance evidence recorded yet.
 - 10.7 exploration rewards — **Not started**; no acceptance evidence recorded yet.
-- 10.8 quest rewards — **Not started**; no acceptance evidence recorded yet.
+- 10.8 quest rewards — **Not started**; quest completion is tracked, but separate quest reward grants are not implemented.
 - 10.9 event rewards — **Not started**; no acceptance evidence recorded yet.
 - 10.10 reward tracking — **Not started**; no acceptance evidence recorded yet.
 
@@ -199,7 +199,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 14.4 LOD — **Not started**; no acceptance evidence recorded yet.
 - 14.5 asset loading — **Not started**; no acceptance evidence recorded yet.
 - 14.6 memory — **Not started**; no acceptance evidence recorded yet.
-- 14.7 desktop browsers (headless CI only) — **In progress**; Chrome on ubuntu-24.04 passed the responsive browser smoke and produced nine 720×1576 / 1576×720 screenshots in CI #491. Other desktop browser engines and the complete ending flow remain untested.
+- 14.7 desktop browsers (headless CI only) — **In progress**; Chrome on ubuntu-24.04 passed responsive screenshot capture and dimension checks in CI #496. Other desktop browser engines and the complete ending flow remain untested.
 - 14.8 mobile browsers — **Not started**; no acceptance evidence recorded yet.
 - 14.9 touch controls — **Not started**; no acceptance evidence recorded yet.
 - 14.10 character tests — **Not started**; no acceptance evidence recorded yet.
