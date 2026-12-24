@@ -12,7 +12,7 @@ on:
       - "web/assets/characters/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   character-render:
@@ -33,14 +33,40 @@ jobs:
       - name: Download only the free Standard file without payment or account
         run: node tools/characters/download_quaternius_standard.mjs
         timeout-minutes: 8
-      - name: Install archive inspection tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+      - name: Install archive and texture inspection tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip imagemagick
         timeout-minutes: 5
       - name: Inspect archive integrity, file inventory and bundled license
         env:
           WILDRUNE_CHARACTER_ARCHIVE: build/character-inspection/Universal Base Characters[Standard].zip
         run: bash tools/characters/inspect_quaternius_standard.sh
         timeout-minutes: 5
+      - name: Convert rigged male and female glTF bases to self-contained GLB
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/wildrune-quaternius-standard/extracted/Universal Base Characters[Standard]/Base Characters/Godot - UE"
+          STAGE="$RUNNER_TEMP/wildrune-character-models"
+          mkdir -p "$STAGE/male" "$STAGE/female" web/assets/characters/licenses
+          for gender in male female; do
+            if [ "$gender" = male ]; then model="Superhero_Male_FullBody"; else model="Superhero_Female_FullBody"; fi
+            cp "$SRC/$model.gltf" "$SRC/$model.bin" "$STAGE/$gender/"
+            node - "$SRC/$model.gltf" "$STAGE/$gender" <<'NODE'
+          const fs=require('node:fs');const path=require('node:path');const file=process.argv[2],dir=process.argv[3];const gltf=JSON.parse(fs.readFileSync(file,'utf8'));for(const image of gltf.images??[]){let p=path.join(path.dirname(file),image.uri);if(!fs.existsSync(p)&&p.endsWith('_png.png'))p=p.replace('_png.png','.png');if(!fs.existsSync(p))throw new Error('Missing image '+p);fs.copyFileSync(p,path.join(dir,path.basename(p)));}
+          NODE
+            find "$STAGE/$gender" -maxdepth 1 -type f -name '*.png' -print0 | while IFS= read -r -d '' image; do mogrify -resize '1024x1024>' -strip -define png:compression-level=9 "$image"; done
+            node tools/characters/pack_quaternius_gltf.mjs "$STAGE/$gender/$model.gltf" "web/assets/characters/wildrune_$gender.glb" "$gender" "build/character-inspection/Universal Base Characters[Standard].zip" "$RUNNER_TEMP/wildrune-quaternius-standard/extracted/Universal Base Characters[Standard]/License_Standard.txt" "web/assets/characters/licenses/License_Standard.txt" "web/assets/characters/manifest.json" "ATTRIBUTIONS.md"
+          done
+      - name: Commit generated CC0 base assets to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/assets/characters/wildrune_male.glb web/assets/characters/wildrune_female.glb web/assets/characters/licenses/License_Standard.txt web/assets/characters/manifest.json ATTRIBUTIONS.md
+          if ! git diff --cached --quiet; then
+            git commit -m "feat(characters): add verified Quaternius CC0 humanoid bases"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo "Generated character assets match the feature branch."
+          fi
       - name: Upload exact archive and license inspection evidence
         if: always()
         uses: actions/upload-artifact@v4

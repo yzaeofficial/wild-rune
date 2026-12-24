@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "runtimeFormat": "glTF 2.0 binary (GLB)",
-  "status": "blocked-pending-authored-character-assets",
+  "status": "cc0-archive-verified-awaiting-runtime-integration",
   "visualReference": {
     "male": "Approved WILDRUNE male concept generated in the project conversation: semi-realistic young adult adventurer, layered tousled dark hair, defined but natural face, lean athletic anatomy, fitted dark shirt, dark shorts and light sneakers.",
     "female": "Approved WILDRUNE female concept generated in the project conversation: matching semi-realistic fantasy-game visual quality, natural athletic anatomy, refined face, detailed hairstyle and coordinated practical adventurer clothing.",
@@ -57,5 +57,6 @@
       "status": "not-yet-produced"
     }
   ],
-  "notes": "The previously selected CharacterCreator traveler and all of its generated GLB variants are retired from this build. Do not restore them as fallbacks. The new character assets must be authored and their provenance/license recorded before the runtime can pass its asset gate."
+  "notes": "The previously selected CharacterCreator traveler and all of its generated GLB variants are retired from this build. Do not restore them as fallbacks. The new character assets must be authored and their provenance/license recorded before the runtime can pass its asset gate.",
+  "baseAssets": []
 }

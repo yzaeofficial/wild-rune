@@ -67,7 +67,7 @@ try{
     suggestedFilename:suggested,
     downloadUrl:downloadsUrl,
     itchFileId:7251445,
-    downloadsSectionText:sectionText,
+    downloadControlCount:downloadCount,
     sourceAuthor:"Quaternius",
     sourceLicenseClaim:"CC0 1.0 Universal (verified against bundled archive license in the next step)",
     pageErrors:errors,
