@@ -970,6 +970,13 @@ async function boot(): Promise<void> {
   const testModeRequested=new URLSearchParams(window.location.search).get("testMode")==="1";
   const testHooksEnabled=testBuildEnabled&&testModeRequested&&devFallbackHost;
   let testCharacterSwitchCount=0;
+
+  const assetRoot = new URL("./assets/characters/", import.meta.url).href;
+  let startupApplicationSave:ApplicationLoadResult={kind:"empty"};
+  try{startupApplicationSave=loadApplicationSave(localStorage);}catch{}
+  const savedApplicationCharacter=startupApplicationSave.kind==="loaded"?startupApplicationSave.envelope.payload.character:null;
+  const requestedCharacter = new URLSearchParams(window.location.search).get("character");
+  let characterGender: "male" | "female" = requestedCharacter==="female"?"female":requestedCharacter==="male"?"male":savedApplicationCharacter?.archetype??"male";
   if(testHooksEnabled){
     try{
       const previousCharacter=sessionStorage.getItem("wildrune.test.character.v1");
@@ -979,13 +986,6 @@ async function boot(): Promise<void> {
       sessionStorage.setItem("wildrune.test.character.v1",characterGender);
     }catch{}
   }
-
-  const assetRoot = new URL("./assets/characters/", import.meta.url).href;
-  let startupApplicationSave:ApplicationLoadResult={kind:"empty"};
-  try{startupApplicationSave=loadApplicationSave(localStorage);}catch{}
-  const savedApplicationCharacter=startupApplicationSave.kind==="loaded"?startupApplicationSave.envelope.payload.character:null;
-  const requestedCharacter = new URLSearchParams(window.location.search).get("character");
-  let characterGender: "male" | "female" = requestedCharacter==="female"?"female":requestedCharacter==="male"?"male":savedApplicationCharacter?.archetype??"male";
   const skinPalette = [
     {label:"Light",color:new Color3(0.88,0.69,0.55)},
     {label:"Natural",color:new Color3(0.68,0.45,0.32)},
