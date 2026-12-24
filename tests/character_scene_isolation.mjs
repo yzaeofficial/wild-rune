@@ -45,6 +45,8 @@ try{
     await page.locator("#character-button").click();
     await navigation;
     await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+    await page.locator("#main-menu-layer").waitFor({state:"visible",timeout:15000});
+    await page.locator("#menu-continue").click();
     await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:15000});
     const current=await inspect();
     assert.notEqual(current.activeCharacterId,previousState.activeCharacterId,"Each toggle switches the active body.");

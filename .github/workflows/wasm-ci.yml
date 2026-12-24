@@ -195,7 +195,7 @@ jobs:
 
       - name: Bundle Babylon.js browser game
         run: |
-          ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js
+          ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js --define:__WILDRUNE_TEST_BUILD__=false
           cp web/index.html web/styles.css build/site/
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
@@ -314,9 +314,14 @@ jobs:
         with:
           name: wildrune-browser-build
           path: build/site
+      - name: Create isolated test-only browser bundle
+        run: |
+          cp -a build/site build/site-test
+          ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --define:__WILDRUNE_TEST_BUILD__=true --outfile=build/site-test/main.js
       - name: Run complete WILDRUNE v1 verification
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          WILDRUNE_SITE_DIR: build/site-test
           V1_SUMMARY_PATH: build/evidence/v1-summary.json
         run: node scripts/verify-v1.mjs
         timeout-minutes: 30

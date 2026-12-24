@@ -38,6 +38,8 @@ import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
 import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState } from "./progression";
 
+declare const __WILDRUNE_TEST_BUILD__:boolean;
+
 type WildRuneModule = Awaited<ReturnType<typeof createWildRuneModule>>;
 
 const ITEM_GLYPHS:Readonly<Record<ItemId,string>>={
@@ -964,6 +966,19 @@ async function boot(): Promise<void> {
   const devFallbackRequested = new URLSearchParams(window.location.search).get("DEV_CHARACTER_FALLBACK") === "1";
   const devFallbackHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
   const DEV_CHARACTER_FALLBACK_ENABLED = devFallbackRequested && devFallbackHost;
+  const testBuildEnabled=typeof __WILDRUNE_TEST_BUILD__!=="undefined"&&__WILDRUNE_TEST_BUILD__;
+  const testModeRequested=new URLSearchParams(window.location.search).get("testMode")==="1";
+  const testHooksEnabled=testBuildEnabled&&testModeRequested&&devFallbackHost;
+  let testCharacterSwitchCount=0;
+  if(testHooksEnabled){
+    try{
+      const previousCharacter=sessionStorage.getItem("wildrune.test.character.v1");
+      testCharacterSwitchCount=Number(sessionStorage.getItem("wildrune.test.character-switches.v1")??"0");
+      if(previousCharacter&&previousCharacter!==characterGender)testCharacterSwitchCount+=1;
+      sessionStorage.setItem("wildrune.test.character-switches.v1",String(testCharacterSwitchCount));
+      sessionStorage.setItem("wildrune.test.character.v1",characterGender);
+    }catch{}
+  }
 
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
   let startupApplicationSave:ApplicationLoadResult={kind:"empty"};
@@ -1020,6 +1035,24 @@ async function boot(): Promise<void> {
     characterMeshes = devCharacterController.meshes;
     showMessage("Development mannequin active. This is not release art.");
   }
+  function tagCharacterAssetMetadata():void {
+    const tag=(value:{metadata?:unknown},assetId:string):void=>{
+      const previous=value.metadata&&typeof value.metadata==="object"?value.metadata as Record<string,unknown>:{};
+      value.metadata={...previous,wildruneCharacterAssetId:assetId};
+    };
+    for(const mesh of characterMeshes){
+      tag(mesh,characterGender);
+      const material=mesh.material;
+      if(!material)continue;
+      tag(material,characterGender);
+      const materials=material instanceof MultiMaterial?material.subMaterials.filter((entry):entry is Material=>entry!==null):[material];
+      for(const entry of materials){
+        tag(entry,characterGender);
+        for(const texture of entry.getActiveTextures())tag(texture,characterGender);
+      }
+    }
+  }
+
   const hairStyleMeshes = characterMeshes.filter(mesh =>
     /^WILDRUNE_HAIR_STYLE_[1-4]$/i.test(mesh.name)
   );
@@ -1095,6 +1128,7 @@ async function boot(): Promise<void> {
   }
 
   applyCharacterAppearance();
+  tagCharacterAssetMetadata();
 
   const characterRoots = new Set(
     [...characterMeshes, ...characterTransformNodes].filter(node => !node.parent)
@@ -1214,6 +1248,7 @@ async function boot(): Promise<void> {
   let lastPointerX=0;
   let lastPointerY=0;
   let previousTime = 0;
+  let fixedStepTestMode=false;
   let hudElapsed = 0;
   let footstepsElapsed = 0;
   let ambienceCueElapsed = 0;
@@ -2360,7 +2395,7 @@ async function boot(): Promise<void> {
   shadows.addShadowCaster(spirit);
   scene.onBeforeRenderObservable.add(()=>{
     const now=performance.now();
-    const dt=previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
+    const dt=fixedStepTestMode?1/60:previousTime===0?0:Math.min((now-previousTime)/1000,0.05);
     previousTime=now;
     if(!paused && dt>0){updateLightingCycle(dt);updateRainEffect(dt);}
     if(!paused && !inventoryOpen && !puzzlePanelOpen && dt>0){
@@ -2508,6 +2543,44 @@ async function boot(): Promise<void> {
       frameCount=0;fpsTimer=0;
     }
   });
+
+  if(testHooksEnabled){
+    const hooks={
+      characterSceneStats:()=>{
+        const taggedMeshes=scene.meshes.filter(mesh=>mesh.metadata?.wildruneCharacterAssetId!==undefined);
+        const taggedMaterials=new Set<Material>();
+        const taggedTextures=new Set<object>();
+        for(const mesh of taggedMeshes){
+          const material=mesh.material;
+          if(!material)continue;
+          if(material instanceof MultiMaterial){
+            for(const child of material.subMaterials){
+              if(!child)continue;
+              taggedMaterials.add(child);
+              for(const texture of child.getActiveTextures())taggedTextures.add(texture);
+            }
+          }else{
+            taggedMaterials.add(material);
+            for(const texture of material.getActiveTextures())taggedTextures.add(texture);
+          }
+        }
+        const inactive=(values:Iterable<{metadata?:unknown;uniqueId?:number}>)=>Array.from(values)
+          .filter(value=>(value.metadata as {wildruneCharacterAssetId?:string}|null)?.wildruneCharacterAssetId!==characterGender)
+          .map(value=>value.uniqueId??-1);
+        return {
+          activeCharacterId:characterGender,
+          activeMeshCount:taggedMeshes.filter(mesh=>mesh.metadata?.wildruneCharacterAssetId===characterGender).length,
+          activeMaterialCount:Array.from(taggedMaterials).filter(material=>material.metadata?.wildruneCharacterAssetId===characterGender).length,
+          activeTextureCount:Array.from(taggedTextures).filter(texture=>(texture as {metadata?:{wildruneCharacterAssetId?:string}}).metadata?.wildruneCharacterAssetId===characterGender).length,
+          inactiveCharacterMeshIds:inactive(scene.meshes),
+          inactiveCharacterMaterialIds:inactive(scene.materials),
+          inactiveCharacterTextureIds:inactive(scene.textures),
+          switchCount:testCharacterSwitchCount
+        };
+      }
+    };
+    (window as Window & {__WILDRUNE_TEST__?:typeof hooks}).__WILDRUNE_TEST__=hooks;
+  }
 
   updateHud();
   setLoadingStage("World ready.", 100);
