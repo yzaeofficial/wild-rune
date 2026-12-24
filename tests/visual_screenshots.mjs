@@ -29,28 +29,47 @@ try {
   const page = await browser.newPage({ viewport: { width: 720, height: 1576 }, deviceScaleFactor: 1 });
   const pageErrors = [];
   const consoleErrors = [];
+  const failedRequests = [];
+  const badResponses = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => failedRequests.push({url:request.url(),failure:request.failure()?.errorText??"unknown"}));
+  page.on("response", response => { if(response.status()>=400)badResponses.push({url:response.url(),status:response.status()}); });
   await page.goto(baseUrl + "/?DEV_CHARACTER_FALLBACK=1", { waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
-  try {
-    await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === false, { timeout: 10000 });
-  } catch (error) {
+
+  async function captureBootDiagnostics(stage, error) {
     const initialState = await page.evaluate(() => {
       const menu = document.querySelector("#main-menu-layer");
       const loading = document.querySelector("#loading-layer");
+      const progress = document.querySelector("#loading-progress");
       return {
         menuExists: !!menu,
         menuHidden: menu instanceof HTMLElement ? menu.hidden : null,
-        menuMarkup: menu?.outerHTML.slice(0, 2400) ?? null,
+        loadingExists: !!loading,
         loadingHidden: loading instanceof HTMLElement ? loading.hidden : null,
-        bodyText: document.body.innerText.slice(0, 1600),
+        loadingStatus: document.querySelector("#loading-status")?.textContent ?? null,
+        loadingProgress: progress?.getAttribute("aria-valuenow") ?? null,
+        runtimeState: document.querySelector("#runtime-state")?.textContent ?? null,
+        bodyText: document.body.innerText.slice(0, 2000),
         readyState: document.readyState,
-        canvasExists: !!document.querySelector("#game-canvas")
+        canvasExists: !!document.querySelector("#game-canvas"),
+        canvasSize: (()=>{const canvas=document.querySelector("#game-canvas");return canvas instanceof HTMLCanvasElement?{width:canvas.width,height:canvas.height}:null;})()
       };
     });
-    await page.screenshot({ path: output + "/00-initial-menu-failure.png", fullPage: true }).catch(() => {});
-    console.error("Initial menu diagnostic:", JSON.stringify({ initialState, pageErrors, consoleErrors }));
+    await page.screenshot({ path: output + "/00-boot-failure-" + stage + ".png", fullPage: true }).catch(() => {});
+    console.error("WILDRUNE boot diagnostic:", JSON.stringify({stage,error:error instanceof Error?error.message:String(error),initialState,pageErrors,consoleErrors,failedRequests,badResponses}));
+  }
+
+  try {
+    await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
+  } catch (error) {
+    await captureBootDiagnostics("loading",error);
+    throw error;
+  }
+  try {
+    await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === false, { timeout: 10000 });
+  } catch (error) {
+    await captureBootDiagnostics("menu",error);
     throw error;
   }
 
