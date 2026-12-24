@@ -32,29 +32,28 @@ try{
   const popup=await popupPromise;
   const downloadsPage=popup??page;
   await downloadsPage.waitForLoadState("domcontentloaded",{timeout:30000}).catch(()=>{});
-  await downloadsPage.getByText(expectedName,{exact:false}).first().waitFor({state:"visible",timeout:30000}).catch(async()=>{
-    const diagnostic={
-      url:downloadsPage.url(),
-      title:await downloadsPage.title().catch(()=>""),
-      bodyText:await downloadsPage.locator("body").innerText().catch(()=>""),
-      links:await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({text:(anchor.textContent??"").trim(),href:anchor.href}))).catch(()=>[]),
-      buttons:await downloadsPage.locator("button").evaluateAll(buttons=>buttons.map(button=>(button.textContent??"").trim())).catch(()=>[])
-    };
-    await writeFile(join(output,"download-page-diagnostic.json"),JSON.stringify(diagnostic,null,2)+"\\n");
-    await downloadsPage.screenshot({path:join(output,"download-page-diagnostic.png"),fullPage:true}).catch(()=>{});
-    throw new Error("The free-download popup did not expose the Standard file. Diagnostic saved.");
-  });
-  const links=await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({
-    text:(anchor.textContent??"").trim(),
-    href:anchor.href
-  })));
-  const standardLink=links.find(link=>link.text.includes(expectedName));
-  assert.ok(standardLink,"The no-payment downloads page must expose the exact Standard file. Available links: "+JSON.stringify(links));
-  assert.ok(!/Source/i.test(standardLink.text+standardLink.href),"Never request the paid Source archive.");
-  const downloadLink=downloadsPage.locator("a[href]").filter({hasText:"Universal Base Characters[Standard].zip"}).first();
+  const downloadsUrl=downloadsPage.url();
+  assert.match(downloadsUrl,/\\/download\\//,"The no-payment flow must reach itch.io's download page.");
+  const downloadSection=downloadsPage.locator("#game_download_7251445");
+  await downloadSection.waitFor({state:"visible",timeout:30000});
+  const sectionText=await downloadSection.innerText();
+  const downloadControls=downloadsPage.getByText("Download",{exact:true});
+  const downloadCount=await downloadControls.count();
+  const diagnostic={
+    url:downloadsUrl,
+    title:await downloadsPage.title().catch(()=>""),
+    sectionId:"game_download_7251445",
+    sectionText,
+    downloadControlCount:downloadCount,
+    pageErrors:errors,
+    failedRequests:requests
+  };
+  await writeFile(join(output,"download-page-diagnostic.json"),JSON.stringify(diagnostic,null,2)+"\\n");
+  await downloadsPage.screenshot({path:join(output,"itch-downloads-page.png"),fullPage:true}).catch(()=>{});
+  assert.equal(downloadCount,1,"The official no-payment token page must expose exactly one download control for the selected Standard archive.");
   const [download]=await Promise.all([
     downloadsPage.waitForEvent("download",{timeout:60000}),
-    downloadLink.click({timeout:15000})
+    downloadControls.first().click({timeout:15000})
   ]);
   const suggested=download.suggestedFilename();
   assert.match(suggested,/Universal Base Characters\[Standard\]\.zip/i,"Downloaded filename must be Standard.");
@@ -67,14 +66,15 @@ try{
     paymentMade:false,
     chosenFile:expectedName,
     suggestedFilename:suggested,
-    downloadUrl:standardLink.href,
+    downloadUrl:downloadsUrl,
+    itchFileId:7251445,
+    downloadsSectionText:sectionText,
     sourceAuthor:"Quaternius",
     sourceLicenseClaim:"CC0 1.0 Universal (verified against bundled archive license in the next step)",
     pageErrors:errors,
     failedRequests:requests
   };
   await writeFile(join(output,"download-flow.json"),JSON.stringify(metadata,null,2)+"\n");
-  await downloadsPage.screenshot({path:join(output,"itch-downloads-page.png"),fullPage:true}).catch(()=>{});
   console.log("Downloaded the free Standard archive via the official no-payment flow; no account or payment was used.");
 }catch(error){
   console.error("Official Standard download flow failed:",error);
