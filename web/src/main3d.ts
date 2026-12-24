@@ -2565,7 +2565,10 @@ async function boot(): Promise<void> {
           }
         }
         const inactive=(values:Iterable<{metadata?:unknown;uniqueId?:number}>)=>Array.from(values)
-          .filter(value=>(value.metadata as {wildruneCharacterAssetId?:string}|null)?.wildruneCharacterAssetId!==characterGender)
+          .filter(value=>{
+            const assetId=(value.metadata as {wildruneCharacterAssetId?:string}|null)?.wildruneCharacterAssetId;
+            return typeof assetId==="string"&&assetId!==characterGender;
+          })
           .map(value=>value.uniqueId??-1);
         return {
           activeCharacterId:characterGender,
