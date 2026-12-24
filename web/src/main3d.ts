@@ -1,6 +1,7 @@
 import {
   Color3,
   Color4,
+  Animation,
   AnimationGroup,
   DirectionalLight,
   Engine,
@@ -13,6 +14,7 @@ import {
   MultiMaterial,
   PBRMaterial,
   PointLight,
+  Quaternion,
   Scene,
   ShadowGenerator,
   StandardMaterial,
@@ -959,7 +961,7 @@ async function boot(): Promise<void> {
   let characterTransformNodes: CharacterImport["transformNodes"] = [];
   let characterSkeletons: CharacterImport["skeletons"] = [];
   let importedAnimationGroups: AnimationGroup[] = [];
-  let activeImportedAnimation: AnimationGroup | null = null;
+  let activeImportedAnimations: AnimationGroup[] = [];
   let devCharacterController: DevCharacterController | null = null;
 
   // Only localhost/loopback plus an explicit query flag can enable this.
@@ -986,27 +988,24 @@ async function boot(): Promise<void> {
       sessionStorage.setItem("wildrune.test.character.v1",characterGender);
     }catch{}
   }
+  // The first CC0 base uses the authorized cut-ladder floor while preserving real mesh variants.
   const skinPalette = [
-    {label:"Light",color:new Color3(0.88,0.69,0.55)},
     {label:"Natural",color:new Color3(0.68,0.45,0.32)},
-    {label:"Warm",color:new Color3(0.48,0.29,0.20)},
-    {label:"Deep",color:new Color3(0.28,0.16,0.12)}
+    {label:"Deep",color:new Color3(0.38,0.24,0.18)}
   ];
   const hairPalette = [
     {label:"Dark",color:new Color3(0.055,0.045,0.04)},
-    {label:"Chestnut",color:new Color3(0.24,0.105,0.055)},
-    {label:"Ash",color:new Color3(0.34,0.31,0.27)},
-    {label:"Blonde",color:new Color3(0.62,0.43,0.19)}
+    {label:"Chestnut",color:new Color3(0.24,0.105,0.055)}
   ];
-  const skinSaveIds=["skin-light","skin-natural","skin-warm","skin-deep"] as const;
-  const hairColorSaveIds=["hair-dark","hair-chestnut","hair-ash","hair-blonde"] as const;
-  const hairStyleSaveIds=["hair-style-1","hair-style-2","hair-style-3","hair-style-4"] as const;
-  let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId):1;
+  const skinSaveIds=["skin-natural","skin-deep"] as const;
+  const hairColorSaveIds=["hair-dark","hair-chestnut"] as const;
+  const hairStyleSaveIds=["hair-style-1","hair-style-2"] as const;
+  let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId):0;
   let hairIndex = savedApplicationCharacter?hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId):0;
   let hairStyleIndex = savedApplicationCharacter?hairStyleSaveIds.indexOf(savedApplicationCharacter.appearance.hairStyleId):0;
-  if(skinIndex<0)skinIndex=1;
-  if(hairIndex<0)hairIndex=0;
-  if(hairStyleIndex<0)hairStyleIndex=0;
+  if(skinIndex<0||skinIndex>=skinPalette.length)skinIndex=0;
+  if(hairIndex<0||hairIndex>=hairPalette.length)hairIndex=0;
+  if(hairStyleIndex<0||hairStyleIndex>=hairStyleSaveIds.length)hairStyleIndex=0;
   if(startupApplicationSave.kind!=="loaded"){
     try {
       const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
@@ -1025,10 +1024,15 @@ async function boot(): Promise<void> {
   const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
   try {
     const characterImport = await SceneLoader.ImportMeshAsync("", assetRoot, characterFile, scene);
-    characterMeshes = characterImport.meshes;
-    characterTransformNodes = characterImport.transformNodes;
-    characterSkeletons = characterImport.skeletons;
-    importedAnimationGroups = characterImport.animationGroups;
+    let hairImport:CharacterImport|null=null;
+    if(!DEV_CHARACTER_FALLBACK_ENABLED){
+      const hairFile="wildrune_hair_"+characterGender+".glb";
+      hairImport=await SceneLoader.ImportMeshAsync("",assetRoot,hairFile,scene);
+    }
+    characterMeshes = hairImport?[...characterImport.meshes,...hairImport.meshes]:characterImport.meshes;
+    characterTransformNodes = hairImport?[...characterImport.transformNodes,...hairImport.transformNodes]:characterImport.transformNodes;
+    characterSkeletons = hairImport?[...characterImport.skeletons,...hairImport.skeletons]:characterImport.skeletons;
+    importedAnimationGroups = hairImport?[...characterImport.animationGroups,...hairImport.animationGroups]:characterImport.animationGroups;
   } catch (error) {
     if (!DEV_CHARACTER_FALLBACK_ENABLED) throw error;
     devCharacterController = createDevCharacter(scene, player);
@@ -1054,13 +1058,13 @@ async function boot(): Promise<void> {
   }
 
   const hairStyleMeshes = characterMeshes.filter(mesh =>
-    /^WILDRUNE_HAIR_STYLE_[1-4]$/i.test(mesh.name)
+    /^WILDRUNE_HAIR_STYLE_[1-2]$/i.test(mesh.name)
   );
   const availableHairStyles = new Set(hairStyleMeshes.map(mesh =>
     Number(mesh.name.match(/_(\d+)$/)?.[1] ?? 0)
   ));
-  if ([1,2,3,4].some(style=>!availableHairStyles.has(style))) {
-    throw new Error("The selected WILDRUNE character must include four hairstyle variants.");
+  if (!DEV_CHARACTER_FALLBACK_ENABLED && [1,2].some(style=>!availableHairStyles.has(style))) {
+    throw new Error("The selected CC0 WILDRUNE character must include both cut-ladder hairstyle variants.");
   }
   function applyHairStyle(): void {
     hairStyleMeshes.forEach(mesh=>{
@@ -1139,14 +1143,91 @@ async function boot(): Promise<void> {
     if (root instanceof Mesh) shadows.addShadowCaster(root);
   });
 
-  const requiredAnimations = ["idle", "walk", "run", "jump", "fall", "land"];
-  if (!DEV_CHARACTER_FALLBACK_ENABLED) {
-    for (const name of requiredAnimations) {
-      if (!importedAnimationGroups.some(group => group.name.toLowerCase() === name)) {
-        throw new Error("WILDRUNE character is missing the required '" + name + "' animation.");
+  // The Quaternius Standard humanoid is a rig-only CC0 base. Author the missing
+  // gameplay clips as keyframes against its existing skeleton transform nodes.
+  function authorCharacterAnimations():void {
+    type PoseKey={frame:number;rotation:[number,number,number]};
+    type PoseTrack={bone:string;keys:PoseKey[]};
+    type PoseClip={name:string;tracks:PoseTrack[]};
+    const clip=(name:string,tracks:PoseTrack[]):PoseClip=>({name,tracks});
+    const keys=(...values:Array<[number,number,number,number]>):PoseKey[]=>values.map(([frame,x,y,z])=>({frame,rotation:[x,y,z]}));
+    const clips:PoseClip[]=[
+      clip("idle",[
+        {bone:"spine_02",keys:keys([0,0,0,0],[15,0.008,0,0],[30,0,0,0])},
+        {bone:"neck_01",keys:keys([0,0,0,0],[15,-0.01,0,0],[30,0,0,0])}
+      ]),
+      clip("walk",[
+        {bone:"thigh_l",keys:keys([0,-0.42,0,0],[7.5,0,0,0],[15,0.42,0,0],[22.5,0,0,0],[30,-0.42,0,0])},
+        {bone:"thigh_r",keys:keys([0,0.42,0,0],[7.5,0,0,0],[15,-0.42,0,0],[22.5,0,0,0],[30,0.42,0,0])},
+        {bone:"calf_l",keys:keys([0,0.05,0,0],[7.5,0.18,0,0],[15,0.04,0,0],[22.5,0,0,0],[30,0.05,0,0])},
+        {bone:"calf_r",keys:keys([0,0.04,0,0],[7.5,0,0,0],[15,0.05,0,0],[22.5,0.18,0,0],[30,0.04,0,0])},
+        {bone:"upperarm_l",keys:keys([0,0.32,0,0],[7.5,0,0,0],[15,-0.32,0,0],[22.5,0,0,0],[30,0.32,0,0])},
+        {bone:"upperarm_r",keys:keys([0,-0.32,0,0],[7.5,0,0,0],[15,0.32,0,0],[22.5,0,0,0],[30,-0.32,0,0])}
+      ]),
+      clip("run",[
+        {bone:"thigh_l",keys:keys([0,-0.72,0,0],[7.5,0,0,0],[15,0.72,0,0],[22.5,0,0,0],[30,-0.72,0,0])},
+        {bone:"thigh_r",keys:keys([0,0.72,0,0],[7.5,0,0,0],[15,-0.72,0,0],[22.5,0,0,0],[30,0.72,0,0])},
+        {bone:"calf_l",keys:keys([0,0.12,0,0],[7.5,0.55,0,0],[15,0.1,0,0],[22.5,0,0,0],[30,0.12,0,0])},
+        {bone:"calf_r",keys:keys([0,0.1,0,0],[7.5,0,0,0],[15,0.12,0,0],[22.5,0.55,0,0],[30,0.1,0,0])},
+        {bone:"upperarm_l",keys:keys([0,0.7,0,0],[7.5,0,0,0],[15,-0.7,0,0],[22.5,0,0,0],[30,0.7,0,0])},
+        {bone:"upperarm_r",keys:keys([0,-0.7,0,0],[7.5,0,0,0],[15,0.7,0,0],[22.5,0,0,0],[30,-0.7,0,0])}
+      ]),
+      clip("jump",[
+        {bone:"upperarm_l",keys:keys([0,0,0,0],[30,-0.85,0,-0.25])},
+        {bone:"upperarm_r",keys:keys([0,0,0,0],[30,-0.85,0,0.25])},
+        {bone:"thigh_l",keys:keys([0,0,0,0],[30,-0.2,0,0])},
+        {bone:"thigh_r",keys:keys([0,0,0,0],[30,-0.2,0,0])},
+        {bone:"spine_02",keys:keys([0,0,0,0],[30,-0.16,0,0])}
+      ]),
+      clip("fall",[
+        {bone:"upperarm_l",keys:keys([0,-0.6,0,-0.3],[30,-0.6,0,-0.3])},
+        {bone:"upperarm_r",keys:keys([0,-0.6,0,0.3],[30,-0.6,0,0.3])},
+        {bone:"spine_02",keys:keys([0,0.12,0,0],[30,0.12,0,0])}
+      ]),
+      clip("land",[
+        {bone:"thigh_l",keys:keys([0,0,0,0],[30,0.62,0,0])},
+        {bone:"thigh_r",keys:keys([0,0,0,0],[30,0.62,0,0])},
+        {bone:"calf_l",keys:keys([0,0,0,0],[30,0.72,0,0])},
+        {bone:"calf_r",keys:keys([0,0,0,0],[30,0.72,0,0])},
+        {bone:"spine_02",keys:keys([0,0,0,0],[30,0.25,0,0])}
+      ]),
+      clip("gather",[
+        {bone:"spine_02",keys:keys([0,0,0,0],[30,0.28,0,0])},
+        {bone:"upperarm_r",keys:keys([0,0,0,0],[30,-0.85,0,-0.35])},
+        {bone:"lowerarm_r",keys:keys([0,0,0,0],[30,-0.7,0,0])}
+      ]),
+      clip("interact",[
+        {bone:"upperarm_r",keys:keys([0,0,0,0],[30,-0.45,0,-0.5])},
+        {bone:"lowerarm_r",keys:keys([0,0,0,0],[30,-0.4,0,0])},
+        {bone:"spine_02",keys:keys([0,0,0,0],[30,0.08,0,-0.12])}
+      ])
+    ];
+    for(const skeleton of characterSkeletons){
+      const bones=new Map(skeleton.bones.map(bone=>[bone.name.toLowerCase(),bone]));
+      for(const definition of clips){
+        const group=new AnimationGroup(definition.name,scene);
+        for(const track of definition.tracks){
+          const bone=bones.get(track.bone.toLowerCase());
+          const target=bone?.getTransformNode();
+          if(!target)continue;
+          const base=target.rotationQuaternion?.clone()??Quaternion.FromEulerAngles(target.rotation.x,target.rotation.y,target.rotation.z);
+          target.rotationQuaternion=base.clone();
+          const animation=new Animation("WILDRUNE_"+definition.name+"_"+track.bone,"rotationQuaternion",30,Animation.ANIMATIONTYPE_QUATERNION,Animation.ANIMATIONLOOPMODE_CYCLE);
+          animation.setKeys(track.keys.map(key=>({frame:key.frame,value:base.multiply(Quaternion.FromEulerAngles(key.rotation[0],key.rotation[1],key.rotation[2]))})));
+          group.addTargetedAnimation(animation,target);
+        }
+        if(group.targetedAnimations.length>0)importedAnimationGroups.push(group);
+        else group.dispose();
+      }
+    }
+    const required=["idle","walk","run","jump","fall","land","gather","interact"];
+    for(const name of required){
+      if(!DEV_CHARACTER_FALLBACK_ENABLED&&!importedAnimationGroups.some(group=>group.name.toLowerCase()===name)){
+        throw new Error("WILDRUNE character is missing the authored '"+name+"' keyframe clip.");
       }
     }
   }
+  if(!DEV_CHARACTER_FALLBACK_ENABLED)authorCharacterAnimations();
 
   // The controller owns vertical jump displacement; remove duplicate root tracks.
   for (const group of importedAnimationGroups) {
@@ -1172,15 +1253,13 @@ async function boot(): Promise<void> {
       devCharacterController.animate(kind, performance.now());
       return;
     }
-    const next = importedAnimationGroups.find(group => group.name.toLowerCase() === kind.toLowerCase());
-    if (!next) {
-      throw new Error("WILDRUNE character animation '" + kind + "' is not available.");
-    }
-    if (next === activeImportedAnimation) return;
-    activeImportedAnimation?.stop();
-    const oneShot = kind === "jump" || kind === "land";
-    next.start(!oneShot, kind === "jump" ? 2.75 : 1.0);
-    activeImportedAnimation = next;
+    const matches=importedAnimationGroups.filter(group=>group.name.toLowerCase()===kind.toLowerCase());
+    if(matches.length===0)throw new Error("WILDRUNE character animation '"+kind+"' is not available.");
+    if(matches.length===activeImportedAnimations.length&&matches.every(group=>activeImportedAnimations.includes(group)))return;
+    activeImportedAnimations.forEach(group=>group.stop());
+    const oneShot=kind==="jump"||kind==="land";
+    for(const group of matches)group.start(!oneShot,kind==="jump"?2.75:1.0);
+    activeImportedAnimations=matches;
   }
   playImportedAnimation("idle");
 
