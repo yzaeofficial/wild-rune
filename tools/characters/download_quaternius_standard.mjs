@@ -41,7 +41,7 @@ try{
     title:await downloadsPage.title().catch(()=>""),
     bodyText:await downloadsPage.locator("body").innerText().catch(()=>""),
     links:await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({
-      text:(anchor.textContent??"").trim(),href:anchor.href,visible:!!(anchor as HTMLElement).offsetParent
+      text:(anchor.textContent??"").trim(),href:anchor.href,visible:anchor instanceof HTMLElement&&!!anchor.offsetParent
     }))).catch(()=>[]),
     downloadControlCount:downloadCount,
     pageErrors:errors,
