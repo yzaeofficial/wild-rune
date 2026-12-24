@@ -40,7 +40,7 @@ for(const material of gltf.materials??[]){
 for(const node of gltf.nodes??[]){
   if(node.mesh===undefined)continue;
   const name=node.name??"";
-  if(["Face","Eyebrows"].includes(name))node.name="WILDRUNE_HAIR_STYLE_1";
+  if(name==="Eyebrows")node.name="WILDRUNE_EYEBROWS";
   else if(/^Superhero_/i.test(name)||/^SuperHero_/i.test(name))node.name="WILDRUNE_BODY";
   else if(name==="Eyes")node.name="WILDRUNE_EYE_MESH";
 }
@@ -68,7 +68,7 @@ const entry={
 let manifest;try{manifest=JSON.parse(await readFile(manifestPath,"utf8"));}catch{manifest={};}
 manifest.schemaVersion=4;manifest.runtimeFormat="glTF 2.0 binary (GLB)";manifest.status="cc0-base-integrated-animation-and-visual-qa-pending";
 manifest.baseAssets=(manifest.baseAssets??[]).filter(item=>item.id!==gender);manifest.baseAssets.push(entry);manifest.baseAssets.sort((a,b)=>a.id.localeCompare(b.id));
-manifest.runtimeContract={...(manifest.runtimeContract??{}),format:"glTF 2.0 binary (GLB)",oneCompleteFilePerCharacter:true,requiredHairStyleVariants:1,requiredAnimations:["idle","walk","run","jump","fall","land","gather","interact"],requirements:["Complete textured humanoid base with face, hair and fitted starter outfit","Humanoid rig with at least 50 named joints and valid skin weights","Animation clips authored on this same skeleton; Q3 acceptance remains pending","All image assets embedded in the GLB; texture dimensions no greater than 1024 px","No missing textures or external runtime asset requests","Each character GLB remains at or below 8 MiB","Expose WILDRUNE_HAIR as a separate material slot and WILDRUNE_HAIR_STYLE_1 as the starter hair mesh"]};
+manifest.runtimeContract={...(manifest.runtimeContract??{}),format:"glTF 2.0 binary (GLB)",oneCompleteFilePerCharacter:true,requiredHairStyleVariants:2,requiredAnimations:["idle","walk","run","jump","fall","land","gather","interact"],requirements:["Complete textured humanoid base with face, hair and fitted starter outfit","Humanoid rig with at least 50 named joints and valid skin weights","Animation clips authored on this same skeleton; Q3 acceptance remains pending","All image assets embedded in the GLB; texture dimensions no greater than 1024 px","No missing textures or external runtime asset requests","Each character GLB remains at or below 8 MiB","Expose WILDRUNE_HAIR as a separate material slot and include WILDRUNE_HAIR_STYLE_1 and WILDRUNE_HAIR_STYLE_2"]};
 manifest.characters=(manifest.characters??[]).map(item=>item.id===gender?{...item,path:entry.glbPath,license:"CC0-1.0",status:"integrated-base-animation-pending"}:item);
 await writeFile(manifestPath,JSON.stringify(manifest,null,2)+"\n");
 const attributionText=[

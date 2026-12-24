@@ -11,9 +11,13 @@ const server=createServer(async(req,res)=>{
     const path=decodeURIComponent(new URL(req.url??"/","http://127.0.0.1").pathname);
     const file=resolve(root,path==="/"?"index.html":path.slice(1));
     if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+    const body=await readFile(file);
     res.writeHead(200,{"content-type":types[extname(file)]??"application/octet-stream","cache-control":"no-store"});
-    res.end(await readFile(file));
-  }catch{res.writeHead(404).end();}
+    res.end(body);
+  }catch{
+    if(res.headersSent){if(!res.writableEnded)res.destroy();return;}
+    if(!res.writableEnded)res.writeHead(404).end();
+  }
 });
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const address=server.address();

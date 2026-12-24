@@ -991,14 +991,16 @@ async function boot(): Promise<void> {
   // The first CC0 base uses the authorized cut-ladder floor while preserving real mesh variants.
   const skinPalette = [
     {label:"Natural",color:new Color3(0.68,0.45,0.32)},
-    {label:"Deep",color:new Color3(0.38,0.24,0.18)}
+    {label:"Warm",color:new Color3(0.48,0.29,0.20)},
+    {label:"Deep",color:new Color3(0.28,0.16,0.12)}
   ];
   const hairPalette = [
     {label:"Dark",color:new Color3(0.055,0.045,0.04)},
-    {label:"Chestnut",color:new Color3(0.24,0.105,0.055)}
+    {label:"Chestnut",color:new Color3(0.24,0.105,0.055)},
+    {label:"Ash",color:new Color3(0.34,0.31,0.27)}
   ];
-  const skinSaveIds=["skin-natural","skin-deep"] as const;
-  const hairColorSaveIds=["hair-dark","hair-chestnut"] as const;
+  const skinSaveIds=["skin-natural","skin-warm","skin-deep"] as const;
+  const hairColorSaveIds=["hair-dark","hair-chestnut","hair-ash"] as const;
   const hairStyleSaveIds=["hair-style-1","hair-style-2"] as const;
   let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId):0;
   let hairIndex = savedApplicationCharacter?hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId):0;
@@ -1014,7 +1016,7 @@ async function boot(): Promise<void> {
         if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) characterGender=savedCharacter.gender;
         if (Number.isInteger(savedCharacter.skin) && (savedCharacter.skin as number)>=0 && (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
         if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 && (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
-        if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 && (savedCharacter.hairStyle as number)<4) hairStyleIndex=savedCharacter.hairStyle as number;
+        if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 && (savedCharacter.hairStyle as number)<hairStyleSaveIds.length) hairStyleIndex=savedCharacter.hairStyle as number;
       }
     } catch {
       // Invalid or unavailable appearance preferences use the approved defaults.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "runtimeFormat": "glTF 2.0 binary (GLB)",
-  "status": "cc0-base-integrated-animation-and-visual-qa-pending",
+  "status": "verified-cc0-base-with-two-hairstyles-generated-by-character-workflow-pending-runtime-qa",
   "visualReference": {
     "male": "Approved WILDRUNE male concept generated in the project conversation: semi-realistic young adult adventurer, layered tousled dark hair, defined but natural face, lean athletic anatomy, fitted dark shirt, dark shorts and light sneakers.",
     "female": "Approved WILDRUNE female concept generated in the project conversation: matching semi-realistic fantasy-game visual quality, natural athletic anatomy, refined face, detailed hairstyle and coordinated practical adventurer clothing.",
@@ -27,7 +27,7 @@
       "All image assets embedded in the GLB; texture dimensions no greater than 1024 px",
       "No missing textures or external runtime asset requests",
       "Each character GLB remains at or below 8 MiB",
-      "Expose WILDRUNE_HAIR as a separate material slot and WILDRUNE_HAIR_STYLE_1 as the starter hair mesh"
+      "Expose WILDRUNE_HAIR as a separate material slot and include WILDRUNE_HAIR_STYLE_1 and WILDRUNE_HAIR_STYLE_2"
     ],
     "customizableMaterialSlots": [
       {
@@ -39,7 +39,7 @@
         "purpose": "Hair-color customization"
       }
     ],
-    "requiredHairStyleVariants": 1
+    "requiredHairStyleVariants": 2
   },
   "characters": [
     {
@@ -89,5 +89,7 @@
       "animationCount": 0,
       "byteSize": 4622728
     }
-  ]
+  ],
+  "assetPipelineRevision": 2,
+  "hairAssets": []
 }
