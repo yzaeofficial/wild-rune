@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "runtimeFormat": "glTF 2.0 binary (GLB)",
-  "status": "verified-cc0-base-with-two-hairstyles-generated-by-character-workflow-pending-runtime-qa",
+  "status": "cc0-base-integrated-animation-and-visual-qa-pending",
   "visualReference": {
     "male": "Approved WILDRUNE male concept generated in the project conversation: semi-realistic young adult adventurer, layered tousled dark hair, defined but natural face, lean athletic anatomy, fitted dark shirt, dark shorts and light sneakers.",
     "female": "Approved WILDRUNE female concept generated in the project conversation: matching semi-realistic fantasy-game visual quality, natural athletic anatomy, refined face, detailed hairstyle and coordinated practical adventurer clothing.",
@@ -68,10 +68,10 @@
       "sourceModelPath": "Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
       "sourceModelSha256": "adedf28000a0716f689b009a70314506fc62f827498f77ba852acb5610f3f3f4",
       "glbPath": "web/assets/characters/wildrune_female.glb",
-      "glbSha256": "762b6deb53ffe401db10c9d9cbccd024f8831c7c96e290a77352c32078d99268",
+      "glbSha256": "e2f04abadab8c989a9643daa26e19beff9f117de879a5b48d4f165d2c1d914fa",
       "jointCount": 65,
       "animationCount": 0,
-      "byteSize": 5149228
+      "byteSize": 5149216
     },
     {
       "id": "male",
@@ -84,12 +84,63 @@
       "sourceModelPath": "Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
       "sourceModelSha256": "e7fcea214ecf8855afbf910b50de6f9c7d1decfb71ca28bad8a4481452dafeb4",
       "glbPath": "web/assets/characters/wildrune_male.glb",
-      "glbSha256": "5d4d6b86a99ec6eff085e75a80c3b4a7d8ef5ce9457ec8d8025621acae5f7189",
+      "glbSha256": "2f52efae1d2c562b9f46d6c06f26b7e2b81e9bbe46d29c62e9a49cac8a8a518d",
       "jointCount": 65,
       "animationCount": 0,
-      "byteSize": 4622728
+      "byteSize": 4622720
     }
   ],
   "assetPipelineRevision": 2,
-  "hairAssets": []
+  "hairAssets": [
+    {
+      "gender": "female",
+      "sourceUrl": "https://quaternius.itch.io/universal-base-characters",
+      "archiveName": "Universal Base Characters[Standard].zip",
+      "packVersion": "Standard archive file #7251445; Hair_Buns.gltf + Hair_Long.gltf",
+      "archiveSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "licenseFilePath": "web/assets/characters/licenses/License_Standard.txt",
+      "licenseSha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+      "sourceModelPaths": [
+        "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+        "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf"
+      ],
+      "sourceModelSha256s": [
+        "cbdd6f509ec8f1021361b53da6fa1a077b95762ebc8bc2d8acae59bb0cb263c1",
+        "27e2c63e8f98c79fb600268ffcc92b36c621b8653b5a7dcbadb08328f3f887a9"
+      ],
+      "glbPath": "web/assets/characters/wildrune_hair_female.glb",
+      "glbSha256": "e191069f066a8461878b8d9cc6af51ee594037e0e584e34687d904c413fb753a",
+      "byteSize": 2502664,
+      "jointCount": 65,
+      "hairstyleOptions": [
+        "WILDRUNE_HAIR_STYLE_1",
+        "WILDRUNE_HAIR_STYLE_2"
+      ]
+    },
+    {
+      "gender": "male",
+      "sourceUrl": "https://quaternius.itch.io/universal-base-characters",
+      "archiveName": "Universal Base Characters[Standard].zip",
+      "packVersion": "Standard archive file #7251445; Hair_SimpleParted.gltf + Hair_Buzzed.gltf",
+      "archiveSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "licenseFilePath": "web/assets/characters/licenses/License_Standard.txt",
+      "licenseSha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+      "sourceModelPaths": [
+        "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+        "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf"
+      ],
+      "sourceModelSha256s": [
+        "fe0f354d7f95d83d38e15c60794dcc063fa4d60550706f3d7ba51491cdc07c56",
+        "6e709c691d4feccda9788df917bf9604e751f02da21cee2bc81bcc3d26b3b580"
+      ],
+      "glbPath": "web/assets/characters/wildrune_hair_male.glb",
+      "glbSha256": "1643cb7424f53921edf1c0d3b036cd563511aa0f5c92765316778bf51f3f28df",
+      "byteSize": 1822992,
+      "jointCount": 65,
+      "hairstyleOptions": [
+        "WILDRUNE_HAIR_STYLE_1",
+        "WILDRUNE_HAIR_STYLE_2"
+      ]
+    }
+  ]
 }
