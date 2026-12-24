@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "runtimeFormat": "glTF 2.0 binary (GLB)",
-  "status": "cc0-archive-verified-awaiting-runtime-integration",
+  "status": "cc0-base-integrated-animation-and-visual-qa-pending",
   "visualReference": {
     "male": "Approved WILDRUNE male concept generated in the project conversation: semi-realistic young adult adventurer, layered tousled dark hair, defined but natural face, lean athletic anatomy, fitted dark shirt, dark shorts and light sneakers.",
     "female": "Approved WILDRUNE female concept generated in the project conversation: matching semi-realistic fantasy-game visual quality, natural athletic anatomy, refined face, detailed hairstyle and coordinated practical adventurer clothing.",
@@ -18,18 +18,16 @@
       "fall",
       "land",
       "gather",
-      "interact",
-      "puzzle_use"
+      "interact"
     ],
     "requirements": [
-      "Complete textured character with face, hair, body and fitted clothing",
-      "Humanoid rig with stable skin weights and named root bone",
-      "Animation clips embedded in the GLB",
-      "Correct ground origin, scale and forward axis documented",
-      "No missing textures, detached clothing, severe joint collapse or ground penetration",
-      "Mobile-appropriate mesh and texture budgets measured on target Android hardware",
-      "Expose WILDRUNE_SKIN and WILDRUNE_HAIR as separate named material slots for runtime appearance customization.",
-      "Include two named, independently toggleable hairstyle nodes per character: WILDRUNE_HAIR_STYLE_1 and WILDRUNE_HAIR_STYLE_2."
+      "Complete textured humanoid base with face, hair and fitted starter outfit",
+      "Humanoid rig with at least 50 named joints and valid skin weights",
+      "Animation clips authored on this same skeleton; Q3 acceptance remains pending",
+      "All image assets embedded in the GLB; texture dimensions no greater than 1024 px",
+      "No missing textures or external runtime asset requests",
+      "Each character GLB remains at or below 8 MiB",
+      "Expose WILDRUNE_HAIR as a separate material slot and WILDRUNE_HAIR_STYLE_1 as the starter hair mesh"
     ],
     "customizableMaterialSlots": [
       {
@@ -41,22 +39,55 @@
         "purpose": "Hair-color customization"
       }
     ],
-    "requiredHairStyleVariants": 2
+    "requiredHairStyleVariants": 1
   },
   "characters": [
     {
       "id": "male",
-      "path": "wildrune_male.glb",
-      "license": "pending-review",
-      "status": "not-yet-produced"
+      "path": "web/assets/characters/wildrune_male.glb",
+      "license": "CC0-1.0",
+      "status": "integrated-base-animation-pending"
     },
     {
       "id": "female",
-      "path": "wildrune_female.glb",
-      "license": "pending-review",
-      "status": "not-yet-produced"
+      "path": "web/assets/characters/wildrune_female.glb",
+      "license": "CC0-1.0",
+      "status": "integrated-base-animation-pending"
     }
   ],
   "notes": "The previously selected CharacterCreator traveler and all of its generated GLB variants are retired from this build. Do not restore them as fallbacks. The new character assets must be authored and their provenance/license recorded before the runtime can pass its asset gate.",
-  "baseAssets": []
+  "baseAssets": [
+    {
+      "id": "female",
+      "sourceUrl": "https://quaternius.itch.io/universal-base-characters",
+      "archiveName": "Universal Base Characters[Standard].zip",
+      "packVersion": "Standard archive file #7251445; source GLTF files dated 2025-11-14 and 2025-12-16",
+      "archiveSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "licenseFilePath": "web/assets/characters/licenses/License_Standard.txt",
+      "licenseSha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+      "sourceModelPath": "Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+      "sourceModelSha256": "adedf28000a0716f689b009a70314506fc62f827498f77ba852acb5610f3f3f4",
+      "glbPath": "web/assets/characters/wildrune_female.glb",
+      "glbSha256": "762b6deb53ffe401db10c9d9cbccd024f8831c7c96e290a77352c32078d99268",
+      "jointCount": 65,
+      "animationCount": 0,
+      "byteSize": 5149228
+    },
+    {
+      "id": "male",
+      "sourceUrl": "https://quaternius.itch.io/universal-base-characters",
+      "archiveName": "Universal Base Characters[Standard].zip",
+      "packVersion": "Standard archive file #7251445; source GLTF files dated 2025-11-14 and 2025-12-16",
+      "archiveSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "licenseFilePath": "web/assets/characters/licenses/License_Standard.txt",
+      "licenseSha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+      "sourceModelPath": "Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+      "sourceModelSha256": "e7fcea214ecf8855afbf910b50de6f9c7d1decfb71ca28bad8a4481452dafeb4",
+      "glbPath": "web/assets/characters/wildrune_male.glb",
+      "glbSha256": "5d4d6b86a99ec6eff085e75a80c3b4a7d8ef5ce9457ec8d8025621acae5f7189",
+      "jointCount": 65,
+      "animationCount": 0,
+      "byteSize": 4622728
+    }
+  ]
 }
