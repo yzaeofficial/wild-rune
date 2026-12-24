@@ -69,8 +69,8 @@ assert.ok(runtime.includes("applyCharacterAppearance()") &&
   "Skin and hair choices must update the authored character material slots.");
 assert.ok(runtime.includes("skinIndex=(skinIndex+1)%skinPalette.length") &&
   runtime.includes("hairIndex=(hairIndex+1)%hairPalette.length") &&
-  runtime.includes("hairStyleIndex=(hairStyleIndex+1)%4") &&
-  runtime.includes("WILDRUNE_HAIR_STYLE_[1-4]") &&
+  runtime.includes("hairStyleIndex=(hairStyleIndex+1)%hairStyleSaveIds.length") &&
+  runtime.includes("WILDRUNE_HAIR_STYLE_[1-2]") &&
   runtime.includes("mesh.name.match(/_(\\d+)$/)"),
   "Customization controls must cycle through supported appearance options.");
 

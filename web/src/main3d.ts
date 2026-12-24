@@ -2196,7 +2196,7 @@ async function boot(): Promise<void> {
     showMessage("Hair color changed to " + hairPalette[hairIndex].label + ".");
   });
   ui.hairStyle.addEventListener("click",()=>{
-    hairStyleIndex=(hairStyleIndex+1)%4
+    hairStyleIndex=(hairStyleIndex+1)%hairStyleSaveIds.length
     applyHairStyle();
     try {
       localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
