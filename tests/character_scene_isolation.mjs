@@ -9,7 +9,7 @@ const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=
 const server=createServer(async(req,res)=>{
   try{
     const path=decodeURIComponent(new URL(req.url??"/","http://127.0.0.1").pathname);
-    const file=resolve(root,path==="/ "?"index.html":path==="/"?"index.html":path.slice(1));
+    const file=resolve(root,path==="/"?"index.html":path.slice(1));
     if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
     res.writeHead(200,{"content-type":types[extname(file)]??"application/octet-stream","cache-control":"no-store"});
     res.end(await readFile(file));
@@ -41,12 +41,11 @@ try{
   let previousState=first;
   for(let i=0;i<10;i++){
     await page.locator("#pause-button").click();
+    const navigation=page.waitForNavigation({waitUntil:"domcontentloaded",timeout:90000});
     await page.locator("#character-button").click();
-    await page.waitForFunction(previous=>{
-      const button=document.querySelector("#character-button");
-      return button instanceof HTMLButtonElement&&button.textContent?.includes(previous==="male"?"Female":"Male");
-    },previousState.activeCharacterId,{timeout:10000});
-    await page.locator("#resume-button").click();
+    await navigation;
+    await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+    await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:15000});
     const current=await inspect();
     assert.notEqual(current.activeCharacterId,previousState.activeCharacterId,"Each toggle switches the active body.");
     assert.ok(current.activeMeshCount>0&&current.activeMaterialCount>0&&current.activeTextureCount>0,"Active character retains meshes, materials and textures.");
