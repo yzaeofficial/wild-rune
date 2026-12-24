@@ -7,12 +7,12 @@
   "licenseClaim": "CC0 1.0 Universal; must be verified from the downloaded archive license text before integration",
   "excluded": "Universal Base Characters[Source].zip is paid and must not be downloaded or used",
   "inspectionRequest": {
-    "status": "seventh-attempt-using-observed-exact-download-control",
-    "attempt": 7,
+    "status": "eighth-attempt-download-control-and-diagnostics",
+    "attempt": 8,
     "account": "none",
     "payment": "none",
     "archive": "Universal Base Characters[Standard].zip",
-    "click": "exactly one visible Download control on official no-payment download page"
+    "method": "click exact Download link after free no-payment route"
   },
   "downloadFlow": "Official itch.io free-download route: purchase page → No thanks, just take me to the downloads → Standard archive only."
 }
