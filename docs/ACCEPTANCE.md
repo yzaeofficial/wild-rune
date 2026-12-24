@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; canonical application save schema v1 now stores world, player, appearance, inventory, quests, zones, progression and herb timers. SHA-256 validation, revisioning, backup recovery, future-version protection and interrupted-write handling pass CI #496. Runtime migration/restore wiring has a static contract; full browser migration and recovery playthrough remains pending.
-- 1.10 automated build and CI checks — **In progress**; CI #496 core and browser jobs passed on exact code SHA `17bcc1dcadcd1aa81ba04f43f5aaf55e06d6c2e4`. Browser job captured responsive UI screenshots with verified dimensions. This is not a full ending playthrough; character-render remains skipped until final CC0 character GLBs are integrated, and phone tests remain pending.
+- 1.10 automated build and CI checks — **In progress**; CI #497 core and browser jobs passed on exact code SHA `ca2986b14f1fcbc6cff0a9eadb3ac752adf31f06`. Browser job captured responsive UI screenshots with verified dimensions. This is not a full ending playthrough; character-render remains skipped until final CC0 character GLBs are integrated, and phone tests remain pending.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
@@ -143,7 +143,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 10.5 cosmetic unlocks — **Not started**; no acceptance evidence recorded yet.
 - 10.6 clothing rewards — **Not started**; no acceptance evidence recorded yet.
 - 10.7 exploration rewards — **Not started**; no acceptance evidence recorded yet.
-- 10.8 quest rewards — **Not started**; quest completion is tracked, but separate quest reward grants are not implemented.
+- 10.8 quest rewards — **In progress**; an accepted regional restoration quest grants an additional 50 XP and 15 crystals on the one-time runestone restoration event; progression and runtime contracts passed CI #497. Physical-device quest completion remains untested.
 - 10.9 event rewards — **Not started**; no acceptance evidence recorded yet.
 - 10.10 reward tracking — **Not started**; no acceptance evidence recorded yet.
 
