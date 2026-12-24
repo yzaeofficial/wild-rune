@@ -1002,9 +1002,9 @@ async function boot(): Promise<void> {
   const skinSaveIds=["skin-natural","skin-warm","skin-deep"] as const;
   const hairColorSaveIds=["hair-dark","hair-chestnut","hair-ash"] as const;
   const hairStyleSaveIds=["hair-style-1","hair-style-2"] as const;
-  let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId):0;
-  let hairIndex = savedApplicationCharacter?hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId):0;
-  let hairStyleIndex = savedApplicationCharacter?hairStyleSaveIds.indexOf(savedApplicationCharacter.appearance.hairStyleId):0;
+  let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId as typeof skinSaveIds[number]):0;
+  let hairIndex = savedApplicationCharacter?hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId as typeof hairColorSaveIds[number]):0;
+  let hairStyleIndex = savedApplicationCharacter?hairStyleSaveIds.indexOf(savedApplicationCharacter.appearance.hairStyleId as typeof hairStyleSaveIds[number]):0;
   if(skinIndex<0||skinIndex>=skinPalette.length)skinIndex=0;
   if(hairIndex<0||hairIndex>=hairPalette.length)hairIndex=0;
   if(hairStyleIndex<0||hairStyleIndex>=hairStyleSaveIds.length)hairStyleIndex=0;
