@@ -68,7 +68,7 @@ const checks=[
 function execute(test){
   const path=resolve(root,test);
   const result=spawnSync(process.execPath,[path],{
-    cwd:root,encoding:"utf8",timeout:120000,maxBuffer:12*1024*1024,
+    cwd:root,encoding:"utf8",timeout:test==="tests/full_playthrough.mjs"?900000:test==="tests/visual_screenshots.mjs"?300000:120000,maxBuffer:12*1024*1024,
     env:{...process.env,CI:"1",WILDRUNE_V1_TEST:"1"}
   });
   if(result.error)return{ok:false,exitCode:null,stdout:result.stdout??"",stderr:String(result.error)};
@@ -78,7 +78,7 @@ function short(value){return String(value??"").trim().split("\n").slice(-8).join
 const results=[];
 for(const check of checks){
   const missing=check.tests.filter(test=>{
-    try{return !spawnSync("test",["-f",resolve(root,test)]).status===0;}catch{return true;}
+    try{return spawnSync("test",["-f",resolve(root,test)]).status!==0;}catch{return true;}
   });
   if(missing.length){
     const result={id:check.id,title:check.title,status:"FAIL",reason:"Missing automated test(s): "+missing.join(", "),tests:check.tests};

@@ -38,21 +38,23 @@ try{
   const first=await inspect();
   assert.ok(first.activeCharacterId==="male"||first.activeCharacterId==="female");
   const inactiveIds=[];
+  let previousState=first;
   for(let i=0;i<10;i++){
     await page.locator("#pause-button").click();
     await page.locator("#character-button").click();
     await page.waitForFunction(previous=>{
       const button=document.querySelector("#character-button");
       return button instanceof HTMLButtonElement&&button.textContent?.includes(previous==="male"?"Female":"Male");
-    },first.activeCharacterId,{timeout:10000});
+    },previousState.activeCharacterId,{timeout:10000});
     await page.locator("#resume-button").click();
     const current=await inspect();
-    assert.notEqual(current.activeCharacterId,first.activeCharacterId,"Each toggle switches the active body.");
+    assert.notEqual(current.activeCharacterId,previousState.activeCharacterId,"Each toggle switches the active body.");
     assert.ok(current.activeMeshCount>0&&current.activeMaterialCount>0&&current.activeTextureCount>0,"Active character retains meshes, materials and textures.");
     assert.deepEqual(current.inactiveCharacterMeshIds,[],"Inactive character meshes must be disposed.");
     assert.deepEqual(current.inactiveCharacterMaterialIds,[],"Inactive character materials must be disposed.");
     assert.deepEqual(current.inactiveCharacterTextureIds,[],"Inactive character textures must be disposed.");
     inactiveIds.push(current.activeCharacterId);
+    previousState=current;
   }
   const final=await inspect();
   assert.equal(final.switchCount,10,"Exactly ten male/female switches were performed.");

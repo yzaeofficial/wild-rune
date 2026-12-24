@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync,existsSync} from "node:fs";
-import {resolve,dirname,join} from "node:path";
+import {resolve,dirname,join,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
@@ -42,13 +42,13 @@ for(const expectedId of ["male","female"]){
   assert.match(entry.licenseSha256,/^[a-f0-9]{64}$/,"Bundled license SHA-256 is required.");
   assert.match(entry.licenseFilePath,/License_Standard\.txt$/i,"License must come from the archive's bundled license file.");
   const licensePath=resolve(root,entry.licenseFilePath);
-  assert.ok(licensePath.startsWith(root+join("",""))&&existsSync(licensePath),"The extracted archive license must be committed for CI inspection.");
+  assert.ok(licensePath.startsWith(root+sep)&&existsSync(licensePath),"The extracted archive license must be committed for CI inspection.");
   assert.equal(digest(licensePath),entry.licenseSha256,"Bundled license checksum mismatch.");
   const license=readFileSync(licensePath,"utf8");
   assert.match(license,/CC0 1\.0 Universal/i,"Bundled archive license must explicitly state CC0 1.0 Universal.");
   assert.match(license,/https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0/i,"Bundled license must identify the CC0 1.0 legal code.");
   const glbPath=resolve(root,entry.glbPath);
-  assert.ok(glbPath.startsWith(root+join("",""))&&existsSync(glbPath),"A complete rigged humanoid GLB must be included.");
+  assert.ok(glbPath.startsWith(root+sep)&&existsSync(glbPath),"A complete rigged humanoid GLB must be included.");
   const glbBytes=readGlb(glbPath);
   assert.equal(createHash("sha256").update(glbBytes).digest("hex"),entry.glbSha256,"GLB checksum mismatch.");
   assert.ok(attribution.includes(entry.archiveSha256)&&attribution.includes(entry.licenseSha256)&&attribution.includes(entry.glbSha256),
