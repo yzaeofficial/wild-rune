@@ -163,6 +163,7 @@ try {
     page.locator("#menu-new-game").click()
   ]);
   await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
+  await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === true, { timeout: 10000 });
   await page.setViewportSize({ width: 1576, height: 720 });
   await page.waitForTimeout(800);
   if (await page.locator("#pause-layer").isVisible()) await page.locator("#resume-button").click();

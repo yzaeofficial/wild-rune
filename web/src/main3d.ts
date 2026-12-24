@@ -2392,8 +2392,8 @@ async function boot(): Promise<void> {
   updateHud();
   setLoadingStage("World ready.", 100);
   ui.loading.hidden=true;
-    ui.state.textContent="3D world ready";
-  ui.mainMenu.hidden=false;
+  ui.state.textContent="3D world ready";
+  ui.mainMenu.hidden=!mainMenuOpen;
   ui.menuSettingsLayer.hidden=true;
   ui.menuCreditsLayer.hidden=true;
   engine.runRenderLoop(()=>{

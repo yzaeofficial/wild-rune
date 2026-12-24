@@ -131,6 +131,11 @@ assert.ok(runtime.includes("createDevCharacter(scene, player)") &&
   runtime.includes("if (!DEV_CHARACTER_FALLBACK_ENABLED && !runtimeSkeleton)"),
   "The fallback must remain dev-only while release skeleton validation stays mandatory.");
 
+assert.ok(runtime.includes("ui.mainMenu.hidden=!mainMenuOpen") &&
+  runtime.includes("let mainMenuOpen = !launchDirectly"),
+  "A direct New Game reload must keep the title menu hidden instead of covering active gameplay.");
+
+
 assert.ok(runtime.includes('import { REGION_BY_ID } from "./regions"') &&
   runtime.includes('const ACTIVE_REGION = REGION_BY_ID["veiled-grove"]') &&
   runtime.includes("ACTIVE_REGION.terrain.pathPoints") &&

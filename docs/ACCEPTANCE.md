@@ -14,7 +14,7 @@ Status key: **Done with evidence**, **In progress**, **Not started**, **Pending 
 - 1.7 asset loading pipeline — **In progress**; Loading stages and region scene construction are tested; final asset pipeline/runtime GLB loading remains incomplete.
 - 1.8 GLB/GLTF validation — **In progress**; Authored GLB gate exists, but final character GLBs and complete asset validation evidence are absent.
 - 1.9 local save architecture — **In progress**; Browser save backup/corruption recovery tests pass in build #416; full v1 schema and system fields are unfinished.
-- 1.10 automated build and CI checks — **In progress**; CI #489 core passed on exact code SHA `56e97b6da04c6c71da88f0faaf8616dba9584a7a`. Browser reaches settings/accessibility checks; the contrast test still fails because the revised RGB parser used an over-escaped digit regex. The next correction uses direct comma-separated channel parsing. Character-render remains skipped until final CC0 character GLBs are integrated.
+- 1.10 automated build and CI checks — **In progress**; CI #490 core passed on exact code SHA `753f8b0ea0946ce08073a66fcd4725f47e477eb9`. Browser scene boot, contrast and touch-target assertions pass; New Game navigation exposes a real menu-layer bug where the title menu is shown over the active world. The next commit preserves menu visibility state and asserts the title menu stays hidden after a New Game reload. Character-render remains skipped until final CC0 character GLBs are integrated.
 - 1.11 error logging and diagnostics — **In progress**; Scene diagnostics exist; runtime error logging/diagnostic coverage is incomplete.
 
 ## 2 Character
