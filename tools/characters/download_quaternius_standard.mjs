@@ -34,23 +34,22 @@ try{
   await downloadsPage.waitForLoadState("domcontentloaded",{timeout:30000}).catch(()=>{});
   const downloadsUrl=downloadsPage.url();
   assert.ok(downloadsUrl.includes("/download/"),"The no-payment flow must reach itch.io's download page.");
-  const downloadSection=downloadsPage.locator("#game_download_7251445");
-  await downloadSection.waitFor({state:"visible",timeout:30000});
-  const sectionText=await downloadSection.innerText();
   const downloadControls=downloadsPage.getByText("Download",{exact:true});
   const downloadCount=await downloadControls.count();
   const diagnostic={
     url:downloadsUrl,
     title:await downloadsPage.title().catch(()=>""),
-    sectionId:"game_download_7251445",
-    sectionText,
+    bodyText:await downloadsPage.locator("body").innerText().catch(()=>""),
+    links:await downloadsPage.locator("a[href]").evaluateAll(anchors=>anchors.map(anchor=>({
+      text:(anchor.textContent??"").trim(),href:anchor.href,visible:!!(anchor as HTMLElement).offsetParent
+    }))).catch(()=>[]),
     downloadControlCount:downloadCount,
     pageErrors:errors,
     failedRequests:requests
   };
   await writeFile(join(output,"download-page-diagnostic.json"),JSON.stringify(diagnostic,null,2)+"\\n");
   await downloadsPage.screenshot({path:join(output,"itch-downloads-page.png"),fullPage:true}).catch(()=>{});
-  assert.equal(downloadCount,1,"The official no-payment token page must expose exactly one download control for the selected Standard archive.");
+  assert.equal(downloadCount,1,"The official no-payment page must expose exactly one Download control for the selected Standard archive.");
   const [download]=await Promise.all([
     downloadsPage.waitForEvent("download",{timeout:60000}),
     downloadControls.first().click({timeout:15000})
