@@ -25,14 +25,15 @@ import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import createWildRuneModule from "./wildrune.js";
 import { createDevCharacter, type DevCharacterController } from "./devCharacter";
-import { REGION_BY_ID } from "./regions";
+import { REGION_BY_ID, REGION_ORDER } from "./regions";
 import { WorldRuntime } from "./worldRuntime";
 import { RegionSceneManager } from "./regionSceneManager";
 import { resolveCameraPosition } from "./cameraCollision";
 import { isRegionPositionBlocked } from "./worldCollision";
 import { cameraSensitivityMultiplier, keyboardMovementAxes, type CameraSensitivity, type KeyboardLayout } from "./keyboardMovement";
 import { normalizeJoystickInput } from "./touchInput";
-import { loadWorld, saveWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
+import { loadWorld, migrateLegacyGroveSave, WORLD_SAVE_KEY, WORLD_SAVE_BACKUP_KEY } from "./worldSave";
+import { loadApplicationSave, saveApplicationSave, toWorldSnapshot, APPLICATION_SAVE_KEY, APPLICATION_SAVE_BACKUP_KEY, type ApplicationLoadResult, type ApplicationSavePayload } from "./applicationSave";
 import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
 
@@ -962,8 +963,11 @@ async function boot(): Promise<void> {
   const DEV_CHARACTER_FALLBACK_ENABLED = devFallbackRequested && devFallbackHost;
 
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
+  let startupApplicationSave:ApplicationLoadResult={kind:"empty"};
+  try{startupApplicationSave=loadApplicationSave(localStorage);}catch{}
+  const savedApplicationCharacter=startupApplicationSave.kind==="loaded"?startupApplicationSave.envelope.payload.character:null;
   const requestedCharacter = new URLSearchParams(window.location.search).get("character");
-  let characterGender: "male" | "female" = requestedCharacter === "female" ? "female" : "male";
+  let characterGender: "male" | "female" = requestedCharacter==="female"?"female":requestedCharacter==="male"?"male":savedApplicationCharacter?.archetype??"male";
   const skinPalette = [
     {label:"Light",color:new Color3(0.88,0.69,0.55)},
     {label:"Natural",color:new Color3(0.68,0.45,0.32)},
@@ -976,25 +980,28 @@ async function boot(): Promise<void> {
     {label:"Ash",color:new Color3(0.34,0.31,0.27)},
     {label:"Blonde",color:new Color3(0.62,0.43,0.19)}
   ];
-  let skinIndex = 1;
-  let hairIndex = 0;
-  let hairStyleIndex = 0;
-  try {
-    const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
-      {version?:unknown;gender?:unknown;skin?:unknown;hair?:unknown;hairStyle?:unknown} | null;
-    if (savedCharacter?.version === 1) {
-      if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) {
-        characterGender=savedCharacter.gender;
+  const skinSaveIds=["skin-light","skin-natural","skin-warm","skin-deep"] as const;
+  const hairColorSaveIds=["hair-dark","hair-chestnut","hair-ash","hair-blonde"] as const;
+  const hairStyleSaveIds=["hair-style-1","hair-style-2","hair-style-3","hair-style-4"] as const;
+  let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId):1;
+  let hairIndex = savedApplicationCharacter?hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId):0;
+  let hairStyleIndex = savedApplicationCharacter?hairStyleSaveIds.indexOf(savedApplicationCharacter.appearance.hairStyleId):0;
+  if(skinIndex<0)skinIndex=1;
+  if(hairIndex<0)hairIndex=0;
+  if(hairStyleIndex<0)hairStyleIndex=0;
+  if(startupApplicationSave.kind!=="loaded"){
+    try {
+      const savedCharacter = JSON.parse(localStorage.getItem(CHARACTER_KEY) ?? "null") as
+        {version?:unknown;gender?:unknown;skin?:unknown;hair?:unknown;hairStyle?:unknown} | null;
+      if (savedCharacter?.version === 1) {
+        if (!requestedCharacter && (savedCharacter.gender === "male" || savedCharacter.gender === "female")) characterGender=savedCharacter.gender;
+        if (Number.isInteger(savedCharacter.skin) && (savedCharacter.skin as number)>=0 && (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
+        if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 && (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
+        if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 && (savedCharacter.hairStyle as number)<4) hairStyleIndex=savedCharacter.hairStyle as number;
       }
-      if (Number.isInteger(savedCharacter.skin) && (savedCharacter.skin as number)>=0 &&
-          (savedCharacter.skin as number)<skinPalette.length) skinIndex=savedCharacter.skin as number;
-      if (Number.isInteger(savedCharacter.hair) && (savedCharacter.hair as number)>=0 &&
-          (savedCharacter.hair as number)<hairPalette.length) hairIndex=savedCharacter.hair as number;
-      if (Number.isInteger(savedCharacter.hairStyle) && (savedCharacter.hairStyle as number)>=0 &&
-          (savedCharacter.hairStyle as number)<4) hairStyleIndex=savedCharacter.hairStyle as number;
+    } catch {
+      // Invalid or unavailable appearance preferences use the approved defaults.
     }
-  } catch {
-    // Invalid or unavailable appearance preferences use the approved defaults.
   }
   setLoadingStage("Loading the traveler…", 55);
   const characterFile = characterGender === "female" ? "wildrune_female.glb" : "wildrune_male.glb";
@@ -1170,6 +1177,8 @@ async function boot(): Promise<void> {
   let creditsFromCompletion=false;
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
+  let futureSaveDetected=startupApplicationSave.kind==="future";
+  let corruptSaveDetected=startupApplicationSave.kind==="corrupt";
   let inventoryOpen = false;
   let inventory = new Inventory();
   let selectedInventorySlot:number|null=null;
@@ -1215,10 +1224,35 @@ async function boot(): Promise<void> {
   let fpsTimer = 0;
   const frameTimes:number[]=[];
 
+  function currentApplicationSavePayload():ApplicationSavePayload {
+    const state=world.status;
+    const activeIndex=REGION_ORDER.indexOf(state.regionId);
+    if(activeIndex<0)throw new Error("The active region is not registered.");
+    const restoredRegionIds=REGION_ORDER.filter((id,index)=>index<activeIndex||(index===activeIndex&&state.runestoneRestored));
+    const unlockedRegionIds=REGION_ORDER.filter((id,index)=>index<=activeIndex||(index===activeIndex+1&&state.runestoneRestored));
+    const completedQuestIds=restoredRegionIds.filter(id=>acceptedQuests.has(id));
+    const activeQuestIds=REGION_ORDER.filter(id=>acceptedQuests.has(id)&&!completedQuestIds.includes(id));
+    return {
+      worldCore:{abiVersion:2,stateWords:Array.from(world.exportState().words)},
+      player:{regionId:state.regionId,position:{x:state.x,z:state.z}},
+      character:{archetype:characterGender,appearance:{
+        skinToneId:skinSaveIds[skinIndex]??"skin-natural",
+        hairStyleId:hairStyleSaveIds[hairStyleIndex]??"hair-style-1",
+        hairColorId:hairColorSaveIds[hairIndex]??"hair-dark",
+        topId:"starter-top",pantsId:"starter-pants",shoesId:"starter-shoes"
+      }},
+      inventory:inventory.toJSON(),
+      quests:{activeQuestIds,completedQuestIds,objectiveProgress:{}},
+      runestones:{restoredRegionIds},
+      zones:{unlockedRegionIds},
+      progression:{experience:0,level:1,currency:0},
+      gathering:{herbRespawnAt:Array.from(herbRespawnAt.entries())}
+    };
+  }
+
   function save(): boolean {
     try {
-      const snapshot=world.exportState();
-      saveWorld(localStorage,snapshot,inventory.toJSON());
+      saveApplicationSave(localStorage,currentApplicationSavePayload());
       try{localStorage.setItem(HERB_RESPAWN_KEY,JSON.stringify(Array.from(herbRespawnAt.entries())));}catch{}
       saveAcceptedQuests(localStorage,acceptedQuests);
       lastSavedX=world.status.x;
@@ -1226,6 +1260,7 @@ async function boot(): Promise<void> {
       autosaveElapsed=0;
       storageWarningShown=false;
       hasValidSave=true;
+      corruptSaveDetected=false;
       ui.menuContinue.disabled=false;
       return true;
     } catch {
@@ -1240,12 +1275,18 @@ async function boot(): Promise<void> {
 
   function removeSave(): boolean {
     try {
+      localStorage.removeItem(APPLICATION_SAVE_KEY);
+      localStorage.removeItem(APPLICATION_SAVE_BACKUP_KEY);
       localStorage.removeItem(WORLD_SAVE_KEY);
       localStorage.removeItem(WORLD_SAVE_BACKUP_KEY);
+      localStorage.removeItem(LEGACY_SAVE_KEY);
+      localStorage.removeItem(CHARACTER_KEY);
       localStorage.removeItem(HERB_RESPAWN_KEY);
       localStorage.removeItem("wildrune.quests.v1");
       acceptedQuests.clear();
       hasValidSave=false;
+      futureSaveDetected=false;
+      corruptSaveDetected=false;
       ui.menuContinue.disabled=true;
       return true;
     } catch {
@@ -1257,10 +1298,55 @@ async function boot(): Promise<void> {
   function load(): boolean {
     world.reset();
     try {
+      if(startupApplicationSave.kind==="future"){
+        futureSaveDetected=true;
+        showMessage("This journey was saved by a newer WILDRUNE version. Update the game before continuing.");
+        return false;
+      }
+      if(startupApplicationSave.kind==="corrupt"){
+        corruptSaveDetected=true;
+        showMessage("The application save is damaged. Choose New Game only if you want to replace it.");
+        return false;
+      }
+      if(startupApplicationSave.kind==="loaded"){
+        const envelope=startupApplicationSave.envelope;
+        if(!world.importState(toWorldSnapshot(envelope))){
+          corruptSaveDetected=true;
+          showMessage("The saved world state could not be restored. The original save was preserved.");
+          return false;
+        }
+        const restoredInventory=Inventory.fromJSON(envelope.payload.inventory);
+        if(!restoredInventory){
+          corruptSaveDetected=true;
+          showMessage("The saved inventory could not be restored. The original save was preserved.");
+          return false;
+        }
+        inventory=restoredInventory;
+        characterGender=envelope.payload.character.archetype;
+        skinIndex=skinSaveIds.indexOf(envelope.payload.character.appearance.skinToneId);
+        hairIndex=hairColorSaveIds.indexOf(envelope.payload.character.appearance.hairColorId);
+        hairStyleIndex=hairStyleSaveIds.indexOf(envelope.payload.character.appearance.hairStyleId);
+        acceptedQuests.clear();
+        [...envelope.payload.quests.activeQuestIds,...envelope.payload.quests.completedQuestIds].forEach(id=>acceptedQuests.add(id));
+        herbRespawnAt.clear();
+        const now=Date.now();
+        for(const [targetId,deadline] of envelope.payload.gathering.herbRespawnAt){
+          const duration=herbRespawnDurations.get(targetId);
+          if(duration&&deadline>now&&deadline<=now+duration*1000)herbRespawnAt.set(targetId,deadline);
+        }
+        if(startupApplicationSave.source==="backup"){
+          showMessage("Your last verified backup was restored.");
+          save();
+        }
+        return true;
+      }
+
       const stored=loadWorld(localStorage);
       if(stored&&world.importState(stored.snapshot)){
         inventory=stored.inventory?Inventory.fromJSON(stored.inventory)??new Inventory():new Inventory();
         if(!stored.inventory){inventory.add("wood",world.status.wood);inventory.add("stone",world.status.stone);}
+        // Preserve the old WorldCore keys while the full application save is migrated and verified.
+        save();
         return true;
       }
       const legacyRaw=localStorage.getItem(LEGACY_SAVE_KEY);
@@ -1272,10 +1358,9 @@ async function boot(): Promise<void> {
           inventory=new Inventory();
           inventory.add("wood",world.status.wood);
           inventory.add("stone",world.status.stone);
-          saveWorld(localStorage,migrated,inventory.toJSON());
-          const verified=loadWorld(localStorage);
-          if(verified&&world.importState(verified.snapshot))return true;
-          world.reset();
+          // The original legacy record remains untouched after the application save is verified.
+          save();
+          return true;
         }
       }
       return false;
@@ -1287,6 +1372,7 @@ async function boot(): Promise<void> {
   }
   hasValidSave = load();
   ui.menuContinue.disabled = !hasValidSave;
+  ui.menuNewGame.disabled=futureSaveDetected;
   lastSavedX=world.status.x;
   lastSavedZ=world.status.z;
 
@@ -2007,6 +2093,11 @@ async function boot(): Promise<void> {
     ui.menuCharacter.focus();
   });
   ui.menuNewGame.addEventListener("click",()=>{
+    if(futureSaveDetected){showMessage("Update WILDRUNE before replacing a save from a newer version.");return;}
+    if(corruptSaveDetected){
+      if(!window.confirm("The current save is damaged. Starting a new journey will replace it. Continue?"))return;
+      if(!removeSave())return;
+    }
     world.reset();
     inventory=new Inventory();
     herbRespawnAt.clear();

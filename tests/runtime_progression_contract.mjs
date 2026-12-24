@@ -33,8 +33,11 @@ assert.ok(runtime.includes('localStorage.getItem(SETTINGS_KEY)') &&
   runtime.includes('localStorage.setItem(SETTINGS_KEY'),
   "Graphics preference must load and save independently.");
 
-assert.ok(runtime.includes("import { WorldRuntime } from \"./worldRuntime\"") && runtime.includes("const world = new WorldRuntime(game)") && runtime.includes("saveWorld(localStorage,snapshot,inventory.toJSON())") && runtime.includes("migrateLegacyGroveSave(legacy)"),
-  "The live browser runtime must use WorldCore v2 and preserve/migrate existing Grove saves.");
+assert.ok(runtime.includes("import { WorldRuntime } from \"./worldRuntime\"") && runtime.includes("const world = new WorldRuntime(game)") &&
+  runtime.includes("saveApplicationSave(localStorage,currentApplicationSavePayload())") &&
+  runtime.includes("loadApplicationSave(localStorage)") && runtime.includes("loadWorld(localStorage)") &&
+  runtime.includes("migrateLegacyGroveSave(legacy)"),
+  "The live browser runtime must use application save v1 while preserving and migrating existing WorldCore v2 and Grove saves.");
 assert.ok(runtime.includes("autosaveElapsed>=8") &&
   runtime.includes("unsavedX*unsavedX+unsavedZ*unsavedZ>=0.64"),
   "Meaningful player movement must be autosaved during active play.");
