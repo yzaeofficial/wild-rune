@@ -139,7 +139,7 @@ assert.ok(runtime.includes("ui.mainMenu.hidden=!mainMenuOpen") &&
   "A direct New Game reload must keep the title menu hidden instead of covering active gameplay.");
 
 
-assert.ok(runtime.includes('import { REGION_BY_ID } from "./regions"') &&
+assert.ok(runtime.includes('import { REGION_BY_ID, REGION_ORDER } from "./regions"') &&
   runtime.includes('const ACTIVE_REGION = REGION_BY_ID["veiled-grove"]') &&
   runtime.includes("ACTIVE_REGION.terrain.pathPoints") &&
   runtime.includes("ACTIVE_REGION.vegetation.treeSpots") &&
