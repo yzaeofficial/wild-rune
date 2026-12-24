@@ -124,6 +124,7 @@ const entry={
  jointCount:first.skins[0].joints.length,
  hairstyleOptions:["WILDRUNE_HAIR_STYLE_1","WILDRUNE_HAIR_STYLE_2"]
 };
+manifest.runtimeContract={...(manifest.runtimeContract??{}),requiredHairStyleVariants:2};
 manifest.hairAssets=(manifest.hairAssets??[]).filter(asset=>asset.gender!==gender);
 manifest.hairAssets.push(entry);
 manifest.hairAssets.sort((a,b)=>a.gender.localeCompare(b.gender));

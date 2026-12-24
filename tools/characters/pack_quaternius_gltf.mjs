@@ -35,6 +35,7 @@ gltf.asset.generator="WILDRUNE CC0 GLB packer from Quaternius Standard glTF";
 for(const material of gltf.materials??[]){
   if(/^MI_Hair_/.test(material.name??""))material.name="WILDRUNE_HAIR";
   if(material.name==="MI_Eyes")material.name="WILDRUNE_EYES";
+  if(/^MI_Superhero_(Male|Female)$/i.test(material.name??""))material.name="WILDRUNE_SKIN";
 }
 for(const node of gltf.nodes??[]){
   if(node.mesh===undefined)continue;

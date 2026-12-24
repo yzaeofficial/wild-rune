@@ -55,12 +55,24 @@ jobs:
           NODE
             find "$STAGE/$gender" -maxdepth 1 -type f -name '*.png' -print0 | while IFS= read -r -d '' image; do mogrify -resize '1024x1024>' -strip -define png:compression-level=9 "$image"; done
             node tools/characters/pack_quaternius_gltf.mjs "$STAGE/$gender/$model.gltf" "web/assets/characters/wildrune_$gender.glb" "$gender" "build/character-inspection/Universal Base Characters[Standard].zip" "$RUNNER_TEMP/wildrune-quaternius-standard/extracted/Universal Base Characters[Standard]/License_Standard.txt" "web/assets/characters/licenses/License_Standard.txt" "web/assets/characters/manifest.json" "ATTRIBUTIONS.md"
+            if [ "$gender" = male ]; then hair1="Hair_SimpleParted"; hair2="Hair_Buzzed"; else hair1="Hair_Buns"; hair2="Hair_Long"; fi
+            HAIR="$RUNNER_TEMP/wildrune-quaternius-standard/extracted/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)"
+            HAIRSTAGE="$STAGE/$gender/hair"
+            mkdir -p "$HAIRSTAGE"
+            for hair in "$hair1" "$hair2"; do
+              cp "$HAIR/$hair.gltf" "$HAIR/$hair.bin" "$HAIRSTAGE/"
+              node - "$HAIR/$hair.gltf" "$HAIRSTAGE" <<'NODE'
+          const fs=require('node:fs');const path=require('node:path');const file=process.argv[2],dir=process.argv[3];const gltf=JSON.parse(fs.readFileSync(file,'utf8'));for(const image of gltf.images??[]){let p=path.join(path.dirname(file),image.uri);if(!fs.existsSync(p)&&p.endsWith('_png.png'))p=p.replace('_png.png','.png');if(!fs.existsSync(p))throw new Error('Missing hairstyle texture '+p);fs.copyFileSync(p,path.join(dir,path.basename(p)));}
+          NODE
+            done
+            find "$HAIRSTAGE" -maxdepth 1 -type f -name '*.png' -print0 | while IFS= read -r -d '' image; do mogrify -resize '1024x1024>' -strip -define png:compression-level=9 "$image"; done
+            node tools/characters/pack_quaternius_hair_variants.mjs "$HAIRSTAGE/$hair1.gltf" "$HAIRSTAGE/$hair2.gltf" "web/assets/characters/wildrune_hair_$gender.glb" "$gender" "build/character-inspection/Universal Base Characters[Standard].zip" "$RUNNER_TEMP/wildrune-quaternius-standard/extracted/Universal Base Characters[Standard]/License_Standard.txt" "web/assets/characters/manifest.json" "ATTRIBUTIONS.md"
           done
       - name: Commit generated CC0 base assets to the feature branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/assets/characters/wildrune_male.glb web/assets/characters/wildrune_female.glb web/assets/characters/licenses/License_Standard.txt web/assets/characters/manifest.json ATTRIBUTIONS.md
+          git add web/assets/characters/wildrune_male.glb web/assets/characters/wildrune_female.glb web/assets/characters/wildrune_hair_male.glb web/assets/characters/wildrune_hair_female.glb web/assets/characters/licenses/License_Standard.txt web/assets/characters/manifest.json ATTRIBUTIONS.md
           if ! git diff --cached --quiet; then
             git commit -m "feat(characters): add verified Quaternius CC0 humanoid bases"
             git push origin "HEAD:$GITHUB_REF_NAME"
