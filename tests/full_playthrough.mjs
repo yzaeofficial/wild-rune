@@ -243,6 +243,13 @@ try{
   const context=await browser.newContext({viewport:{width:1576,height:720},deviceScaleFactor:1});
   page=await context.newPage();
   await page.addInitScript({content:axe.source});
+  await page.addInitScript(()=>{
+    const nativeMatchMedia=window.matchMedia.bind(window);
+    window.matchMedia=(query)=>{
+      if(query==="(orientation: portrait)")return{matches:false,media:query,onchange:null,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){},dispatchEvent(){return true;}};
+      return nativeMatchMedia(query);
+    };
+  });
   page.on("pageerror",error=>failures.push({type:"pageerror",message:error.message}));
   page.on("console",message=>{if(message.type()==="error")failures.push({type:"console",message:message.text()});});
   page.on("requestfailed",request=>failures.push({type:"requestfailed",url:request.url(),message:request.failure()?.errorText??"unknown"}));
