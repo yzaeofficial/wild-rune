@@ -156,6 +156,10 @@ async function craftAllRecipes(region){
   await page.locator("#inventory-done-button").click();
 }
 async function creatureEncounters(types){
+  const sceneBefore=await api("creatureSceneStats");
+  assert.equal(sceneBefore.visualCount,2,"Two creature visuals are active in the current region.");
+  assert.ok(sceneBefore.activeCount<=3,"The active creature count stays within the per-region cap.");
+  assert.equal(sceneBefore.sceneMeshCount,20,"Only the current region's twenty creature meshes are present.");
   for(const type of types){
     const creature=await api("creatureSpawn",type);
     await api("stepToPosition",creature.x,creature.z);
