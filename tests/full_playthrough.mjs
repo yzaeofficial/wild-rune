@@ -24,6 +24,7 @@ const baseUrl="http://127.0.0.1:"+address.port;
 let browser=null;
 const failures=[];
 const stepLog=[];
+let regionTransitionTelemetry=null;
 let page=null;
 const stepTimeout=30000;
 const screenshotDir="build/full-playthrough";
@@ -248,7 +249,8 @@ try{
     assert.equal(after.sceneMeshCount,before.sceneMeshCount,"Ten creature visual rebuilds must not leak meshes.");
   });
   await step("ten region transitions unload scenes and keep heap flat",async()=>{
-    const result=await api("cycleRegionScenes",10);
+    regionTransitionTelemetry=await api("cycleRegionScenes",10);
+    const result=regionTransitionTelemetry;
     assert.equal(result.regionId,"ancient-reach");
     assert.equal(result.sceneMeshesAfter,result.sceneMeshesBefore,"Returning to the same region must restore the same scene mesh count.");
     assert.equal(result.heapSamples.length,11,"Chromium heap telemetry must include the baseline and all ten transitions.");
@@ -275,11 +277,11 @@ try{
     await capture("completed-continue");
   });
   assert.deepEqual(failures,[],"headless playthrough has no console errors, failed requests or unhandled page errors");
-  const result={status:"PASS",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,regions,creatureTypes:types,frameTimes:await api("frameTimes")};
+  const result={status:"PASS",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,regions,creatureTypes:types,frameTimes:await api("frameTimes"),regionTransitionTelemetry};
   await writeFile(screenshotDir+"/playthrough-summary.json",JSON.stringify(result,null,2)+"\n");
   console.log("WILDRUNE full headless playthrough passed: New Game → three regions → creatures → quests → six recipes → runestones → completion → credits → Continue.");
 }catch(error){
-  const result={status:"FAIL",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,failure:String(error)};
+  const result={status:"FAIL",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,failure:String(error),regionTransitionTelemetry};
   await writeFile(screenshotDir+"/playthrough-summary.json",JSON.stringify(result,null,2)+"\n").catch(()=>{});
   console.error("WILDRUNE full headless playthrough failed:",error);
   console.error(JSON.stringify(result,null,2));
