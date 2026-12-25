@@ -296,6 +296,25 @@ try{
     const completed=await api("state");
     assert.equal(completed.world.completed,true);
     await capture("completed-continue");
+    await page.locator("#completion-menu-button").click();
+    await visible("#main-menu-layer");
+    const oldPrimary=await page.evaluate(()=>localStorage.getItem("wildrune.save.v1"));
+    assert.ok(oldPrimary,"The completed journey must have a primary save before New Game.");
+    const oldEnvelope=JSON.parse(oldPrimary);
+    page.once("dialog",dialog=>dialog.accept());
+    await page.locator("#menu-new-game").click();
+    await visible("#hud");
+    await page.waitForFunction(()=>Boolean(window.__WILDRUNE_TEST__),{timeout:30000});
+    const backup=await page.evaluate(()=>JSON.parse(localStorage.getItem("wildrune.save.v1.backup")));
+    const newPrimary=await page.evaluate(()=>JSON.parse(localStorage.getItem("wildrune.save.v1")));
+    assert.equal(backup.checksum,oldEnvelope.checksum,"Starting New Game must preserve the completed save as the backup.");
+    assert.notEqual(newPrimary.checksum,backup.checksum,"The new journey must be written separately from the preserved backup.");
+    const fresh=await api("state");
+    assert.equal(fresh.world.completed,false);
+    assert.equal(fresh.progression.level,1);
+    assert.equal(fresh.progression.currency,0);
+    assert.deepEqual(fresh.cosmetics.unlockedIds,[],"New Game resets current wardrobe unlocks without deleting the old backup.");
+
   });
   assert.deepEqual(failures,[],"headless playthrough has no console errors, failed requests or unhandled page errors");
   const result={status:"PASS",startedAt:new Date().toISOString(),steps:stepLog,errors:failures,regions,creatureTypes:types,frameTimes:await api("frameTimes"),regionTransitionTelemetry};
