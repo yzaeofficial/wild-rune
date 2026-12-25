@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const html=readFileSync(new URL("../web/index.html",import.meta.url),"utf8");
+const runtime=readFileSync(new URL("../web/src/main3d.ts",import.meta.url),"utf8");
+const workflow=readFileSync(new URL("../.github/workflows/wasm-ci.yml",import.meta.url),"utf8");
+const attribution=readFileSync(new URL("../ATTRIBUTIONS.md",import.meta.url),"utf8");
+assert.ok(html.includes('id="completion-layer"')&&html.includes('id="completion-credits-button"')&&html.includes('id="menu-credits-layer"')&&html.includes('id="credits-list"'));
+assert.ok(html.includes('href="./ATTRIBUTIONS.md"'),"The full credits link resolves to the root attribution file.");
+assert.ok(runtime.includes('fetch("./ATTRIBUTIONS.md",{cache:"no-store"})'),"Credits are fetched from the exact attribution record.");
+assert.ok(runtime.includes('markdown.split(/^##\\s+/m)')&&runtime.includes('ui.creditsList.replaceChildren(...items)'),"The credits list is generated from attribution sections.");
+assert.ok(runtime.includes("ui.completionCredits.addEventListener")&&runtime.includes("ui.completionMenu.addEventListener"),"Completion offers both credits and return-to-title paths.");
+assert.ok(workflow.includes("cp ATTRIBUTIONS.md build/site/"),"The release/browser build publishes the attribution file beside the game.");
+assert.match(attribution,/Quaternius Universal Base Characters/i);
+assert.match(attribution,/Inter variable font/i);
+assert.match(attribution,/CC0 1\.0 Universal/i);
+assert.match(attribution,/SIL Open Font License 1\.1/i);
+console.log("H5 PASS: completion and credits render source/license sections from the shipped ATTRIBUTIONS.md.");
