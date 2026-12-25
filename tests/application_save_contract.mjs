@@ -102,4 +102,17 @@ assert.throws(()=>saveApplicationSave(new MemoryStorage(),badPosition),/Invalid 
 const badQuest=payload();
 badQuest.quests.activeQuestIds=["unknown"];
 assert.throws(()=>saveApplicationSave(new MemoryStorage(),badQuest),/Invalid WILDRUNE application save payload/);
+const recoveryStorage=new MemoryStorage();
+saveApplicationSave(recoveryStorage,payload(),"2026-12-24T00:00:00.000Z");
+const recoveredBackup=recoveryStorage.getItem(APPLICATION_SAVE_KEY);
+const newer=payload();newer.progression.experience=40;
+saveApplicationSave(recoveryStorage,newer,"2026-12-24T00:01:00.000Z");
+const verifiedBackup=recoveryStorage.getItem(APPLICATION_SAVE_BACKUP_KEY);
+recoveryStorage.setItem(APPLICATION_SAVE_KEY,"{damaged-primary");
+const recovered=loadApplicationSave(recoveryStorage);
+assert.equal(recovered.kind,"loaded");
+if(recovered.kind==="loaded")assert.equal(recovered.source,"backup");
+saveApplicationSave(recoveryStorage,payload(),"2026-12-24T00:02:00.000Z");
+assert.equal(recoveryStorage.getItem(APPLICATION_SAVE_BACKUP_KEY),verifiedBackup,"A valid backup must not be overwritten by a corrupt primary during recovery.");
+assert.equal(loadApplicationSave(recoveryStorage).kind,"loaded");
 console.log("WILDRUNE application save v1 validation, SHA-256, revision, backup recovery, future-version and write-failure tests passed.");
