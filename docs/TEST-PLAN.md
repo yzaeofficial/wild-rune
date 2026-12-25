@@ -83,3 +83,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - The full browser playthrough injects pinned axe-core only into the test browser and runs it before every captured screen. Serious and critical violations fail CI.
 - Visible button dimensions are measured at every full-playthrough capture; each must be at least 44×44 CSS pixels.
 - The portrait screenshot run verifies computed font-size changes for large text, high-contrast mode, reduced motion, and 720×1576 responsive captures. Test-only axe injection is not part of the release bundle and makes no network requests.
+
+
+## Lighting and weather acceptance (F1)
+
+- The three named lighting presets are cycled from settings and applied to the active scene.
+- Rain is enabled only in Ancient Reach (zone three), and only when the device is not low-memory and reduced motion is off.
+- Unit tests cover all zone/low-memory/reduced-motion combinations. The full browser playthrough forces both normal and low-memory modes in zone three and verifies the 28-drop effect is created/cleared correctly.

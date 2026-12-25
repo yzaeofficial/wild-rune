@@ -262,6 +262,18 @@ try{
     assert.equal(region.id,regions[index]);
     await step(region.id+" guide and quest",()=>acceptQuest(region));
     await step(region.id+" creature encounters",()=>creatureEncounters(types));
+    if(index===0)await step("rain is absent outside zone three",async()=>{
+      const result=await api("setLowMemoryMode",false);
+      assert.equal(result.rainCount,0);
+    });
+    if(region.id==="ancient-reach")await step("zone-three rain respects low-memory mode",async()=>{
+      const normal=await api("setLowMemoryMode",false);
+      assert.equal(normal.rainCount,28);
+      const low=await api("setLowMemoryMode",true);
+      assert.equal(low.rainCount,0);
+      const restored=await api("setLowMemoryMode",false);
+      assert.equal(restored.rainCount,28);
+    });
     await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
     if(index===0)await step("audio starts only after a user gesture",async()=>{
       const audio=await api("audioState");

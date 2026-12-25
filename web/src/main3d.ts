@@ -42,6 +42,7 @@ import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState 
 import { indexOfAppearanceOption } from "./characterAppearance";
 import { CreatureSystem, type CreatureKind } from "./creatures";
 import { COSMETIC_ITEMS, createDefaultCosmeticSave, equipCosmetic, isValidCosmeticSaveData, purchaseCosmetic, type CosmeticSaveData, type CosmeticSlot } from "./cosmetics";
+import { shouldEnableRain } from "./graphics";
 
 declare const __WILDRUNE_TEST_BUILD__:boolean;
 
@@ -1563,10 +1564,12 @@ async function boot(): Promise<void> {
     handle.setRouteOpen(status.runestoneRestored);
   }
 
+  let lowMemoryOverride:boolean|null=null;
   let rainSource:Mesh|null=null;
   let rainMaterial:StandardMaterial|null=null;
   let rainDrops:InstancedMesh[]=[];
   function isLowMemoryDevice():boolean {
+    if(lowMemoryOverride!==null)return lowMemoryOverride;
     const deviceMemory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
     const memory=(performance as Performance & {memory?:{jsHeapSizeLimit?:number}}).memory;
     return (typeof deviceMemory==="number" && deviceMemory<=2) ||
@@ -1582,7 +1585,7 @@ async function boot(): Promise<void> {
   }
   function syncRainEffect():void {
     clearRainEffect();
-    if(activeRegionDefinition.id!=="ancient-reach" || isLowMemoryDevice() || reducedMotion)return;
+    if(!shouldEnableRain(activeRegionDefinition.id,isLowMemoryDevice(),reducedMotion))return;
     rainMaterial=new StandardMaterial("ancient reach rain material",scene);
     rainMaterial.diffuseColor=new Color3(0.36,0.52,0.66);
     rainMaterial.emissiveColor=new Color3(0.18,0.30,0.42);
@@ -2868,6 +2871,11 @@ async function boot(): Promise<void> {
           visualCount:creatureVisuals.size,
           sceneMeshCount:scene.meshes.filter(mesh=>(mesh.metadata as {wildruneCreatureId?:string}|null)?.wildruneCreatureId!==undefined).length
         };
+      },
+      setLowMemoryMode:(enabled:boolean|null)=>{
+        lowMemoryOverride=enabled;
+        syncRainEffect();
+        return{lowMemory:isLowMemoryDevice(),rainCount:rainDrops.length};
       },
       cycleRegionScenes:(count:number)=>{
         if(!Number.isInteger(count)||count<1||count>20)throw new Error("Region lifecycle test count must be between 1 and 20.");

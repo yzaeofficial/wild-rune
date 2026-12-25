@@ -182,6 +182,11 @@ jobs:
       - name: Verify no real-money or external purchase paths
         run: node tests/no_real_money_contract.mjs
 
+      - name: Verify lighting and weather policies
+        run: |
+          ./node_modules/.bin/esbuild tests/graphics_contract.mjs --bundle --platform=node --format=esm --outfile=build/graphics-test.mjs
+          node build/graphics-test.mjs
+
       - name: Test canonical application save schema v1
         run: |
           ./node_modules/.bin/esbuild tests/application_save_contract.mjs --bundle --platform=node --format=esm --outfile=build/application-save-test.mjs
