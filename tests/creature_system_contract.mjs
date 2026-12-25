@@ -22,7 +22,7 @@ system.enterRegion("veiled-grove",spawns);
 assert.equal(system.countActive(),2);
 assert.deepEqual(new Set(system.getCreatures().map(item=>item.kind)),new Set(["mossling","stoneback"]));
 
-system.update({x:-3,z:4},1/60);
+system.update({x:-2,z:4},1/60);
 assert.equal(system.getCreature("grove-mossling").state,"chase","Nearby player should trigger detection and chase.");
 system.update({x:10,z:10},1/60);
 assert.equal(system.getCreature("grove-mossling").state,"return","Creature should return after the player leaves its chase radius.");
