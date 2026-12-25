@@ -62,6 +62,10 @@ The current WorldCore v2 envelope remains the active low-level persistence forma
       "experience": 0,
       "level": 1,
       "currency": 0
+    },
+    "cosmetics": {
+      "unlockedIds": [],
+      "equippedIds": { "top": "starter-top", "pants": "starter-pants", "shoes": "starter-shoes" }
     }
   }
 }
@@ -80,7 +84,8 @@ The single-element `stateWords` above is illustrative only. A valid runtime v1 s
 - Inventory slots contain a known `itemId` and a positive integer quantity within the item's stack limit. Slot count cannot exceed the capacity configured and accepted by inventory item 6.6; the schema does not hard-code a capacity.
 - Quest and runestone identifiers must resolve to registered definitions. Objective progress is finite, non-negative and bounded by the objective definition.
 - `zones.unlockedRegionIds` contains unique valid region IDs and must include the Veiled Grove.
-- `progression.experience` and `currency` are non-negative integers. Level is 1–10 and is derived/validated against the experience thresholds. Currency is gameplay-earned and only funds cosmetic unlocks.
+- `progression.experience` and `currency` are non-negative integers. Level is 1–10 and is derived/validated against the experience thresholds. Currency is gameplay-earned through gathering, quests and creature rewards; it only funds cosmetic unlocks.
+- `cosmetics` is an additive, backward-compatible schema-v1 field. When absent in an older save, runtime defaults to starter clothing without discarding the save. `unlockedIds` must contain unique catalog IDs; each equipped slot must be its starter ID or an unlocked item for that slot. New saves always write this field.
 - `gathering.herbRespawnAt` stores unique `[targetId, deadlineEpochMs]` pairs for registered herb nodes. Expired deadlines are treated as ready; unknown node IDs and non-finite timestamps are rejected.
 - Health is intentionally omitted unless the existing game code has a health state when this schema is implemented. No hunger or thirst fields are defined.
 - Local settings (graphics, audio, controls, text size and accessibility preferences) remain separate from the gameplay save unless a later owner-approved design requires otherwise.
@@ -88,7 +93,7 @@ The single-element `stateWords` above is illustrative only. A valid runtime v1 s
 ## Storage and recovery contract
 
 - New application keys: `wildrune.save.v1` and `wildrune.save.v1.backup`.
-- The application schema v1 envelope is implemented in `web/src/applicationSave.ts` with canonical key ordering, synchronous SHA-256, revision increments, primary/backup recovery, unknown-future-version protection and read-back verification. It is currently a tested module; the browser runtime has not yet switched to it.
+- The application schema v1 envelope is implemented in `web/src/applicationSave.ts` with canonical key ordering, synchronous SHA-256, revision increments, primary/backup recovery, unknown-future-version protection and read-back verification. The browser runtime writes this envelope; cosmetics are an optional additive field for old schema-v1 compatibility.
 - Keep `wildrune.world.save.v2`, its backup and any legacy Grove record intact until a successful migration has been written, read back, checksum-validated and tested.
 - Save by serializing and validating the complete next envelope before touching storage. Preserve the last verified primary as backup, write the new primary, read it back and verify checksum/schema. If any step fails, the previous valid backup remains recoverable.
 - Load primary first, then backup. If both are invalid, show a recoverable save error and do not silently reset or overwrite player data.

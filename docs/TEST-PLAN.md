@@ -67,3 +67,12 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - Character eye/hair visual thresholds are not yet set: there is no current accepted reference render from which to establish immutable thresholds. Do not invent thresholds or tune them after a reference render is approved. The next character method must first produce a reference candidate, then record thresholds once before automated visual acceptance.
 
 - Reduced-motion persistence and browser checks for 44px touch targets and core text contrast were added in commits `261631d51cdb6a73fb815957470e10dedf6c3431` and `20e5e6a484ec797bc69665479e069806283d9775`. CI #446 is queued; no browser evidence is claimed.
+
+
+## Economy and wardrobe acceptance (C2–C3)
+
+- Gathering a wood/stone node or herb grants gameplay-earned crystals; regional quest completion and calming a creature also grant crystals.
+- The three catalog outfits cost 15, 20 and 25 crystals. The first complete Grove playthrough must earn enough crystals to unlock all three; no real-money route exists.
+- Automated tests cover insufficient-funds rejection, duplicate-purchase rejection, equip gating, persistence across reload, and backward-compatible loading of older schema-v1 saves without the optional cosmetics field.
+- The browser playthrough buys all three outfits through the Wardrobe UI, checks the exact 60-crystal debit, and verifies unlock/equipped state after the next save/reload boundary.
+- tests/no_real_money_contract.mjs scans runtime/UI source for payment providers, external checkout links and third-party runtime scripts. This check is mandatory and must remain green.
