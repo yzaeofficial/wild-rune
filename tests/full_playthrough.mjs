@@ -313,6 +313,18 @@ try{
     await page.locator("#menu-new-game").click();
     await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
     await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:10000});
+    await step("character appearance persists after save and reload",async()=>{
+      const selected=await api("characterAppearanceState");
+      assert.equal(selected.facePresetId,"face-default");
+      assert.equal(await api("saveNow"),true,"The selected appearance is included in the application save.");
+      await page.reload({waitUntil:"domcontentloaded",timeout:90000});
+      await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+      await visible("#main-menu-layer");
+      await page.locator("#menu-continue").click();
+      await visible("#objective-title");
+      const restored=await api("characterAppearanceState");
+      assert.deepEqual(restored,selected,"Gender, skin tone, hair color and hairstyle survive reload.");
+    });
     await capture("first-gameplay");
     await step("50 inventory panel open/close cycles",async()=>{
       for(let index=0;index<50;index++){

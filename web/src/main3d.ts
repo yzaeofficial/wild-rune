@@ -1047,6 +1047,7 @@ async function boot(): Promise<void> {
     {label:"Ash",color:new Color3(0.34,0.31,0.27)}
   ];
   const skinSaveIds=["skin-natural","skin-warm","skin-deep"] as const;
+  // One original face preset is the documented A2 cut-ladder floor; the CC0 base has no alternate face meshes.
   const hairColorSaveIds=["hair-dark","hair-chestnut","hair-ash"] as const;
   const hairStyleSaveIds=["hair-style-1","hair-style-2"] as const;
   let skinIndex = savedApplicationCharacter?skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId as typeof skinSaveIds[number]):0;
@@ -2941,6 +2942,7 @@ async function boot(): Promise<void> {
       stepToPosition:(x:number,z:number)=>testMoveToPosition(x,z),
       stepToTarget:(targetId:number)=>{const position=world.targetPosition(targetId);testMoveToPosition(position.x,position.z);},
       state,
+      characterAppearanceState:()=>({gender:characterGender,skinToneId:skinSaveIds[skinIndex],hairColorId:hairColorSaveIds[hairIndex],hairStyleId:hairStyleSaveIds[hairStyleIndex],facePresetId:"face-default"}),
       region:()=>activeRegionDefinition,
       regionOrder:()=>[...REGION_ORDER],
       creatureTypes:()=>Array.from(new Set(activeRegionDefinition.creatures.map(spawn=>spawn.kind))),

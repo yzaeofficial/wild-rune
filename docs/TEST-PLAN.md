@@ -126,3 +126,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - Vercel and CI both run scripts/build-release.sh. The script builds the C++20/WASM core, bundles the Babylon.js runtime, copies the self-hosted assets and ATTRIBUTIONS.md, and emits build/site/version.json.
 - version.json contains the full 40-character VERCEL_GIT_COMMIT_SHA (Vercel) or GITHUB_SHA (CI). The v1-gate verifies the artifact SHA before the production smoke test.
 - The release build defines __WILDRUNE_TEST_BUILD__=false and does not include DEV_CHARACTER_FALLBACK or browser test hooks.
+
+
+## Character options and persistence (A2–A3)
+
+- The actual CC0 character body texture is recolored in-browser: three skin tones and the three earned clothing colors are applied without recoloring the facial feature region. Hair uses three colors and two mesh hairstyles per body.
+- The base character archive contains one face mesh/material arrangement and no alternate face geometry. The face-preset count is cut from three to one at the documented ladder floor; the default face and original eye texture remain.
+- The browser playthrough selects appearance options, saves, reloads, continues, and compares gender, skin, hair color and hairstyle IDs.
