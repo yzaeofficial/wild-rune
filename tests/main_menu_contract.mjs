@@ -22,6 +22,6 @@ assert.ok(!html.includes("Pants 03 and Shoes 02 asset packs (CC-BY)"), "credits 
 assert.ok(html.includes('id="completion-layer"') && html.includes('id="completion-credits-button"'), "ending completion screen exposes the credits action");
 assert.ok(runtime.includes("ui.completionCredits.addEventListener") && runtime.includes("ui.completionMenu.addEventListener"), "ending screen actions are wired");
 assert.ok(runtime.includes("creditsFromCompletion=true") && runtime.includes("ui.completionLayer.hidden=false"), "credits can return to the completion screen");
-assert.ok(html.includes("docs/ATTRIBUTIONS.md"), "credits link to complete license notices");
+assert.ok(html.includes('href="./ATTRIBUTIONS.md"')&&html.includes('id="credits-list"'), "credits link to the shipped attribution record and render its generated entries.");
 assert.ok(runtime.includes("ui.creationCharacter.textContent=ui.character.textContent"), "character creation mirrors the current character choice");
 console.log("WILDRUNE main menu contract passed.");
