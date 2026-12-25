@@ -24,6 +24,7 @@ assert.deepEqual(new Set(system.getCreatures().map(item=>item.kind)),new Set(["m
 
 system.update({x:-2,z:4},1/60);
 assert.equal(system.getCreature("grove-mossling").state,"chase","Nearby player should trigger detection and chase.");
+for(let i=0;i<12;i++)system.update({x:-2,z:4},1/60);
 system.update({x:10,z:10},1/60);
 assert.equal(system.getCreature("grove-mossling").state,"return","Creature should return after the player leaves its chase radius.");
 for(let i=0;i<180;i++)system.update({x:10,z:10},1/60);
