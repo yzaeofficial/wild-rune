@@ -352,6 +352,11 @@ try{
     await capture("completion");
     await page.locator("#completion-credits-button").click();
     await visible("#menu-credits-layer");
+    await page.waitForFunction(()=>document.querySelectorAll("#credits-list li").length>=1,{timeout:10000});
+    const generatedCredits=await page.locator("#credits-list").innerText();
+    assert.match(generatedCredits,/Quaternius/i,"Credits are generated from the verified character attribution.");
+    assert.match(generatedCredits,/Inter/i,"Credits include the self-hosted font attribution.");
+
     await capture("credits");
     const credits=await page.locator("#menu-credits-layer").innerText();
     assert.match(credits,/Babylon\.js|WILDRUNE/i);

@@ -220,6 +220,7 @@ jobs:
         run: |
           ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js --define:__WILDRUNE_TEST_BUILD__=false
           cp web/index.html web/styles.css build/site/
+          cp ATTRIBUTIONS.md build/site/
           cp -a web/assets build/site/assets
           cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 

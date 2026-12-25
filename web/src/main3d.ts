@@ -84,6 +84,7 @@ const ui = {
 
   menuSettingsLayer: required<HTMLElement>("menu-settings-layer"),
   menuCreditsLayer: required<HTMLElement>("menu-credits-layer"),
+  creditsList: required<HTMLUListElement>("credits-list"),
   menuGraphics: required<HTMLButtonElement>("menu-graphics-button"),
   menuAudio: required<HTMLButtonElement>("menu-audio-button"),
   menuTextSize: required<HTMLButtonElement>("menu-text-size-button"),
@@ -1330,6 +1331,7 @@ async function boot(): Promise<void> {
   const acceptedQuests=loadAcceptedQuests(localStorage);
   const creatureSystem=new CreatureSystem(localStorage);
   let creditsFromCompletion=false;
+  let creditsLoaded=false;
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
   let futureSaveDetected=startupApplicationSave.kind==="future";
@@ -2458,7 +2460,38 @@ async function boot(): Promise<void> {
     applyControlSettings();
     ui.menuGraphics.focus();
   });
+  async function renderCreditsFromAttributions():Promise<void>{
+    if(creditsLoaded)return;
+    try{
+      const response=await fetch("./ATTRIBUTIONS.md",{cache:"no-store"});
+      if(!response.ok)throw new Error("Attribution file request failed: "+response.status);
+      const markdown=await response.text();
+      const sections=markdown.split(/^##\\s+/m).slice(1);
+      const items:HTMLLIElement[]=[];
+      for(const section of sections){
+        const lines=section.split(/\\r?\\n/);
+        const heading=(lines.shift()??"").trim();
+        const detail=lines.map(line=>line.trim()).find(line=>line.length>0&&!line.startsWith("#"));
+        if(!heading)continue;
+        const item=document.createElement("li");
+        item.textContent=heading+(detail?": "+detail.replace(/^-\\s*/,""):"");
+        items.push(item);
+      }
+      if(items.length===0)throw new Error("Attribution file has no credit sections.");
+      ui.creditsList.replaceChildren(...items);
+      creditsLoaded=true;
+    }catch(error){
+      ui.creditsList.replaceChildren();
+      const item=document.createElement("li");
+      item.textContent="Credits could not be loaded. Open the full attribution record for source and license details.";
+      ui.creditsList.append(item);
+      showMessage("Credits could not be loaded.");
+      console.error("WILDRUNE credits:",error);
+    }
+  }
+
   ui.menuCredits.addEventListener("click",()=>{
+    void renderCreditsFromAttributions();
     ui.mainMenu.hidden=true;
     ui.menuCreditsLayer.hidden=false;
     ui.menuCreditsBack.focus();
@@ -2513,6 +2546,7 @@ async function boot(): Promise<void> {
     updateHud();
   });
   ui.completionCredits.addEventListener("click",()=>{
+    void renderCreditsFromAttributions();
     creditsFromCompletion=true;
     ui.completionLayer.hidden=true;
     ui.menuCreditsLayer.hidden=false;
