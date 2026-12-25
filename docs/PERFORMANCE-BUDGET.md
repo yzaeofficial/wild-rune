@@ -36,6 +36,7 @@ These are initial engineering ceilings for the Android-first v1 target. They are
 2. Runtime frame-time and memory acceptance require owner device evidence; headless CI cannot substitute.
 3. Unreported devices/browsers remain untested.
 4. Load one region at a time; dispose previous region resources before loading the next.
+5. Headless Chromium runs ten alternating Hollow/Reach activations after warm-up. It records `performance.memory.usedJSHeapSize` after each activation and requires the tenth sample and restored-region sample to remain at or below 120% of the first measured sample. The threshold is fixed before the first run; failures require fixing leaks, not raising the ceiling.
 
 ## Current evidence
 
