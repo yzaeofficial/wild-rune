@@ -1,4 +1,4 @@
 {
-  "buildCommand": "bash scripts/build-character-lab.sh",
-  "outputDirectory": "web/lab-dist"
+  "buildCommand": "bash scripts/build-release.sh",
+  "outputDirectory": "build/site"
 }

@@ -216,13 +216,8 @@ jobs:
           npx tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rootDir web/src --outDir build/legacy web/src/main.ts web/src/wildrune.d.ts
           npx tsc --strict --noEmit --target ES2022 --module ES2022 --moduleResolution bundler web/src/main3d.ts web/src/inventory.ts web/src/wildrune.d.ts
 
-      - name: Bundle Babylon.js browser game
-        run: |
-          ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js --define:__WILDRUNE_TEST_BUILD__=false
-          cp web/index.html web/styles.css build/site/
-          cp ATTRIBUTIONS.md build/site/
-          cp -a web/assets build/site/assets
-          cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
+      - name: Build release browser game
+        run: bash scripts/build-release.sh
 
       - name: Parse browser test as JavaScript
         run: node --check tests/visual_screenshots.mjs
