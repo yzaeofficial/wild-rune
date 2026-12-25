@@ -37,9 +37,21 @@ assert.equal(calmed.reward.currency,8);
 assert.equal(system.calm("grove-mossling",near).ok,false,"A spawn can only be calmed and rewarded once.");
 assert.equal(system.getCreature("grove-mossling").state,"calmed");
 
+const stoneback=system.getCreature("grove-stoneback");
+assert.ok(stoneback);
+system.update({x:stoneback.x,z:stoneback.z},1/60);
+assert.equal(system.getCreature("grove-stoneback").state,"chase","Stoneback detects and chases the player.");
+const stonebackNow=system.getCreature("grove-stoneback");
+const stonebackCalm=system.calm("grove-stoneback",{x:stonebackNow.x,z:stonebackNow.z});
+assert.equal(stonebackCalm.ok,true,"Stoneback can be calmed with one interaction.");
+assert.equal(stonebackCalm.reward.experience,12);
+assert.equal(stonebackCalm.reward.currency,8);
+assert.equal(system.calm("grove-stoneback",{x:stonebackNow.x,z:stonebackNow.z}).ok,false,"Stoneback reward is once per spawn.");
+
 const reloaded=new CreatureSystem(storage);
 reloaded.enterRegion("veiled-grove",spawns);
 assert.equal(reloaded.getCreature("grove-mossling").state,"calmed","Calmed state must survive reload.");
+assert.equal(reloaded.getCreature("grove-stoneback").state,"calmed","Stoneback calm state must survive reload.");
 assert.equal(reloaded.calm("grove-mossling",near).ok,false,"Reload must not grant a duplicate reward.");
 
 reloaded.update({x:100,z:100},1/60);
