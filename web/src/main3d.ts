@@ -2466,7 +2466,7 @@ async function boot(): Promise<void> {
       const response=await fetch("./ATTRIBUTIONS.md",{cache:"no-store"});
       if(!response.ok)throw new Error("Attribution file request failed: "+response.status);
       const markdown=await response.text();
-      const sections=markdown.split(/^##\\s+/m).slice(1);
+      const sections=markdown.split(/^##\s+/m).slice(1);
       const items:HTMLLIElement[]=[];
       for(const section of sections){
         const lines=section.split(/\\r?\\n/);
@@ -2474,7 +2474,7 @@ async function boot(): Promise<void> {
         const detail=lines.map(line=>line.trim()).find(line=>line.length>0&&!line.startsWith("#"));
         if(!heading)continue;
         const item=document.createElement("li");
-        item.textContent=heading+(detail?": "+detail.replace(/^-\\s*/,""):"");
+        item.textContent=heading+(detail?": "+detail.replace(/^-\s*/,""):"");
         items.push(item);
       }
       if(items.length===0)throw new Error("Attribution file has no credit sections.");
