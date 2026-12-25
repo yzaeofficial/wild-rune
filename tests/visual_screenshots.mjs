@@ -64,6 +64,9 @@ try {
 
   try {
     await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.fonts.check('16px "Inter"')),true,"Self-hosted Inter font is loaded before screen captures.");
+  assert.match(await page.locator("body").evaluate(element=>getComputedStyle(element).fontFamily),/^Inter,/,"Body uses the self-hosted Inter font.");
   } catch (error) {
     await captureBootDiagnostics("loading",error);
     throw error;

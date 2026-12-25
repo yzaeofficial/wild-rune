@@ -87,3 +87,16 @@ https://www.patreon.com/quaternius
 -------------------------------------------------------
 Join the Discord Server:
 https://discord.gg/vJqnRUYRfT
+
+
+## User-interface font
+
+- Family: Inter variable font, `Inter[opsz,wght].ttf`.
+- Source: https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/inter
+- Source repository revision: `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9`
+- Release file: `web/assets/fonts/Inter-Variable.ttf`
+- SHA-256: `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`
+- License: SIL Open Font License 1.1.
+- Bundled license: `web/assets/fonts/OFL.txt`
+- License SHA-256: `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57`
+- The font is self-hosted; no Google Fonts or other third-party runtime request is made.
