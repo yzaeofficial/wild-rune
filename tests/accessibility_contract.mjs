@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 const html=readFileSync("web/index.html","utf8");
 const css=readFileSync("web/styles.css","utf8");
 const runtime=readFileSync("web/src/main3d.ts","utf8");
+const visual=readFileSync("tests/visual_screenshots.mjs","utf8");
+const playthrough=readFileSync("tests/full_playthrough.mjs","utf8");
+const workflow=readFileSync(".github/workflows/wasm-ci.yml","utf8");
 for(const id of ["menu-text-size-button","menu-contrast-button","text-size-button","contrast-button"])
   assert.ok(html.includes('id="'+id+'"'),"accessibility setting exists: "+id);
 for(const action of ["ui.textSize.addEventListener","ui.menuTextSize.addEventListener","ui.contrast.addEventListener","ui.menuContrast.addEventListener"])
@@ -19,3 +22,4 @@ assert.ok(css.includes(".main-menu-card button { min-height:44px; margin-top:6px
 assert.ok(css.includes(".wood-dot { width:8px")&&css.includes(".stone-dot { width:9px"),"resource icons use distinct shapes");
 assert.ok(html.includes('class="sr-only"> wood')&&html.includes('class="sr-only"> stone'),"resource names are available to assistive technology");
 console.log("WILDRUNE accessibility settings contract passed.");
+\nassert.ok(visual.includes("axe.run(document)")&&playthrough.includes("axe.run(document)")&&workflow.includes("axe-core@4.10.3"),"axe-core runs against the visible UI screens in both screenshot and full-playthrough CI.");\n

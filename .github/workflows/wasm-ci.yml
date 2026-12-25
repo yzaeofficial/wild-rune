@@ -273,7 +273,7 @@ jobs:
           command -v google-chrome
           google-chrome --version
       - name: Install pinned Playwright runner
-        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.57.0 axe-core@4.10.3
         timeout-minutes: 5
       - name: Download browser build
         uses: actions/download-artifact@v4

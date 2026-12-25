@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import axe from "axe-core";
 
 const baseUrl = "http://127.0.0.1:4173";
 const output = "build/visual";
@@ -27,6 +28,7 @@ try {
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]
   });
   const page = await browser.newPage({ viewport: { width: 720, height: 1576 }, deviceScaleFactor: 1 });
+  await page.addInitScript({content:axe.source});
   const pageErrors = [];
   const consoleErrors = [];
   const failedRequests = [];
@@ -123,7 +125,13 @@ try {
     assert.deepEqual(failing,[],"core text meets WCAG AA 4.5:1 contrast");
   }
 
+  async function assertAxeNoSerious(screenName) {
+    const results=await page.evaluate(async()=>await window.axe.run(document));
+    const severe=results.violations.filter(item=>item.impact==="serious"||item.impact==="critical").map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.length}));
+    assert.deepEqual(severe,[],screenName+" has no serious or critical axe-core violations");
+  }
   async function capture(name, width, height) {
+    await assertAxeNoSerious(name);
     const bytes = await page.screenshot({ path: output + "/" + name, animations: "disabled" });
     assert.equal(bytes.readUInt32BE(16), width, name + " width");
     assert.equal(bytes.readUInt32BE(20), height, name + " height");
@@ -140,22 +148,32 @@ try {
   await assertTouchTargets();
   await assertCoreTextContrast();
   await capture("02-menu-settings-720x1576.png", 720, 1576);
+  const normalTextSize=await page.locator(".main-menu-card h1").evaluate(element=>getComputedStyle(element).fontSize);
+  await page.locator("#menu-text-size-button").click();
+  const largeTextSize=await page.locator(".main-menu-card h1").evaluate(element=>getComputedStyle(element).fontSize);
+  assert.notEqual(largeTextSize,normalTextSize,"Text-size setting changes computed font size.");
+  await capture("03-large-text-720x1576.png",720,1576);
+  await page.locator("#menu-text-size-button").click();
+  await page.locator("#menu-contrast-button").click();
+  assert.equal(await page.locator("body").evaluate(element=>element.classList.contains("high-contrast")),true);
+  await capture("04-high-contrast-720x1576.png",720,1576);
+  await page.locator("#menu-contrast-button").click();
   await page.locator("#menu-reduced-motion-button").click();
-  await capture("03-reduced-motion-settings-720x1576.png", 720, 1576);
+  await capture("05-reduced-motion-settings-720x1576.png", 720, 1576);
   await page.locator("#menu-reduced-motion-button").click();
   await page.locator("#menu-debug-overlay-button").click();
   await page.waitForFunction(() => document.querySelector("#performance-overlay")?.hidden === false);
   await page.waitForFunction(() => document.querySelector("#performance-p95")?.textContent !== "-- ms");
-  await capture("04-performance-overlay-720x1576.png", 720, 1576);
+  await capture("06-performance-overlay-720x1576.png", 720, 1576);
   await page.locator("#menu-debug-overlay-button").click();
   await page.locator("#menu-camera-sensitivity-button").click();
   await page.locator("#menu-keyboard-layout-button").click();
-  await capture("05-control-settings-720x1576.png", 720, 1576);
+  await capture("07-control-settings-720x1576.png", 720, 1576);
   await page.locator("#menu-settings-back").click();
 
   await page.locator("#menu-character").click();
   await page.waitForFunction(() => document.querySelector("#character-creation-layer")?.hidden === false);
-  await capture("06-character-creation-720x1576.png", 720, 1576);
+  await capture("08-character-creation-720x1576.png", 720, 1576);
   await page.locator("#creation-done-button").click();
 
   await Promise.all([
@@ -168,14 +186,14 @@ try {
   await page.waitForTimeout(800);
   if (await page.locator("#pause-layer").isVisible()) await page.locator("#resume-button").click();
   await page.waitForTimeout(800);
-  await capture("07-gameplay-1576x720.png", 1576, 720);
+  await capture("09-gameplay-1576x720.png", 1576, 720);
   await page.locator("#pause-button").click();
   await page.waitForFunction(() => document.querySelector("#pause-layer")?.hidden === false);
   await assertTouchTargets();
-  await capture("08-pause-settings-1576x720.png", 1576, 720);
+  await capture("10-pause-settings-1576x720.png", 1576, 720);
   await page.setViewportSize({ width: 720, height: 1576 });
   await page.addStyleTag({ content: "#orientation-overlay{display:none!important}" });
-  await capture("09-pause-settings-720x1576.png", 720, 1576);
+  await capture("11-pause-settings-720x1576.png", 720, 1576);
 
   assert.deepEqual(pageErrors, [], "browser page has no uncaught errors");
   await writeFile(output + "/README.txt",

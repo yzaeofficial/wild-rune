@@ -3,6 +3,7 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {extname,join,resolve,sep} from "node:path";
 import {chromium} from "playwright";
+import axe from "axe-core";
 
 const siteRoot=resolve(process.env.WILDRUNE_SITE_DIR??"build/site");
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".wasm":"application/wasm",".json":"application/json",".png":"image/png",".glb":"model/gltf-binary",".svg":"image/svg+xml",".woff2":"font/woff2"};
@@ -52,7 +53,21 @@ async function api(method,...args){
   },{method,args});
 }
 async function visible(selector){await page.locator(selector).waitFor({state:"visible",timeout:10000});}
+async function assertAxeNoSerious(screenName){
+  const results=await page.evaluate(async()=>await window.axe.run(document));
+  const severe=results.violations.filter(item=>item.impact==="serious"||item.impact==="critical").map(item=>({id:item.id,impact:item.impact,description:item.description,nodes:item.nodes.length}));
+  assert.deepEqual(severe,[],screenName+" has no serious or critical axe-core violations");
+}
+async function assertTouchTargets(screenName){
+  const small=await page.locator("button:visible").evaluateAll(buttons=>buttons.map(button=>{
+    const rect=button.getBoundingClientRect();
+    return{id:button.id||button.textContent?.trim(),width:rect.width,height:rect.height};
+  }).filter(item=>item.width<44||item.height<44));
+  assert.deepEqual(small,[],screenName+" visible buttons meet the 44px touch-target minimum");
+}
 async function capture(name){
+  await assertAxeNoSerious(name);
+  await assertTouchTargets(name);
   await page.screenshot({path:screenshotDir+"/"+name+".png",fullPage:true,animations:"disabled"});
 }
 async function clickInteract(expectedLabel){
@@ -208,6 +223,7 @@ try{
   });
   const context=await browser.newContext({viewport:{width:1576,height:720},deviceScaleFactor:1});
   page=await context.newPage();
+  await page.addInitScript({content:axe.source});
   page.on("pageerror",error=>failures.push({type:"pageerror",message:error.message}));
   page.on("console",message=>{if(message.type()==="error")failures.push({type:"console",message:message.text()});});
   page.on("requestfailed",request=>failures.push({type:"requestfailed",url:request.url(),message:request.failure()?.errorText??"unknown"}));

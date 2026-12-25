@@ -76,3 +76,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - Automated tests cover insufficient-funds rejection, duplicate-purchase rejection, equip gating, persistence across reload, and backward-compatible loading of older schema-v1 saves without the optional cosmetics field.
 - The browser playthrough buys all three outfits through the Wardrobe UI, checks the exact 60-crystal debit, and verifies unlock/equipped state after the next save/reload boundary.
 - tests/no_real_money_contract.mjs scans runtime/UI source for payment providers, external checkout links and third-party runtime scripts. This check is mandatory and must remain green.
+
+
+## Accessibility verification (G2–G3)
+
+- The full browser playthrough injects pinned axe-core only into the test browser and runs it before every captured screen. Serious and critical violations fail CI.
+- Visible button dimensions are measured at every full-playthrough capture; each must be at least 44×44 CSS pixels.
+- The portrait screenshot run verifies computed font-size changes for large text, high-contrast mode, reduced motion, and 720×1576 responsive captures. Test-only axe injection is not part of the release bundle and makes no network requests.
