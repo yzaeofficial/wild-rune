@@ -66,9 +66,18 @@ async function assertTouchTargets(screenName){
   assert.deepEqual(small,[],screenName+" visible buttons meet the 44px touch-target minimum");
 }
 async function capture(name){
+  const previous=page.viewportSize();
+  await page.setViewportSize({width:720,height:1576});
+  const orientationStyle=await page.addStyleTag({content:"#orientation-overlay{display:none!important}"});
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false,name+" has no horizontal overflow at 720px.");
   await assertAxeNoSerious(name);
   await assertTouchTargets(name);
-  await page.screenshot({path:screenshotDir+"/"+name+".png",fullPage:true,animations:"disabled"});
+  const png=await page.screenshot({path:screenshotDir+"/"+name+".png",fullPage:false,animations:"disabled"});
+  assert.equal(png.readUInt32BE(16),720,name+" screenshot width is 720px.");
+  assert.equal(png.readUInt32BE(20),1576,name+" screenshot height is 1576px.");
+  await orientationStyle.evaluate(element=>element.remove());
+  await page.setViewportSize(previous);
 }
 async function clickInteract(expectedLabel){
   const button=page.locator("#interact-button");
@@ -120,6 +129,10 @@ async function acceptQuest(region){
   assert.ok(state.acceptedQuestIds?.includes(region.id),region.id+" quest acceptance is recorded");
   await capture("guide-"+region.id);
   if(await page.locator("#guide-dialogue-layer").isVisible())await page.locator("#guide-dialogue-close").click();
+  await page.locator("#quest-journal-button").click();
+  await visible("#quest-journal-layer");
+  await capture("quest-journal-"+region.id);
+  await page.locator("#quest-journal-close").click();
 }
 async function gatherRegion(region){
   for(const node of region.resourceNodes){
@@ -158,6 +171,12 @@ async function craftAllRecipes(region){
   await api("stepToPosition",station.x,station.z);
   await clickInteract("Open crafting station");
   await visible("#inventory-layer");
+  await visible("#crafting-panel");
+  await capture("crafting-"+region.id);
+  await page.locator("#crafting-back-button").click();
+  await visible("#inventory-layer");
+  await capture("inventory-"+region.id);
+  await page.locator("#inventory-craft-button").click();
   await visible("#crafting-panel");
   const recipes=["Herbal Salve","Rune Charm","Carved Totem","Stone Lantern","Wild Dye","Traveler Kit"];
   for(const name of recipes){
@@ -232,6 +251,16 @@ try{
     await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
     await visible("#main-menu-layer");
     await capture("title");
+    await page.locator("#menu-settings").click();
+    await visible("#menu-settings-layer");
+    await capture("settings");
+    await page.locator("#menu-settings-back").click();
+    await visible("#main-menu-layer");
+    await page.locator("#menu-credits").click();
+    await visible("#menu-credits-layer");
+    await capture("credits-menu");
+    await page.locator("#menu-credits-back").click();
+    await visible("#main-menu-layer");
   });
   await step("fixed simulation and test hooks",async()=>{
     const info=await api("enableFixedStep");
@@ -249,6 +278,12 @@ try{
     await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
     await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:10000});
     await capture("first-gameplay");
+    await page.locator("#pause-button").click();
+    await visible("#pause-layer");
+    await page.locator("#manual-save-button").click();
+    assert.ok(await page.evaluate(()=>localStorage.getItem("wildrune.save.v1")),"Manual save writes the current journey.");
+    await capture("pause-manual-save");
+    await page.locator("#resume-button").click();
     const audio=await api("audioState");
     assert.equal(audio.beforeGesture,"not-created");
     assert.equal(audio.afterGesture,"suspended","AudioContext remains uncreated before the first post-load user gesture.");

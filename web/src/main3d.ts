@@ -120,6 +120,7 @@ const ui = {
   pause: required<HTMLButtonElement>("pause-button"),
   pauseLayer: required<HTMLElement>("pause-layer"),
   resume: required<HTMLButtonElement>("resume-button"),
+  manualSave: required<HTMLButtonElement>("manual-save-button"),
   restart: required<HTMLButtonElement>("restart-button"),
   graphics: required<HTMLButtonElement>("graphics-button"),
   audio: required<HTMLButtonElement>("audio-button"),
@@ -2339,6 +2340,7 @@ async function boot(): Promise<void> {
   ui.guideDialogueClose.addEventListener("click",closeGuideDialogue);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
+  ui.manualSave.addEventListener("click",()=>{save();showMessage("Journey saved.");});
   ui.audio.addEventListener("click",()=>{
     audioEnabled=!audioEnabled;
     ui.audio.textContent="Audio: " + (audioEnabled ? "On" : "Off");
