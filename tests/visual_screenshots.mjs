@@ -151,7 +151,7 @@ try {
   await assertTouchTargets();
   await assertCoreTextContrast();
   await capture("02-menu-settings-720x1576.png", 720, 1576);
-  const normalTextSize=await page.locator(".main-menu-card .eyebrow").evaluate(element=>getComputedStyle(element).fontSize);
+  const normalTextSize=await page.locator(".main-menu-card .eyebrow").first().evaluate(element=>getComputedStyle(element).fontSize);
   await page.locator("#menu-text-size-button").click();
   const largeTextSize=await page.locator(".main-menu-card h1").evaluate(element=>getComputedStyle(element).fontSize);
   assert.notEqual(largeTextSize,normalTextSize,"Text-size setting changes computed font size.");
