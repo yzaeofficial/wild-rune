@@ -41,7 +41,7 @@ const checks=[
   {id:"D2",title:"All six recipes craft at a required station and survive reload",tests:["tests/crafting_station_contract.mjs","tests/full_playthrough.mjs"]},
   {id:"D3",title:"Runestone consumes gathered items, animates and unlocks the next zone",tests:["tests/runestone_visual_contract.mjs","tests/region_restore_integration.mjs"]},
   {id:"E1",title:"All three zones contain required environment, puzzle, guide, lighting and audio data",tests:["tests/region_manifest_contract.mjs","tests/zone_content_contract.mjs","tests/audio_music_contract.mjs"]},
-  {id:"E2",title:"Zone transitions save at the boundary and unload the previous zone",tests:["tests/region_runtime_contract.mjs","tests/region_scene_manager.mjs"]},
+  {id:"E2",title:"Zone transitions save at the boundary and unload the previous zone",tests:["tests/region_runtime_contract.mjs","tests/region_scene_manager.mjs","tests/full_playthrough.mjs"]},
   {id:"E3",title:"Heap remains flat across ten zone transitions",tests:["tests/full_playthrough.mjs"]},
   {id:"F1",title:"Lighting presets, zone-three rain and both low-memory flag states pass",tests:["tests/lighting_cycle_contract.mjs","tests/rain_effect_contract.mjs"]},
   {id:"F2",title:"Menu and region music, gesture-gated audio, synthesized effects and persistent settings pass",tests:["tests/audio_music_contract.mjs","tests/audio_lifecycle_contract.mjs"]},
@@ -65,14 +65,18 @@ const checks=[
   {id:"J4",title:"Build emits commit-bound version.json and deployed smoke test passes",tests:["tests/version_artifact_contract.mjs"]}
 ];
 
+const executionCache=new Map();
 function execute(test){
+  if(executionCache.has(test))return executionCache.get(test);
   const path=resolve(root,test);
   const result=spawnSync(process.execPath,[path],{
     cwd:root,encoding:"utf8",timeout:test==="tests/full_playthrough.mjs"?900000:test==="tests/visual_screenshots.mjs"?300000:120000,maxBuffer:12*1024*1024,
     env:{...process.env,CI:"1",WILDRUNE_V1_TEST:"1"}
   });
   if(result.error)return{ok:false,exitCode:null,stdout:result.stdout??"",stderr:String(result.error)};
-  return{ok:result.status===0,exitCode:result.status,stdout:result.stdout??"",stderr:result.stderr??""};
+  const outcome={ok:result.status===0,exitCode:result.status,stdout:result.stdout??"",stderr:result.stderr??""};
+  executionCache.set(test,outcome);
+  return outcome;
 }
 function short(value){return String(value??"").trim().split("\n").slice(-8).join("\n").slice(-1800);}
 const results=[];
