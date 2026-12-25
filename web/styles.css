@@ -266,3 +266,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 .wardrobe-item button{min-height:44px;min-width:112px}
 #inventory-wardrobe-button{min-height:44px;margin-top:8px}
 #wardrobe-back-button{min-height:44px}
+
+
+.graphics-recovery-layer {
+  position:fixed; inset:0; z-index:120; display:grid; place-items:center;
+  padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  background:rgba(8,14,17,.94); backdrop-filter:blur(12px);
+}
+.graphics-recovery-card {
+  width:min(100%,520px); display:grid; gap:16px; padding:clamp(24px,5vw,42px);
+  border:1px solid rgba(212,186,126,.42); border-radius:18px;
+  background:#172327; color:#f4eee1; box-shadow:0 24px 90px rgba(0,0,0,.45);
+}
+.graphics-recovery-card h2 { margin:0; font-size:clamp(24px,4vw,34px); }
+.graphics-recovery-card p { margin:0; line-height:1.6; color:#d1d4ce; }

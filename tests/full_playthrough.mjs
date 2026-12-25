@@ -394,6 +394,25 @@ try{
     assert.equal(fresh.progression.level,1);
     assert.equal(fresh.progression.currency,0);
     assert.deepEqual(fresh.cosmetics.unlockedIds,[],"New Game resets current wardrobe unlocks without deleting the old backup.");
+    await step("WebGL context loss saves and restores the last verified journey",async()=>{
+      const prevented=await page.evaluate(()=>{
+        const event=new Event("webglcontextlost",{cancelable:true});
+        document.querySelector("#game-canvas").dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+      assert.equal(prevented,true,"The context-loss event is prevented so the browser can attempt restoration.");
+      await visible("#graphics-recovery-layer");
+      assert.ok(await page.evaluate(()=>localStorage.getItem("wildrune.save.v1")),"Context loss saves before showing recovery.");
+      await page.evaluate(()=>document.querySelector("#game-canvas").dispatchEvent(new Event("webglcontextrestored")));
+      await capture("graphics-recovery");
+      await page.locator("#graphics-recovery-button").click();
+      await visible("#main-menu-layer");
+      assert.equal(await page.locator("#menu-continue").isDisabled(),false,"Reload restores a usable Continue path.");
+      await page.locator("#menu-continue").click();
+      await visible("#hud");
+      assert.equal((await api("state")).world.regionId,"veiled-grove");
+    });
+
 
   });
   assert.deepEqual(failures,[],"headless playthrough has no console errors, failed requests or unhandled page errors");

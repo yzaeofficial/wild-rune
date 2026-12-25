@@ -96,6 +96,8 @@ const ui = {
   menuLightingCycle: required<HTMLButtonElement>("menu-lighting-cycle-button"),
   debugOverlay: required<HTMLButtonElement>("debug-overlay-button"),
   performanceOverlay: required<HTMLElement>("performance-overlay"),
+  graphicsRecoveryLayer: required<HTMLElement>("graphics-recovery-layer"),
+  graphicsRecoveryButton: required<HTMLButtonElement>("graphics-recovery-button"),
   performanceFps: required<HTMLElement>("performance-fps"),
   performanceP50: required<HTMLElement>("performance-p50"),
   performanceP95: required<HTMLElement>("performance-p95"),
@@ -239,6 +241,21 @@ async function boot(): Promise<void> {
     powerPreference: "high-performance"
   });
   canvas.tabIndex=0;
+  let graphicsContextLost=false;
+  canvas.addEventListener("webglcontextlost",event=>{
+    event.preventDefault();
+    graphicsContextLost=true;
+    const saved=save();
+    setPaused(true);
+    ui.graphicsRecoveryLayer.hidden=false;
+    ui.graphicsRecoveryButton.focus();
+    showMessage(saved?"Graphics paused. Your journey was saved.":"Graphics paused. The last verified save will be restored.");
+  });
+  canvas.addEventListener("webglcontextrestored",()=>{
+    if(!graphicsContextLost)return;
+    showMessage("Graphics restored. Restore the last saved journey to continue.");
+    ui.graphicsRecoveryButton.focus();
+  });
 
 
   const scene = new Scene(engine);
@@ -2342,6 +2359,7 @@ async function boot(): Promise<void> {
   ui.guideDialogueClose.addEventListener("click",closeGuideDialogue);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
+  ui.graphicsRecoveryButton.addEventListener("click",()=>window.location.reload());
   ui.manualSave.addEventListener("click",()=>{showMessage(save()?"Journey saved.":"Unable to save this journey. Check browser storage.");});
   ui.audio.addEventListener("click",()=>{
     audioEnabled=!audioEnabled;
