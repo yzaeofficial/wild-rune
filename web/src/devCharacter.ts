@@ -27,6 +27,9 @@ export function createDevCharacter(scene: Scene, player: TransformNode): DevChar
   const clothes = new PBRMaterial("WILDRUNE_DEV_CLOTHING", scene);
   clothes.albedoColor = new Color3(0.025, 0.026, 0.03);
   clothes.roughness = 0.88;
+  const pants = new PBRMaterial("WILDRUNE_DEV_PANTS",scene);
+  pants.albedoColor=new Color3(0.16,0.17,0.19);
+  pants.roughness=0.9;
   const shoes = new PBRMaterial("WILDRUNE_DEV_FOOTWEAR", scene);
   shoes.albedoColor = new Color3(0.78, 0.78, 0.74);
   shoes.roughness = 0.75;
@@ -59,10 +62,10 @@ export function createDevCharacter(scene: Scene, player: TransformNode): DevChar
 
   const leftLeg = attach(MeshBuilder.CreateCylinder("dev fallback left leg", {
     height:0.72, diameter:0.17, tessellation:8
-  }, scene), clothes, new Vector3(-0.13,0.43,0));
+  }, scene), pants, new Vector3(-0.13,0.43,0));
   const rightLeg = attach(MeshBuilder.CreateCylinder("dev fallback right leg", {
     height:0.72, diameter:0.17, tessellation:8
-  }, scene), clothes, new Vector3(0.13,0.43,0));
+  }, scene), pants, new Vector3(0.13,0.43,0));
 
   attach(MeshBuilder.CreateBox("dev fallback left shoe", {
     width:0.22,height:0.12,depth:0.34

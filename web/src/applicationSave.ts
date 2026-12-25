@@ -1,4 +1,5 @@
 import { Inventory, type InventorySaveData } from "./inventory";
+import { isValidCosmeticSaveData, type CosmeticSaveData } from "./cosmetics";
 import { REGION_BY_ID, REGION_ORDER, type RegionId } from "./regions";
 import type { WorldSnapshot } from "./worldRuntime";
 
@@ -33,6 +34,8 @@ export interface ApplicationSavePayload {
   readonly runestones:{readonly restoredRegionIds:readonly RegionId[]};
   readonly zones:{readonly unlockedRegionIds:readonly RegionId[]};
   readonly progression:{readonly experience:number;readonly level:number;readonly currency:number};
+  /** Optional additive field: old schema-v1 saves without cosmetics load with starter clothing. */
+  readonly cosmetics?:CosmeticSaveData;
   readonly gathering:{readonly herbRespawnAt:readonly (readonly [number,number])[]};
 }
 export interface ApplicationSaveEnvelope {
@@ -167,6 +170,7 @@ function validatePayload(value:unknown):value is ApplicationSavePayload{
     restoredRegionIds.some(id=>!unlockedRegionIds.includes(id)))return false;
   if(!isRecord(progression)||!isInteger(progression.experience,0,Number.MAX_SAFE_INTEGER)||
     !isInteger(progression.level,1,10)||!isInteger(progression.currency,0,Number.MAX_SAFE_INTEGER))return false;
+  if(value.cosmetics!==undefined&&!isValidCosmeticSaveData(value.cosmetics))return false;
   if(!isRecord(gathering)||!Array.isArray(gathering.herbRespawnAt))return false;
   const usedTargets=new Set<number>();
   for(const entry of gathering.herbRespawnAt){

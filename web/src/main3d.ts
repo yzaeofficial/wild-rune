@@ -41,6 +41,7 @@ import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuest
 import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState } from "./progression";
 import { indexOfAppearanceOption } from "./characterAppearance";
 import { CreatureSystem, type CreatureKind } from "./creatures";
+import { COSMETIC_ITEMS, createDefaultCosmeticSave, equipCosmetic, isValidCosmeticSaveData, purchaseCosmetic, type CosmeticSaveData, type CosmeticSlot } from "./cosmetics";
 
 declare const __WILDRUNE_TEST_BUILD__:boolean;
 
@@ -132,6 +133,11 @@ const ui = {
   inventorySelection: required<HTMLElement>("inventory-selection"),
   inventoryRemove: required<HTMLButtonElement>("inventory-remove-button"),
   inventoryCraft: required<HTMLButtonElement>("inventory-craft-button"),
+  inventoryWardrobe:required<HTMLButtonElement>("inventory-wardrobe-button"),
+  wardrobePanel:required<HTMLElement>("wardrobe-panel"),
+  wardrobeCurrency:required<HTMLElement>("wardrobe-currency"),
+  wardrobeItems:required<HTMLElement>("wardrobe-items"),
+  wardrobeBack:required<HTMLButtonElement>("wardrobe-back-button"),
   craftingPanel: required<HTMLElement>("crafting-panel"),
   craftingRecipes: required<HTMLElement>("crafting-recipes"),
   craftingBack: required<HTMLButtonElement>("crafting-back-button"),
@@ -989,6 +995,10 @@ async function boot(): Promise<void> {
   const assetRoot = new URL("./assets/characters/", import.meta.url).href;
   let startupApplicationSave:ApplicationLoadResult={kind:"empty"};
   try{startupApplicationSave=loadApplicationSave(localStorage);}catch{}
+  const savedCosmetics=startupApplicationSave.kind==="loaded"?startupApplicationSave.envelope.payload.cosmetics:undefined;
+  let cosmeticState:CosmeticSaveData=isValidCosmeticSaveData(savedCosmetics)
+    ?{unlockedIds:[...savedCosmetics.unlockedIds],equippedIds:{...savedCosmetics.equippedIds}}
+    :createDefaultCosmeticSave();
   const savedApplicationCharacter=startupApplicationSave.kind==="loaded"?startupApplicationSave.envelope.payload.character:null;
   const requestedCharacter = new URLSearchParams(window.location.search).get("character");
   let characterGender: "male" | "female" = requestedCharacter==="female"?"female":requestedCharacter==="male"?"male":savedApplicationCharacter?.archetype??"male";
@@ -1099,16 +1109,26 @@ async function boot(): Promise<void> {
     throw new Error("The selected WILDRUNE character has no skinned render mesh.");
   }
   function applyCharacterAppearance(): void {
+    const equippedColor=(slot:CosmeticSlot,fallback:Color3):Color3=>{
+      const id=cosmeticState.equippedIds[slot];
+      const item=COSMETIC_ITEMS.find(candidate=>candidate.id===id);
+      return item?Color3.FromHexString(item.color):fallback;
+    };
     const slots = [
-      {name:"wildrune_skin",pattern:/^wildrune_skin(?:_customized)*$/i,color:skinPalette[skinIndex].color},
-      {name:"wildrune_hair",pattern:/^wildrune_hair(?:\.\d+)?(?:_customized)*$/i,color:hairPalette[hairIndex].color}
+      {name:"wildrune_skin",pattern:/^wildrune_skin(?:_customized)*$/i,meshPattern:/skin|body/i,color:skinPalette[skinIndex].color},
+      {name:"wildrune_hair",pattern:/^wildrune_hair(?:\.\d+)?(?:_customized)*$/i,meshPattern:/hair/i,color:hairPalette[hairIndex].color},
+      {name:"wildrune_top",pattern:/^(?:wildrune_top|WILDRUNE_DEV_CLOTHING)(?:_customized)*$/i,meshPattern:/top|shirt|coat|tunic/i,color:equippedColor("top",new Color3(0.11,0.13,0.15))},
+      {name:"wildrune_pants",pattern:/^(?:wildrune_pants|WILDRUNE_DEV_PANTS)(?:_customized)*$/i,meshPattern:/pants|trousers/i,color:equippedColor("pants",new Color3(0.18,0.19,0.2))},
+      {name:"wildrune_shoes",pattern:/^(?:wildrune_shoes|WILDRUNE_DEV_FOOTWEAR)(?:_customized)*$/i,meshPattern:/shoes|boots/i,color:equippedColor("shoes",new Color3(0.45,0.45,0.42))}
     ];
-    const findAppearanceSlot = (name:string) => slots.find(item => item.pattern.test(name));
+    const findAppearanceSlot = (name:string,meshName="") => slots.find(item => item.pattern.test(name)||item.meshPattern.test(meshName));
     const colorizeMaterial = (source:Material,color:Color3):Material|null => {
       const customized = source.clone(source.name + "_customized");
       if (customized instanceof PBRMaterial) customized.albedoColor = color.clone();
       else if (customized instanceof StandardMaterial) customized.diffuseColor = color.clone();
       else return null;
+      const previous=source.metadata&&typeof source.metadata==="object"?source.metadata as Record<string,unknown>:{};
+      customized.metadata={...previous,wildruneCharacterAssetId:characterGender};
       return customized;
     };
     for (const mesh of characterMeshes) {
@@ -1119,7 +1139,7 @@ async function boot(): Promise<void> {
         if (!(customized instanceof MultiMaterial)) continue;
         source.subMaterials.forEach((subMaterial,index)=>{
           if (!subMaterial) return;
-          const slot = findAppearanceSlot(subMaterial.name);
+          const slot = findAppearanceSlot(subMaterial.name,mesh.name);
           if (!slot) return;
           const colored = colorizeMaterial(subMaterial,slot.color);
           if (colored) customized.subMaterials[index]=colored;
@@ -1127,7 +1147,7 @@ async function boot(): Promise<void> {
         mesh.material=customized;
         continue;
       }
-      const slot = findAppearanceSlot(source.name);
+      const slot = findAppearanceSlot(source.name,mesh.name);
       if (!slot) continue;
       const customized = colorizeMaterial(source,slot.color);
       if (customized) mesh.material=customized;
@@ -1381,6 +1401,7 @@ async function boot(): Promise<void> {
       runestones:{restoredRegionIds},
       zones:{unlockedRegionIds},
       progression:{...progression},
+      cosmetics:cosmeticState,
       gathering:{herbRespawnAt:Array.from(herbRespawnAt.entries())}
     };
   }
@@ -1458,6 +1479,7 @@ async function boot(): Promise<void> {
         }
         inventory=restoredInventory;
         progression={...envelope.payload.progression};
+        cosmeticState=isValidCosmeticSaveData(envelope.payload.cosmetics)?{unlockedIds:[...envelope.payload.cosmetics.unlockedIds],equippedIds:{...envelope.payload.cosmetics.equippedIds}}:createDefaultCosmeticSave();
         ui.progressionLevel.textContent="Lv "+progression.level;
         ui.progressionCurrency.textContent=String(progression.currency);
         characterGender=envelope.payload.character.archetype;
@@ -1947,6 +1969,7 @@ async function boot(): Promise<void> {
       if(!pending||pending.add("herb",herbNode.yield)>0){showMessage("Your pack is full. Make room before gathering more.");return;}
       inventory=pending;
       herbRespawnAt.set(herbNode.targetId,now+herbNode.respawnSeconds*1000);
+      grantProgression(2,1);
       syncHerbMeshes();
       playTone(560,0.12,0.04);
       showMessage("Gathered herb. It will regrow in "+herbNode.respawnSeconds+" seconds.");
@@ -1968,7 +1991,7 @@ async function boot(): Promise<void> {
       }
     }
     const result = world.interact(activeTarget);
-    if(result===1&&pendingInventory){inventory=pendingInventory;grantProgression(5);}
+    if(result===1&&pendingInventory){inventory=pendingInventory;grantProgression(5,1);}
     if(result===9)grantProgression(15);
     if(result===3){
       grantProgression(100,25);
@@ -2110,6 +2133,52 @@ async function boot(): Promise<void> {
     ui.inventoryRemove.disabled=!selected;
     ui.inventoryCraft.hidden=!nearCraftingStation;
   }
+  function renderWardrobe():void {
+    ui.wardrobeCurrency.textContent=progression.currency+" crystals";
+    ui.wardrobeItems.replaceChildren();
+    for(const item of COSMETIC_ITEMS){
+      const unlocked=cosmeticState.unlockedIds.includes(item.id);
+      const equipped=cosmeticState.equippedIds[item.slot]===item.id;
+      const card=document.createElement("div");
+      card.className="wardrobe-item";
+      const copy=document.createElement("div");
+      const name=document.createElement("strong");
+      name.textContent=item.name;
+      const detail=document.createElement("small");
+      detail.textContent=item.slot.toUpperCase()+" · "+(unlocked?"Unlocked":"Gameplay reward");
+      copy.append(name,detail);
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="secondary-button";
+      button.dataset.cosmeticId=item.id;
+      button.disabled=equipped;
+      button.textContent=equipped?"Equipped":unlocked?"Equip":"Unlock · "+item.cost+" crystals";
+      button.addEventListener("click",()=>{
+        if(unlocked){
+          const next=equipCosmetic(cosmeticState,item.id);
+          if(!next)return;
+          cosmeticState=next;
+          showMessage(item.name+" equipped.");
+        }else{
+          const result=purchaseCosmetic(cosmeticState,item.id,progression.currency);
+          if(!result.ok){
+            showMessage(result.reason==="insufficient-funds"?"Not enough crystals. Gather resources and complete quests.":"That outfit is already unlocked.");
+            return;
+          }
+          cosmeticState=result.state;
+          progression={...progression,currency:result.currency};
+          showMessage(item.name+" unlocked with gameplay-earned crystals.");
+        }
+        applyCharacterAppearance();
+        updateHud();
+        save();
+        renderWardrobe();
+      });
+      card.append(copy,button);
+      ui.wardrobeItems.append(card);
+    }
+  }
+
   ui.inventoryGrid.addEventListener("click",event=>{
     const target=(event.target as HTMLElement).closest<HTMLButtonElement>("[data-slot]");
     if(!target)return;
@@ -2130,7 +2199,7 @@ async function boot(): Promise<void> {
     renderInventory();
   });
   function renderCrafting():void {
-    const reserved={wood:world.status.wood,stone:world.status.stone};
+    const reserved=activeRegionDefinition.runestone.materialRequirements;
     ui.craftingRecipes.replaceChildren();
     RECIPES.forEach(recipe=>{
       const button=document.createElement("button");
@@ -2183,8 +2252,10 @@ async function boot(): Promise<void> {
   function setInventoryOpen(value:boolean):void {
     inventoryOpen=value && !paused;
     ui.inventoryLayer.hidden=!inventoryOpen;
-    if(!inventoryOpen)ui.craftingPanel.hidden=true;
+    if(!inventoryOpen){ui.craftingPanel.hidden=true;ui.wardrobePanel.hidden=true;}
     if (inventoryOpen) {
+      ui.craftingPanel.hidden=true;
+      ui.wardrobePanel.hidden=true;
       renderInventory();
       stickX=0;stickY=0;sprinting=false;keyboardKeys.clear();
       joystickPointer=-1;
@@ -2199,6 +2270,7 @@ async function boot(): Promise<void> {
   ui.inventory.addEventListener("click",()=>setInventoryOpen(!inventoryOpen));
   ui.inventoryCraft.addEventListener("click",()=>{
     if(!nearCraftingStation)return;
+    ui.wardrobePanel.hidden=true;
     ui.craftingPanel.hidden=false;
     renderCrafting();
     ui.craftingBack.focus();
@@ -2746,7 +2818,8 @@ async function boot(): Promise<void> {
         inventory:inventoryState(),
         progression:{...progression},
         acceptedQuestIds:Array.from(acceptedQuests),
-        creatureRewards:activeRegionDefinition.creatures.filter(spawn=>rewardedIds.has(spawn.id)).map(spawn=>spawn.kind)
+        creatureRewards:activeRegionDefinition.creatures.filter(spawn=>rewardedIds.has(spawn.id)).map(spawn=>spawn.kind),
+      cosmetics:{unlockedIds:[...cosmeticState.unlockedIds],equippedIds:{...cosmeticState.equippedIds}}
       };
     };
     const hooks={

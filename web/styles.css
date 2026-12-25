@@ -249,3 +249,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   .quest-objectives { gap:6px; margin:10px 0 12px; }
   .quest-objective { padding:8px; }
 }
+
+
+.wardrobe-panel{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(20,25,24,.58)}
+.wardrobe-items{display:grid;gap:8px;margin:12px 0}
+.wardrobe-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}
+.wardrobe-item strong,.wardrobe-item small{display:block}
+.wardrobe-item small{margin-top:3px;color:var(--muted)}
+.wardrobe-item button{min-height:44px;min-width:112px}
+#inventory-wardrobe-button{min-height:44px;margin-top:8px}
+#wardrobe-back-button{min-height:44px}
