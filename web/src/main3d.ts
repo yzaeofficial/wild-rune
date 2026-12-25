@@ -2141,6 +2141,7 @@ async function boot(): Promise<void> {
       const equipped=cosmeticState.equippedIds[item.slot]===item.id;
       const card=document.createElement("div");
       card.className="wardrobe-item";
+      card.setAttribute("role","listitem");
       const copy=document.createElement("div");
       const name=document.createElement("strong");
       name.textContent=item.name;
@@ -2151,6 +2152,7 @@ async function boot(): Promise<void> {
       button.type="button";
       button.className="secondary-button";
       button.dataset.cosmeticId=item.id;
+      button.setAttribute("aria-label",equipped?item.name+" equipped":unlocked?"Equip "+item.name:"Unlock "+item.name+" for "+item.cost+" crystals");
       button.disabled=equipped;
       button.textContent=equipped?"Equipped":unlocked?"Equip":"Unlock · "+item.cost+" crystals";
       button.addEventListener("click",()=>{
@@ -2282,11 +2284,13 @@ async function boot(): Promise<void> {
   ui.inventoryWardrobe.addEventListener("click",()=>{
     ui.craftingPanel.hidden=true;
     ui.wardrobePanel.hidden=false;
+    ui.inventoryWardrobe.setAttribute("aria-expanded","true");
     renderWardrobe();
     ui.wardrobeBack.focus();
   });
   ui.wardrobeBack.addEventListener("click",()=>{
     ui.wardrobePanel.hidden=true;
+    ui.inventoryWardrobe.setAttribute("aria-expanded","false");
     ui.inventoryWardrobe.focus();
   });
   const movementKeys = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
