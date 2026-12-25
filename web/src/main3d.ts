@@ -2342,7 +2342,7 @@ async function boot(): Promise<void> {
   ui.guideDialogueClose.addEventListener("click",closeGuideDialogue);
   ui.pause.addEventListener("click",()=>setPaused(!paused));
   ui.resume.addEventListener("click",()=>setPaused(false));
-  ui.manualSave.addEventListener("click",()=>{save();showMessage("Journey saved.");});
+  ui.manualSave.addEventListener("click",()=>{showMessage(save()?"Journey saved.":"Unable to save this journey. Check browser storage.");});
   ui.audio.addEventListener("click",()=>{
     audioEnabled=!audioEnabled;
     ui.audio.textContent="Audio: " + (audioEnabled ? "On" : "Off");

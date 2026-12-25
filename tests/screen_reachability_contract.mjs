@@ -18,7 +18,7 @@ for(const route of [
 'ui.questButton.addEventListener("click",openQuestJournal)',
 'ui.pause.addEventListener("click"',
 'ui.resume.addEventListener("click"',
-'ui.manualSave.addEventListener("click",()=>{save();showMessage("Journey saved.");})',
+'ui.manualSave.addEventListener("click",()=>{showMessage(save()?"Journey saved.":"Unable to save this journey. Check browser storage.");})',
 'ui.regionTransitionContinue.addEventListener("click"',
 'ui.completionCredits.addEventListener("click"',
 'ui.completionMenu.addEventListener("click"',
