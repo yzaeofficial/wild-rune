@@ -11,8 +11,8 @@ constexpr std::array<int,3> kGlyphs{1,0,2},kGates{1,2,0},kAngles{20,145,265};
 constexpr int kAllParts=7;
 const std::array<WorldRegionConfig,3> kRegions{{
  {"veiled-grove",24,24,{-8,6},{8.5F,-7.2F},
-  {{{1,true,{-4.5F,5.5F}},{2,false,{-1.5F,2.5F}},{3,false,{1.5F,.5F}},{},{},{}}},
-  3,4,WorldPuzzleType::Sequence,{4.5F,-.5F},5,{8,-3},1,2,6,3,0,
+  {{{1,true,{-4.5F,5.5F}},{2,false,{-1.5F,2.5F}},{3,false,{1.5F,.5F}},{9,true,{4,7}},{10,true,{-8,-7}},{11,false,{8.5F,1.5F}}}},
+  6,4,WorldPuzzleType::Sequence,{4.5F,-.5F},5,{8,-3},1,1,6,3,0,
   {{{-7.2F,8.2F},{0.5F,8.7F},{6.4F,-5.2F}}}},
  {"forgotten-hollow",24,24,{-8,8},{9,-8},
   {{{1,true,{-5,6}},{2,true,{-1,8}},{3,false,{-3,2}},{4,false,{2,3}},{5,false,{6,-1}},{}}},
@@ -122,7 +122,8 @@ bool WorldCore::valid_state(const WorldSaveData& d)const{
   else {if(p.puzzle_step)return false;for(int i=0;i<3;++i){int v=p.puzzle_values[static_cast<std::size_t>(i)];if(!(p.puzzle_aux_mask&(1<<i))){if(v!=-1)return false;}else if(c.puzzle_type==WorldPuzzleType::FlowRouting){if(v<0||v>2)return false;}else if(v<0||v>=360)return false;}if(p.puzzle_solved&&p.puzzle_aux_mask!=7)return false;}
   int expectedWood=wood_from_mask(c,p.collected_mask),expectedStone=stone_from_mask(c,p.collected_mask);
   if(p.runestone_restored){
-   if(p.wood||p.stone||expectedWood<c.wood_requirement||expectedStone<c.stone_requirement)return false;
+   if(expectedWood<c.wood_requirement||expectedStone<c.stone_requirement||
+      p.wood>expectedWood-c.wood_requirement||p.stone>expectedStone-c.stone_requirement)return false;
   }else if(p.wood!=expectedWood||p.stone!=expectedStone)return false;
  }
  for(int i=0;i<d.active_region;++i)if(!d.regions[static_cast<std::size_t>(i)].runestone_restored)return false;

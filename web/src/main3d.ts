@@ -1696,7 +1696,7 @@ async function boot(): Promise<void> {
   function updateHud():void {
     const state=world.status;
     const region=activeRegionDefinition;
-    const wood=state.wood,stone=state.stone;
+    const wood=inventory.count("wood"),stone=inventory.count("stone");
     const materialsReady=wood>=region.runestone.materialRequirements.wood&&stone>=region.runestone.materialRequirements.stone;
     const discoveriesFound=region.discoveries.reduce((n,_d,index)=>n+((state.discoveryMask&(1<<index))?1:0),0);
     let destination={x:region.runestone.position.x,z:region.runestone.position.z};

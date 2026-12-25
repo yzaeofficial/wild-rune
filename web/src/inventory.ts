@@ -40,12 +40,12 @@ export const ITEMS:Readonly<Record<ItemId,ItemDefinition>>={
   "traveler-kit":{id:"traveler-kit",name:"Traveler Kit",kind:"crafted",description:"A compact kit assembled from gathered materials."}
 };
 export const RECIPES:readonly CraftingRecipe[]=[
-  {id:"herbal-salve",name:"Herbal Salve",description:"Prepare a simple herbal blend.",ingredients:{herb:2,wood:1},result:"herbal-salve",quantity:1},
-  {id:"rune-charm",name:"Rune Charm",description:"Shape a charm from stone and herbs.",ingredients:{stone:2,herb:1},result:"rune-charm",quantity:1},
-  {id:"carved-totem",name:"Carved Totem",description:"Carve a wooden marker with a stone base.",ingredients:{wood:3,stone:1},result:"carved-totem",quantity:1},
-  {id:"stone-lantern",name:"Stone Lantern",description:"Fit stone pieces into a small lantern.",ingredients:{stone:3,wood:2},result:"stone-lantern",quantity:1},
-  {id:"wild-dye",name:"Wild Dye",description:"Mix herbs with mineral dust to make pigment.",ingredients:{herb:3,stone:1},result:"wild-dye",quantity:1},
-  {id:"traveler-kit",name:"Traveler Kit",description:"Assemble a useful kit for long journeys.",ingredients:{wood:2,stone:2,herb:2},result:"traveler-kit",quantity:1}
+  {id:"herbal-salve",name:"Herbal Salve",description:"Prepare a simple herbal blend.",ingredients:{herb:1},result:"herbal-salve",quantity:1},
+  {id:"rune-charm",name:"Rune Charm",description:"Shape a charm from stone and herbs.",ingredients:{stone:1,herb:1},result:"rune-charm",quantity:1},
+  {id:"carved-totem",name:"Carved Totem",description:"Carve a wooden marker with a stone base.",ingredients:{wood:1},result:"carved-totem",quantity:1},
+  {id:"stone-lantern",name:"Stone Lantern",description:"Fit stone pieces into a small lantern.",ingredients:{stone:1,wood:1},result:"stone-lantern",quantity:1},
+  {id:"wild-dye",name:"Wild Dye",description:"Mix herbs with mineral dust to make pigment.",ingredients:{herb:1},result:"wild-dye",quantity:1},
+  {id:"traveler-kit",name:"Traveler Kit",description:"Assemble a useful kit for long journeys.",ingredients:{herb:1},result:"traveler-kit",quantity:1}
 ];
 const ITEM_IDS=new Set<ItemId>(Object.keys(ITEMS) as ItemId[]);
 function validQuantity(value:number):boolean{return Number.isSafeInteger(value)&&value>0;}

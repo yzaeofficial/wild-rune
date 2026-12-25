@@ -209,7 +209,10 @@ export const REGION_DEFINITIONS = [
     resourceNodes: [
       {id:"grove-wood-01",targetId:1,kind:"wood",position:{x:-4.5,z:5.5},yield:1},
       {id:"grove-stone-01",targetId:2,kind:"stone",position:{x:-1.5,z:2.5},yield:1},
-      {id:"grove-stone-02",targetId:3,kind:"stone",position:{x:1.5,z:0.5},yield:1}
+      {id:"grove-stone-02",targetId:3,kind:"stone",position:{x:1.5,z:0.5},yield:1},
+      {id:"grove-wood-02",targetId:9,kind:"wood",position:{x:4,z:7},yield:1},
+      {id:"grove-wood-03",targetId:10,kind:"wood",position:{x:-8,z:-7},yield:1},
+      {id:"grove-stone-03",targetId:11,kind:"stone",position:{x:8.5,z:1.5},yield:1}
     ],
     herbNodes:[{id:"grove-herb-01",targetId:101,position:{x:3.5,z:-3.5},yield:2,respawnSeconds:45},{id:"grove-herb-02",targetId:102,position:{x:-7,z:-5},yield:2,respawnSeconds:45}],
     spiritSpawns: [
@@ -235,7 +238,7 @@ export const REGION_DEFINITIONS = [
       id:"grove-runestone",
       targetId:5,
       position:{x:8,z:-3},
-      materialRequirements:{wood:1,stone:2}
+      materialRequirements:{wood:1,stone:1}
     },
     restoration: {
       requiredDiscoveries:0,
@@ -253,7 +256,7 @@ export const REGION_DEFINITIONS = [
       restoredLightColor:[0.22,0.7,0.52]
     },
     objectives: [
-      {id:"grove-gather",title:"Gather for the grove",description:"Find one piece of wood and two stones.",completion:"resources"},
+      {id:"grove-gather",title:"Gather for the grove",description:"Collect three wood and three stones, then craft supplies for the runestone.",completion:"resources"},
       {id:"grove-puzzle",title:"Read the old glyphs",description:"Use the verse to order the three glyphs.",completion:"puzzle"},
       {id:"grove-restore",title:"Wake the runestone",description:"Restore the runestone and reveal the northern route.",completion:"runestone"}
     ],

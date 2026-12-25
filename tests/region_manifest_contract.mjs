@@ -23,7 +23,7 @@ for (let i=0;i<ids.length;i+=1) {
   assert.ok(/ruin:\s*\{\s*position:\s*\{[^}]+\}\s*,\s*width:\s*[\d.]+\s*,\s*height:\s*[\d.]+/.test(block), ids[i]+" defines a bounded ruin structure");
   for (const field of [
     "name:", "entryPoint:", "exitPoint:", "terrain:", "water:", "ruin:", "vegetation:", "herbNodes:",
-    "lighting:", "ambience:", "resourceNodes:", "spiritSpawns:",
+    "lighting:", "ambience:", "resourceNodes:", "spiritSpawns:", "creatures:",
     "puzzles:", "runestone:", "restoration:", "objectives:",
     "discoveries:", "transitions:", "budget:"
   ]) assert.ok(block.includes(field), ids[i]+" defines "+field);
@@ -44,6 +44,13 @@ for (let i=0;i<ids.length;i+=1) {
   assert.ok(values.characterGlbMiB <= 8 && values.regionPayloadMiB <= 50);
 }
 assert.equal(new Set(types).size, 3, "each region has a distinct puzzle type");
+const groveBlock=manifest.slice(starts[0],starts[1]);
+const groveResources=groveBlock.match(/resourceNodes:\s*\[([\s\S]*?)\]/)?.[1]??"";
+assert.equal([...groveResources.matchAll(/kind:"wood"/g)].length,3,"Grove provides three wood nodes for crafting and restoration.");
+assert.equal([...groveResources.matchAll(/kind:"stone"/g)].length,3,"Grove provides three stone nodes for crafting and restoration.");
+assert.ok(groveBlock.includes("materialRequirements:{wood:1,stone:1}"),"Grove reserves one wood and one stone for its runestone.");
+assert.ok(/\{9,true,\{4,7\}\}/.test(worldCore)&&/\{10,true,\{-8,-7\}\}/.test(worldCore)&&/\{11,false,\{8\.5F,1\.5F\}\}/.test(worldCore),"WorldCore mirrors all three additional Grove resource nodes.");
+assert.ok(/5,\{8,-3\},1,1,6,3,0/.test(worldCore),"WorldCore Grove runestone costs match the region manifest.");
 for (const id of ids) assert.ok(worldCore.includes('"'+id+'"'), "WorldCore config includes "+id);
 for (const puzzle of ["Sequence", "FlowRouting", "LightAlignment"]) {
   assert.ok(worldCore.includes("WorldPuzzleType::"+puzzle), "WorldCore supports "+puzzle);

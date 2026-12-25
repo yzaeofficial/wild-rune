@@ -227,7 +227,7 @@ try{
     await step(region.id+" guide and quest",()=>acceptQuest(region));
     await step(region.id+" creature encounters",()=>creatureEncounters(types));
     await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
-    if(index===regions.length-1)await step("all six crafting recipes and full-pack rollback",()=>craftAllRecipes(region));
+    if(index===0)await step("all six crafting recipes and full-pack rollback",()=>craftAllRecipes(region));
     await step(region.id+" puzzle and runestone restoration",()=>restoreRegion(region));
     await step(region.id+" save and reload at boundary",async()=>{
       await api("saveNow");
