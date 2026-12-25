@@ -10,6 +10,6 @@ assert.ok(runtime.includes("const restorationPlants: Array<")&&runtime.includes(
   "Restoration growth animates stems and blooms over time.");
 assert.ok(runtime.includes("restorationStartedAt=performance.now()")&&runtime.includes("const elapsed=Math.max(0,now-restorationStartedAt)"),
   "The restoration animation is time-driven from the accepted restoration event.");
-assert.ok(scene.includes("setRestored(restored:boolean)")&&scene.includes("this.runestone.setEnabled(restored)"),
-  "The active region scene exposes the restored runestone state.");
+assert.ok(scene.includes("setRestored(restored:boolean){sprouts.forEach(mesh=>mesh.setEnabled(restored));fireflies.forEach(mesh=>mesh.setEnabled(restored));"),
+  "The active region scene enables restoration growth and fireflies when the runestone is restored.");
 console.log("Runestone material consumption, restoration animation and particle-like visuals contract passed.");
