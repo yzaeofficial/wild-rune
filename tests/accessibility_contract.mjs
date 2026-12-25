@@ -21,5 +21,5 @@ assert.ok(css.includes(".quest-journal-button { margin-top:10px; min-height:44px
 assert.ok(css.includes(".main-menu-card button { min-height:44px; margin-top:6px"),"compact landscape menu buttons meet the 44px touch target minimum");
 assert.ok(css.includes(".wood-dot { width:8px")&&css.includes(".stone-dot { width:9px"),"resource icons use distinct shapes");
 assert.ok(html.includes('class="sr-only"> wood')&&html.includes('class="sr-only"> stone'),"resource names are available to assistive technology");
+assert.ok(visual.includes("axe.run(document)")&&playthrough.includes("axe.run(document)")&&workflow.includes("axe-core@4.10.3"),"axe-core runs against the visible UI screens in both screenshot and full-playthrough CI.");
 console.log("WILDRUNE accessibility settings contract passed.");
-\nassert.ok(visual.includes("axe.run(document)")&&playthrough.includes("axe.run(document)")&&workflow.includes("axe-core@4.10.3"),"axe-core runs against the visible UI screens in both screenshot and full-playthrough CI.");\n
