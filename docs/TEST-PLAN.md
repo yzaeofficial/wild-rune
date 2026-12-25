@@ -90,3 +90,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - The three named lighting presets are cycled from settings and applied to the active scene.
 - Rain is enabled only in Ancient Reach (zone three), and only when the device is not low-memory and reduced motion is off.
 - Unit tests cover all zone/low-memory/reduced-motion combinations. The full browser playthrough forces both normal and low-memory modes in zone three and verifies the 28-drop effect is created/cleared correctly.
+
+
+## Three-region content acceptance (E1–E3)
+
+- Each region's typed manifest is validated for terrain, vegetation, water, ruins, puzzle, runestone, discovery locations, guide spawn, lighting, ambience, and a dedicated music sequence.
+- The browser playthrough records a save/reload round-trip at each zone boundary and checks scene disposal plus heap samples across ten transitions.
+- The region scene-manager NullEngine contract enforces per-region mesh/triangle budgets and confirms prior-zone meshes are disposed before activation of the next zone.

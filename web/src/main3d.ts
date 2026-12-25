@@ -494,7 +494,7 @@ async function boot(): Promise<void> {
   const musicTracks:Record<string,readonly number[]> = {
     menu:[392,523.25,587.33,523.25,440,587.33,659.25,587.33],
     "veiled-grove":[329.63,392,440,392,293.66,349.23,392,349.23],
-    "hollow-mire":[261.63,329.63,392,329.63,246.94,293.66,349.23,293.66],
+    "forgotten-hollow":[261.63,329.63,392,329.63,246.94,293.66,349.23,293.66],
     "ancient-reach":[349.23,440,523.25,440,329.63,392,493.88,392]
   };
   function updateMusic(deltaSeconds:number):void {
