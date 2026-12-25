@@ -184,7 +184,7 @@ try{
   browser=await chromium.launch({
     headless:true,
     ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),
-    args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader-webgl","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]
+    args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader-webgl","--enable-unsafe-swiftshader","--enable-webgl","--enable-precise-memory-info","--js-flags=--expose-gc","--ignore-gpu-blocklist"]
   });
   const context=await browser.newContext({viewport:{width:1576,height:720},deviceScaleFactor:1});
   page=await context.newPage();
@@ -237,9 +237,25 @@ try{
       assert.equal(after.world.regionId,before.world.regionId);
       assert.deepEqual(after.inventory,before.inventory);
       assert.deepEqual(after.progression,before.progression);
+      assert.deepEqual(after.creatureRewards,before.creatureRewards,"Calmed creature rewards survive a save/reload round-trip.");
     });
     await step(region.id+" zone transition",()=>transition(region));
   }
+  await step("creature scene lifecycle across ten activations",async()=>{
+    const before=await api("creatureSceneStats");
+    const after=await api("cycleCreatureVisuals",10);
+    assert.equal(after.visualCount,2);
+    assert.equal(after.sceneMeshCount,before.sceneMeshCount,"Ten creature visual rebuilds must not leak meshes.");
+  });
+  await step("ten region transitions unload scenes and keep heap flat",async()=>{
+    const result=await api("cycleRegionScenes",10);
+    assert.equal(result.regionId,"ancient-reach");
+    assert.equal(result.sceneMeshesAfter,result.sceneMeshesBefore,"Returning to the same region must restore the same scene mesh count.");
+    assert.equal(result.heapSamples.length,10,"Chromium heap telemetry must be recorded for all ten transitions.");
+    assert.ok(result.heapSamples.every(value=>Number.isFinite(value)&&value>0),"Every transition must produce a finite heap measurement.");
+    assert.ok(result.heapSamples[9]<=result.heapSamples[0]*1.2,"Heap use after ten transitions must stay within 120% of the first measured transition.");
+    assert.ok(result.heapAfter<=result.heapSamples[0]*1.2,"Heap use after restoring the original region must stay within the same fixed ceiling.");
+  });
   await step("completion screen and credits",async()=>{
     await visible("#completion-layer");
     await capture("completion");
