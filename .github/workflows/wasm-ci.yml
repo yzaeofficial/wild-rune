@@ -182,6 +182,11 @@ jobs:
       - name: Verify application save runtime migration and restore wiring
         run: node tests/application_save_runtime_contract.mjs
 
+      - name: Verify saved character appearance variant recovery
+        run: |
+          ./node_modules/.bin/esbuild tests/character_save_restore_contract.mjs --bundle --platform=node --format=esm --outfile=build/character-save-restore-test.mjs
+          node build/character-save-restore-test.mjs
+
       - name: Test WorldCore and Babylon three-region integration playthrough
         run: |
           ./node_modules/.bin/esbuild tests/region_restore_integration.mjs --bundle --platform=node --format=esm --outfile=build/region-restore-test.mjs
