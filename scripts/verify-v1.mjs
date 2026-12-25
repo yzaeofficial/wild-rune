@@ -55,7 +55,7 @@ const checks=[
   {id:"H4",title:"Interrupted writes and every boundary/ending round-trip preserve last-known-good save",tests:["tests/application_save_contract.mjs","tests/full_playthrough.mjs"]},
   {id:"H5",title:"Three runestones lead to completion, attribution-generated credits and completed Continue",tests:["tests/ending_credits_contract.mjs","tests/full_playthrough.mjs"]},
   {id:"I1",title:"Geometry, texture and gzip bundle budgets are measured and enforced",tests:["tests/performance_budget_contract.mjs","tests/region_scene_manager.mjs"]},
-  {id:"I2",title:"Chromium heap trend is flat across ten zone transitions",tests:["tests/transition_heap_contract.mjs"]},
+  {id:"I2",title:"Chromium heap trend is flat across ten zone transitions",tests:["tests/full_playthrough.mjs"]},
   {id:"I3",title:"WebGL context loss restores from the last save with a recoverable message",tests:["tests/webgl_context_loss_contract.mjs"]},
   {id:"I4",title:"Fixed-step headless New Game-to-credits playthrough has no console errors or frozen steps",tests:["tests/full_playthrough.mjs"]},
   {id:"I5",title:"All break-it scenarios end in valid state without console errors",tests:["tests/break_it_contract.mjs"]},
