@@ -189,6 +189,10 @@ export class CreatureSystem {
     return{ok:true,reward:CALM_REWARD};
   }
 
+  getRewardedIds(regionId=this.regionId??""):string[] {
+    return [...(this.persisted.regions[regionId]??[])];
+  }
+
   countActive():number {
     let count=0;
     for(const creature of this.creatures.values())if(creature.active)count++;
@@ -204,6 +208,6 @@ export class CreatureSystem {
   resetAll():void {
     this.persisted={version:1,regions:{}};
     this.writePersisted();
-    for(const creature of this.creatures.values())creature.state="patrol";
+    for(const creature of this.creatures.values()){creature.state="patrol";creature.active=true;}
   }
 }
