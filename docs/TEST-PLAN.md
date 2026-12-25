@@ -105,3 +105,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - Footsteps use a generated noise buffer and interaction feedback uses oscillators. Menu and all three region tracks are synthesized locally.
 - The audio preference is stored in settings v1. Muting ramps master gain to zero; unmuting restores the configured gain.
 - The browser playthrough checks AudioContext state after the initial interaction and again after active gathering.
+
+
+## Measured release budgets (I1)
+
+- `tests/performance_budget_contract.mjs` scans the actual `build/site` artifact in the v1-gate job.
+- It records uncompressed and gzip payload bytes, each character GLB's bytes and triangle count, embedded texture dimensions, and estimated active base-plus-hair GPU texture allocation.
+- Fixed ceilings remain 50 MiB payload, 8 MiB per optimized character GLB, 60,000 triangles, 1024px largest texture dimension, and 32 MiB estimated active character texture memory. The test writes `build/evidence/performance-budget.json`.
