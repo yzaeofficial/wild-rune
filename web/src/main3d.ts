@@ -39,6 +39,7 @@ import { loadApplicationSave, saveApplicationSave, toWorldSnapshot, APPLICATION_
 import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
 import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState } from "./progression";
+import { indexOfAppearanceOption } from "./characterAppearance";
 
 declare const __WILDRUNE_TEST_BUILD__:boolean;
 
@@ -1446,9 +1447,9 @@ async function boot(): Promise<void> {
         ui.progressionLevel.textContent="Lv "+progression.level;
         ui.progressionCurrency.textContent=String(progression.currency);
         characterGender=envelope.payload.character.archetype;
-        skinIndex=skinSaveIds.indexOf(envelope.payload.character.appearance.skinToneId);
-        hairIndex=hairColorSaveIds.indexOf(envelope.payload.character.appearance.hairColorId);
-        hairStyleIndex=hairStyleSaveIds.indexOf(envelope.payload.character.appearance.hairStyleId);
+        skinIndex=indexOfAppearanceOption(skinSaveIds,envelope.payload.character.appearance.skinToneId);
+        hairIndex=indexOfAppearanceOption(hairColorSaveIds,envelope.payload.character.appearance.hairColorId);
+        hairStyleIndex=indexOfAppearanceOption(hairStyleSaveIds,envelope.payload.character.appearance.hairStyleId);
         acceptedQuests.clear();
         [...envelope.payload.quests.activeQuestIds,...envelope.payload.quests.completedQuestIds].forEach(id=>acceptedQuests.add(id));
         herbRespawnAt.clear();
