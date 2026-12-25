@@ -44,7 +44,7 @@ const checks=[
   {id:"E2",title:"Zone transitions save at the boundary and unload the previous zone",tests:["tests/region_runtime_contract.mjs","tests/region_scene_manager.mjs","tests/full_playthrough.mjs"]},
   {id:"E3",title:"Heap remains flat across ten zone transitions",tests:["tests/full_playthrough.mjs"]},
   {id:"F1",title:"Lighting presets, zone-three rain and both low-memory flag states pass",tests:["tests/lighting_cycle_contract.mjs","tests/rain_effect_contract.mjs"]},
-  {id:"F2",title:"Menu and region music, gesture-gated audio, synthesized effects and persistent settings pass",tests:["tests/audio_music_contract.mjs","tests/audio_lifecycle_contract.mjs"]},
+  {id:"F2",title:"Menu and region music, gesture-gated audio, synthesized effects and persistent settings pass",tests:["tests/audio_music_contract.mjs","tests/audio_lifecycle_contract.mjs","tests/full_playthrough.mjs"]},
   {id:"G1",title:"Every required game screen is reachable and has a working route back",tests:["tests/screen_reachability_contract.mjs"]},
   {id:"G2",title:"Accessibility settings, contrast, reduced motion, touch sizes and axe checks pass",tests:["tests/accessibility_contract.mjs","tests/accessibility_axe.mjs"]},
   {id:"G3",title:"Every screen has a 720x1576 screenshot with no horizontal overflow",tests:["tests/visual_screenshots.mjs"]},

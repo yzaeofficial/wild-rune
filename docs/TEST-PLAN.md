@@ -97,3 +97,11 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - Each region's typed manifest is validated for terrain, vegetation, water, ruins, puzzle, runestone, discovery locations, guide spawn, lighting, ambience, and a dedicated music sequence.
 - The browser playthrough records a save/reload round-trip at each zone boundary and checks scene disposal plus heap samples across ten transitions.
 - The region scene-manager NullEngine contract enforces per-region mesh/triangle budgets and confirms prior-zone meshes are disposed before activation of the next zone.
+
+
+## Audio lifecycle acceptance (F2)
+
+- The first pointer gesture creates/resumes WebAudio; no AudioContext exists before that gesture.
+- Footsteps use a generated noise buffer and interaction feedback uses oscillators. Menu and all three region tracks are synthesized locally.
+- The audio preference is stored in settings v1. Muting ramps master gain to zero; unmuting restores the configured gain.
+- The browser playthrough checks AudioContext state after the initial interaction and again after active gathering.
