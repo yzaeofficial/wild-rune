@@ -303,7 +303,7 @@ async function boot(): Promise<void> {
   }
 
   let audioContext: AudioContext | null = null;
-  const audioStateBeforeGesture=audioContext?.state??"suspended";
+  const audioStateBeforeGesture:AudioContextState|"not-created"="not-created";
   let masterAudioGain: GainNode | null = null;
   let footstepBuffer: AudioBuffer | null = null;
 
@@ -2821,7 +2821,7 @@ async function boot(): Promise<void> {
       player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
       updateHud();
     };
-    const inventoryState=()=>Object.fromEntries(ITEMS.map(item=>[item.id,inventory.count(item.id)]));
+    const inventoryState=()=>Object.fromEntries(Object.values(ITEMS).map(item=>[item.id,inventory.count(item.id)]));
     const state=()=>{
       const rewardedIds=new Set(creatureSystem.getRewardedIds(activeRegionDefinition.id));
       return {
