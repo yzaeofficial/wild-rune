@@ -2781,6 +2781,27 @@ async function boot(): Promise<void> {
           sceneMeshCount:scene.meshes.filter(mesh=>(mesh.metadata as {wildruneCreatureId?:string}|null)?.wildruneCreatureId!==undefined).length
         };
       },
+      cycleRegionScenes:(count:number)=>{
+        if(!Number.isInteger(count)||count<1||count>20)throw new Error("Region lifecycle test count must be between 1 and 20.");
+        const original=activeRegionDefinition.id;
+        const collectGarbage=()=>{const gc=(window as Window & {gc?:()=>void}).gc;if(typeof gc==="function")gc();};
+        const heapUsed=()=>((performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??Number.NaN);
+        activateRegion("forgotten-hollow");
+        activateRegion(original);
+        collectGarbage();
+        const sceneMeshesBefore=scene.meshes.length;
+        const heapSamples:number[]=[];
+        for(let index=0;index<count;index++){
+          activateRegion(index%2===0?"forgotten-hollow":"ancient-reach");
+          collectGarbage();
+          heapSamples.push(heapUsed());
+        }
+        activateRegion(original);
+        collectGarbage();
+        const sceneMeshesAfter=scene.meshes.length;
+        updateHud();
+        return{regionId:activeRegionDefinition.id,sceneMeshesBefore,sceneMeshesAfter,heapSamples,heapAfter:heapUsed()};
+      },
       characterSceneStats:()=>{
         const taggedMeshes=scene.meshes.filter(mesh=>mesh.metadata?.wildruneCharacterAssetId!==undefined);
         const taggedMaterials=new Set<Material>();
