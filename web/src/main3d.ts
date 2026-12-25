@@ -2279,6 +2279,16 @@ async function boot(): Promise<void> {
     ui.craftingPanel.hidden=true;
     ui.inventory.focus();
   });
+  ui.inventoryWardrobe.addEventListener("click",()=>{
+    ui.craftingPanel.hidden=true;
+    ui.wardrobePanel.hidden=false;
+    renderWardrobe();
+    ui.wardrobeBack.focus();
+  });
+  ui.wardrobeBack.addEventListener("click",()=>{
+    ui.wardrobePanel.hidden=true;
+    ui.inventoryWardrobe.focus();
+  });
   const movementKeys = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape"){

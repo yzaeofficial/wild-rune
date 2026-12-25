@@ -156,6 +156,25 @@ async function craftAllRecipes(region){
   }
   await page.locator("#inventory-done-button").click();
 }
+async function buyCosmetics(){
+  const before=await api("state");
+  await page.locator("#inventory-button").click();
+  await visible("#inventory-layer");
+  await page.locator("#inventory-wardrobe-button").click();
+  await visible("#wardrobe-panel");
+  for(const id of ["forest-mantle","trail-trousers","stonepath-boots"]){
+    const button=page.locator('[data-cosmetic-id="'+id+'"]');
+    await button.waitFor({state:"visible",timeout:10000});
+    await button.click();
+  }
+  const after=await api("state");
+  assert.deepEqual([...after.cosmetics.unlockedIds].sort(),["forest-mantle","stonepath-boots","trail-trousers"]);
+  assert.equal(after.progression.currency,before.progression.currency-60,"Cosmetics spend only their fixed gameplay-currency costs.");
+  assert.deepEqual(after.cosmetics.equippedIds,{top:"forest-mantle",pants:"trail-trousers",shoes:"stonepath-boots"});
+  await capture("wardrobe-unlocked");
+  await page.locator("#wardrobe-back-button").click();
+  await page.locator("#inventory-done-button").click();
+}
 async function creatureEncounters(types){
   const sceneBefore=await api("creatureSceneStats");
   assert.equal(sceneBefore.visualCount,2,"Two creature visuals are active in the current region.");
@@ -230,6 +249,7 @@ try{
     await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
     if(index===0)await step("all six crafting recipes and full-pack rollback",()=>craftAllRecipes(region));
     await step(region.id+" puzzle and runestone restoration",()=>restoreRegion(region));
+    if(index===0)await step("unlock all three cosmetics with earned crystals",buyCosmetics);
     await step(region.id+" save and reload at boundary",async()=>{
       await api("saveNow");
       const before=await api("state");
@@ -239,6 +259,7 @@ try{
       assert.deepEqual(after.inventory,before.inventory);
       assert.deepEqual(after.progression,before.progression);
       assert.deepEqual(after.creatureRewards,before.creatureRewards,"Calmed creature rewards survive a save/reload round-trip.");
+      assert.deepEqual(after.cosmetics,before.cosmetics,"Wardrobe unlocks and equipped outfits survive a save/reload round-trip.");
     });
     await step(region.id+" zone transition",()=>transition(region));
   }

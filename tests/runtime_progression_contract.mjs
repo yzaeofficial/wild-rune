@@ -63,7 +63,7 @@ assert.ok(runtime.includes('const CHARACTER_KEY = "wildrune.character.v1"') &&
   "Character appearance preferences must use explicit skin and hair palettes.");
 assert.ok(runtime.includes("applyCharacterAppearance()") &&
   runtime.includes('name:"wildrune_skin"') && runtime.includes('name:"wildrune_hair"') &&
-  runtime.includes("findAppearanceSlot(subMaterial.name)") &&
+  runtime.includes("findAppearanceSlot(subMaterial.name,mesh.name)") &&
   runtime.includes("wildrune_hair(?:\\.\\d+)?") &&
   runtime.includes("source instanceof MultiMaterial"),
   "Skin and hair choices must update the authored character material slots.");
@@ -161,3 +161,8 @@ assert.ok(runtime.includes("[1,2].some(style=>!availableHairStyles.has(style))")
 
 assert.ok(runtime.includes("QUEST_COMPLETION_REWARD")&&runtime.includes("acceptedQuests.has(activeRegionDefinition.id)")&&runtime.includes("Restoration quest complete"),
   "An accepted regional quest must grant its completion reward when the runestone is restored.");
+
+assert.ok(html.includes('id="inventory-wardrobe-button"')&&html.includes('id="wardrobe-panel"')&&html.includes('id="wardrobe-items"')&&
+  runtime.includes("function renderWardrobe():void")&&runtime.includes("purchaseCosmetic(cosmeticState,item.id,progression.currency)")&&
+  runtime.includes("cosmetics:cosmeticState")&&runtime.includes("grantProgression(5,1)")&&runtime.includes("grantProgression(2,1)"),
+  "The wardrobe must unlock and equip three cosmetics using currency earned from gathering and quests, with save persistence.");

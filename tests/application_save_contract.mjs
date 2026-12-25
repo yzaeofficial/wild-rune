@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { Inventory } from "../web/src/inventory.ts";
+import { createDefaultCosmeticSave,purchaseCosmetic } from "../web/src/cosmetics.ts";
 import {
   APPLICATION_SAVE_KEY,APPLICATION_SAVE_BACKUP_KEY,
   loadApplicationSave,saveApplicationSave,sha256Hex
@@ -25,6 +26,7 @@ function payload(){
     runestones:{restoredRegionIds:[]},
     zones:{unlockedRegionIds:["veiled-grove"]},
     progression:{experience:0,level:1,currency:0},
+    cosmetics:createDefaultCosmeticSave(),
     gathering:{herbRespawnAt:[[101,Date.now()+30000]]}
   };
 }
@@ -42,15 +44,20 @@ if(loaded.kind==="loaded"){
   assert.equal(loaded.source,"primary");
   assert.equal(loaded.envelope.payload.player.regionId,"veiled-grove");
   assert.equal(loaded.envelope.payload.inventory.slots.length,24);
+  assert.deepEqual(loaded.envelope.payload.cosmetics,createDefaultCosmeticSave());
   assert.equal(loaded.envelope.payload.gathering.herbRespawnAt[0][0],101);
 }
 const secondPayload=payload();
-secondPayload.progression.currency=12;
+const cosmeticPurchase=purchaseCosmetic(secondPayload.cosmetics,"forest-mantle",30);
+assert.equal(cosmeticPurchase.ok,true);
+if(!cosmeticPurchase.ok)throw new Error("Cosmetic purchase should succeed in save round-trip test.");
+secondPayload.cosmetics=cosmeticPurchase.state;
+secondPayload.progression.currency=cosmeticPurchase.currency;
 const second=saveApplicationSave(storage,secondPayload,"2026-12-24T00:01:00.000Z");
 assert.equal(second.revision,2);
 loaded=loadApplicationSave(storage);
 assert.equal(loaded.kind,"loaded");
-if(loaded.kind==="loaded")assert.equal(loaded.envelope.payload.progression.currency,12);
+if(loaded.kind==="loaded"){assert.equal(loaded.envelope.payload.progression.currency,15);assert.deepEqual(loaded.envelope.payload.cosmetics.unlockedIds,["forest-mantle"]);}
 storage.values.set(APPLICATION_SAVE_KEY,"{truncated");
 loaded=loadApplicationSave(storage);
 assert.equal(loaded.kind,"loaded");
@@ -75,6 +82,14 @@ assert.equal(writeFailure.getItem(APPLICATION_SAVE_BACKUP_KEY),oldPrimary);
 assert.equal(loadApplicationSave(writeFailure).kind,"loaded");
 if(loadApplicationSave(writeFailure).kind==="loaded")assert.equal(loadApplicationSave(writeFailure).envelope.revision,1);
 
+const legacyPayload=payload();
+delete legacyPayload.cosmetics;
+const legacyStorage=new MemoryStorage();
+saveApplicationSave(legacyStorage,legacyPayload);
+assert.equal(loadApplicationSave(legacyStorage).kind,"loaded","Older schema-v1 saves without the additive cosmetics field remain readable.");
+const badCosmetics=payload();
+badCosmetics.cosmetics={unlockedIds:[],equippedIds:{top:"forest-mantle",pants:"starter-pants",shoes:"starter-shoes"}};
+assert.throws(()=>saveApplicationSave(new MemoryStorage(),badCosmetics),/Invalid WILDRUNE application save payload/);
 const invalid=payload();
 invalid.worldCore.stateWords.pop();
 assert.throws(()=>saveApplicationSave(new MemoryStorage(),invalid),/Invalid WILDRUNE application save payload/);
