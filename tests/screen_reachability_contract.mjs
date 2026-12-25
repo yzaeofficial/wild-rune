@@ -4,7 +4,7 @@ const html=readFileSync(new URL("../web/index.html",import.meta.url),"utf8");
 const runtime=readFileSync(new URL("../web/src/main3d.ts",import.meta.url),"utf8");
 const ids=[
 "loading-layer","main-menu-layer","menu-new-game","menu-continue","character-creation-layer","menu-settings-layer","menu-credits-layer",
-"hud-top","objective-compass-arrow","inventory-layer","crafting-panel","quest-journal-layer","guide-dialogue-layer",
+"objective-title","objective-compass-arrow","inventory-button","inventory-layer","crafting-panel","quest-journal-layer","guide-dialogue-layer",
 "puzzle-layer","region-transition-layer","completion-layer","pause-layer","manual-save-button","orientation-overlay","status-message"
 ];
 for(const id of ids)assert.ok(html.includes('id="'+id+'"'),"Required reachable screen/control is missing: "+id);
