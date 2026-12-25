@@ -297,6 +297,7 @@ async function boot(): Promise<void> {
   }
 
   let audioContext: AudioContext | null = null;
+  const audioStateBeforeGesture=audioContext?.state??"suspended";
   let masterAudioGain: GainNode | null = null;
   let footstepBuffer: AudioBuffer | null = null;
 
@@ -2721,7 +2722,53 @@ async function boot(): Promise<void> {
   });
 
   if(testHooksEnabled){
+    const testMoveToPosition=(x:number,z:number):void=>{
+      if(!Number.isFinite(x)||!Number.isFinite(z))throw new Error("Test position must be finite.");
+      const current=world.status;
+      const dx=x-current.x,dz=z-current.z;
+      const distance=Math.hypot(dx,dz);
+      if(distance>0){
+        const seconds=distance/3.6;
+        const steps=Math.max(1,Math.ceil(seconds/0.05));
+        for(let index=0;index<steps;index++)world.move(dx/distance,dz/distance,seconds/steps);
+      }
+      const state=world.status;
+      player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
+      updateHud();
+    };
+    const inventoryState=()=>Object.fromEntries(ITEMS.map(item=>[item.id,inventory.count(item.id)]));
+    const state=()=>{
+      const rewardedIds=new Set(creatureSystem.getRewardedIds(activeRegionDefinition.id));
+      return {
+        world:{...world.status},
+        inventory:inventoryState(),
+        progression:{...progression},
+        acceptedQuestIds:Array.from(acceptedQuests),
+        creatureRewards:activeRegionDefinition.creatures.filter(spawn=>rewardedIds.has(spawn.id)).map(spawn=>spawn.kind)
+      };
+    };
     const hooks={
+      enableFixedStep:()=>{fixedStepTestMode=true;return{stepSeconds:1/60};},
+      stepToPosition:(x:number,z:number)=>testMoveToPosition(x,z),
+      stepToTarget:(targetId:number)=>{const position=world.targetPosition(targetId);testMoveToPosition(position.x,position.z);},
+      state,
+      region:()=>activeRegionDefinition,
+      regionOrder:()=>[...REGION_ORDER],
+      creatureTypes:()=>Array.from(new Set(activeRegionDefinition.creatures.map(spawn=>spawn.kind))),
+      creatureSpawn:(kind:CreatureKind)=>{
+        const spawn=activeRegionDefinition.creatures.find(item=>item.kind===kind);
+        if(!spawn)throw new Error("Creature type is not present in the active region: "+kind);
+        return{x:spawn.position.x,z:spawn.position.z};
+      },
+      craftingStationPosition:()=>({...craftingStationPosition}),
+      saveNow:()=>save(),
+      audioState:()=>({beforeGesture:audioStateBeforeGesture,afterGesture:audioContext?.state??"suspended"}),
+      frameTimes:()=>[...frameTimes],
+      creatureSceneStats:()=>({
+        activeCount:creatureSystem.countActive(),
+        visualCount:creatureVisuals.size,
+        meshCount:Array.from(creatureVisuals.values()).reduce((total,root)=>total+root.getChildMeshes(false).length,0)
+      }),
       characterSceneStats:()=>{
         const taggedMeshes=scene.meshes.filter(mesh=>mesh.metadata?.wildruneCharacterAssetId!==undefined);
         const taggedMaterials=new Set<Material>();
