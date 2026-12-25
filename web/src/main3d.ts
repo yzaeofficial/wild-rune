@@ -4,6 +4,7 @@ import {
   Animation,
   AnimationGroup,
   DirectionalLight,
+  DynamicTexture,
   Engine,
   FreeCamera,
   HemisphericLight,
@@ -19,6 +20,7 @@ import {
   ShadowGenerator,
   StandardMaterial,
   TransformNode,
+  Texture,
   VertexBuffer,
   VertexData,
   Vector3
@@ -43,6 +45,7 @@ import { indexOfAppearanceOption } from "./characterAppearance";
 import { CreatureSystem, type CreatureKind } from "./creatures";
 import { COSMETIC_ITEMS, createDefaultCosmeticSave, equipCosmetic, isValidCosmeticSaveData, purchaseCosmetic, type CosmeticSaveData, type CosmeticSlot } from "./cosmetics";
 import { shouldEnableRain } from "./graphics";
+import { createCharacterAppearanceTexture } from "./characterTextureVariants";
 
 declare const __WILDRUNE_TEST_BUILD__:boolean;
 
@@ -1034,9 +1037,9 @@ async function boot(): Promise<void> {
   }
   // The first CC0 base uses the authorized cut-ladder floor while preserving real mesh variants.
   const skinPalette = [
-    {label:"Natural",color:new Color3(0.68,0.45,0.32)},
-    {label:"Warm",color:new Color3(0.48,0.29,0.20)},
-    {label:"Deep",color:new Color3(0.28,0.16,0.12)}
+    {label:"Natural",color:new Color3(1,1,1)},
+    {label:"Warm",color:new Color3(1.1,0.93,0.82)},
+    {label:"Deep",color:new Color3(0.76,0.62,0.5)}
   ];
   const hairPalette = [
     {label:"Dark",color:new Color3(0.055,0.045,0.04)},
@@ -1085,6 +1088,23 @@ async function boot(): Promise<void> {
     characterMeshes = devCharacterController.meshes;
     showMessage("Development mannequin active. This is not release art.");
   }
+  let appearanceSourceImage:HTMLImageElement|null=null;
+  if(!DEV_CHARACTER_FALLBACK_ENABLED){
+    appearanceSourceImage=new Image();
+    appearanceSourceImage.src=new URL("./assets/characters/textures/wildrune_"+characterGender+"_body.png",import.meta.url).href;
+    await appearanceSourceImage.decode();
+  }
+  const originalCharacterMaterials=new Map(characterMeshes.map(mesh=>[mesh,mesh.material]));
+  const appearanceMaterialOverrides:Material[]=[];
+  const appearanceTextureOverrides:DynamicTexture[]=[];
+  function clearAppearanceOverrides():void{
+    for(const mesh of characterMeshes)mesh.material=originalCharacterMaterials.get(mesh)??null;
+    for(const material of appearanceMaterialOverrides)material.dispose(false,false);
+    for(const texture of appearanceTextureOverrides)texture.dispose();
+    appearanceMaterialOverrides.length=0;
+    appearanceTextureOverrides.length=0;
+  }
+
   function tagCharacterAssetMetadata():void {
     const tag=(value:{metadata?:unknown},assetId:string):void=>{
       const previous=value.metadata&&typeof value.metadata==="object"?value.metadata as Record<string,unknown>:{};
@@ -1130,59 +1150,75 @@ async function boot(): Promise<void> {
     throw new Error("The selected WILDRUNE character has no skinned render mesh.");
   }
   function applyCharacterAppearance(): void {
-    const equippedColor=(slot:CosmeticSlot,fallback:Color3):Color3=>{
-      const id=cosmeticState.equippedIds[slot];
-      const item=COSMETIC_ITEMS.find(candidate=>candidate.id===id);
-      return item?Color3.FromHexString(item.color):fallback;
-    };
+    clearAppearanceOverrides();
+    const equippedColors=(["top","pants","shoes"] as const)
+      .map(slot=>COSMETIC_ITEMS.find(item=>item.id===cosmeticState.equippedIds[slot]))
+      .filter((item):item is typeof COSMETIC_ITEMS[number]=>item!==undefined)
+      .map(item=>Color3.FromHexString(item.color));
+    const outfitColor=equippedColors.length
+      ?new Color3(
+        equippedColors.reduce((sum,color)=>sum+color.r,0)/equippedColors.length,
+        equippedColors.reduce((sum,color)=>sum+color.g,0)/equippedColors.length,
+        equippedColors.reduce((sum,color)=>sum+color.b,0)/equippedColors.length
+      )
+      :new Color3(0.12,0.15,0.17);
+    const appearanceTexture=appearanceSourceImage
+      ?createCharacterAppearanceTexture(scene,appearanceSourceImage,skinPalette[skinIndex].color,outfitColor)
+      :null;
+    if(appearanceTexture)appearanceTextureOverrides.push(appearanceTexture);
     const slots = [
       {name:"wildrune_skin",pattern:/^wildrune_skin(?:_customized)*$/i,meshPattern:/skin|body/i,color:skinPalette[skinIndex].color},
       {name:"wildrune_hair",pattern:/^wildrune_hair(?:\.\d+)?(?:_customized)*$/i,meshPattern:/hair/i,color:hairPalette[hairIndex].color},
-      {name:"wildrune_top",pattern:/^(?:wildrune_top|WILDRUNE_DEV_CLOTHING)(?:_customized)*$/i,meshPattern:/top|shirt|coat|tunic/i,color:equippedColor("top",new Color3(0.11,0.13,0.15))},
-      {name:"wildrune_pants",pattern:/^(?:wildrune_pants|WILDRUNE_DEV_PANTS)(?:_customized)*$/i,meshPattern:/pants|trousers/i,color:equippedColor("pants",new Color3(0.18,0.19,0.2))},
-      {name:"wildrune_shoes",pattern:/^(?:wildrune_shoes|WILDRUNE_DEV_FOOTWEAR)(?:_customized)*$/i,meshPattern:/shoes|boots/i,color:equippedColor("shoes",new Color3(0.45,0.45,0.42))}
+      {name:"wildrune_top",pattern:/^(?:wildrune_top|WILDRUNE_DEV_CLOTHING)(?:_customized)*$/i,meshPattern:/top|shirt|coat|tunic/i,color:outfitColor},
+      {name:"wildrune_pants",pattern:/^(?:wildrune_pants|WILDRUNE_DEV_PANTS)(?:_customized)*$/i,meshPattern:/pants|trousers/i,color:outfitColor},
+      {name:"wildrune_shoes",pattern:/^(?:wildrune_shoes|WILDRUNE_DEV_FOOTWEAR)(?:_customized)*$/i,meshPattern:/shoes|boots/i,color:outfitColor}
     ];
-    const findAppearanceSlot = (name:string,meshName="") => slots.find(item => item.pattern.test(name)||item.meshPattern.test(meshName));
-    const colorizeMaterial = (source:Material,color:Color3):Material|null => {
-      const customized = source.clone(source.name + "_customized");
-      if (customized instanceof PBRMaterial) customized.albedoColor = color.clone();
-      else if (customized instanceof StandardMaterial) customized.diffuseColor = color.clone();
+    const findAppearanceSlot=(name:string,meshName="")=>slots.find(item=>item.pattern.test(name)||item.meshPattern.test(meshName));
+    const colorizeMaterial=(source:Material,color:Color3,useAppearanceTexture=false):Material|null=>{
+      const customized=source.clone(source.name+"_customized");
+      if(customized instanceof PBRMaterial){
+        customized.albedoColor=useAppearanceTexture&&appearanceTexture?Color3.White():color.clone();
+        if(useAppearanceTexture&&appearanceTexture)customized.albedoTexture=appearanceTexture;
+      }else if(customized instanceof StandardMaterial)customized.diffuseColor=color.clone();
       else return null;
       const previous=source.metadata&&typeof source.metadata==="object"?source.metadata as Record<string,unknown>:{};
       customized.metadata={...previous,wildruneCharacterAssetId:characterGender};
+      appearanceMaterialOverrides.push(customized);
       return customized;
     };
-    for (const mesh of characterMeshes) {
-      const source = mesh.material;
-      if (!source) continue;
-      if (source instanceof MultiMaterial) {
-        const customized = source.clone(source.name + "_customized");
-        if (!(customized instanceof MultiMaterial)) continue;
+    for(const mesh of characterMeshes){
+      const source=originalCharacterMaterials.get(mesh);
+      if(!source)continue;
+      if(source instanceof MultiMaterial){
+        const customized=source.clone(source.name+"_customized");
+        if(!(customized instanceof MultiMaterial))continue;
+        appearanceMaterialOverrides.push(customized);
         source.subMaterials.forEach((subMaterial,index)=>{
-          if (!subMaterial) return;
-          const slot = findAppearanceSlot(subMaterial.name,mesh.name);
-          if (!slot) return;
-          const colored = colorizeMaterial(subMaterial,slot.color);
-          if (colored) customized.subMaterials[index]=colored;
+          if(!subMaterial)return;
+          const slot=findAppearanceSlot(subMaterial.name,mesh.name);
+          if(!slot)return;
+          const colored=colorizeMaterial(subMaterial,slot.color,slot.name==="wildrune_skin");
+          if(colored)customized.subMaterials[index]=colored;
         });
         mesh.material=customized;
         continue;
       }
-      const slot = findAppearanceSlot(source.name,mesh.name);
-      if (!slot) continue;
-      const customized = colorizeMaterial(source,slot.color);
-      if (customized) mesh.material=customized;
+      const slot=findAppearanceSlot(source.name,mesh.name);
+      if(!slot)continue;
+      const customized=colorizeMaterial(source,slot.color,slot.name==="wildrune_skin");
+      if(customized)mesh.material=customized;
     }
-    ui.character.textContent = "Character: " + (characterGender === "female" ? "Female" : "Male");
-    ui.skin.textContent = "Skin tone: " + skinPalette[skinIndex].label;
-    ui.hair.textContent = "Hair color: " + hairPalette[hairIndex].label;
+    ui.character.textContent="Character: "+(characterGender==="female"?"Female":"Male");
+    ui.skin.textContent="Skin tone: "+skinPalette[skinIndex].label;
+    ui.hair.textContent="Hair color: "+hairPalette[hairIndex].label;
     ui.creationCharacter.textContent=ui.character.textContent;
     ui.creationSkin.textContent=ui.skin.textContent;
     ui.creationHair.textContent=ui.hair.textContent;
     applyHairStyle();
-    try {
+    tagCharacterAssetMetadata();
+    try{
       localStorage.setItem(CHARACTER_KEY,JSON.stringify({version:1,gender:characterGender,skin:skinIndex,hair:hairIndex,hairStyle:hairStyleIndex}));
-    } catch {
+    }catch{
       showMessage("Appearance changed for this session; this browser could not save it.");
     }
   }
