@@ -1950,8 +1950,13 @@ async function boot(): Promise<void> {
     closeGuideDialogue();
   }
 
+  let lastInteractAt=0;
+  const INTERACTION_DEBOUNCE_MS=180;
   function interact():void {
     if (!activeTarget || paused || inventoryOpen || puzzlePanelOpen) return;
+    const now=performance.now();
+    if(now-lastInteractAt<INTERACTION_DEBOUNCE_MS)return;
+    lastInteractAt=now;
     if(activeTarget===-2){openCrafting();return;}
     if(activeTarget===-3){openGuideDialogue();return;}
     if(activeTarget===-4&&activeCreatureId){

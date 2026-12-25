@@ -65,4 +65,12 @@ for(let index=0;index<10;index++){
 }
 reloaded.dispose();
 assert.equal(reloaded.countActive(),0,"Disposing a region must release all creature state.");
+const boundaryStorage=new MemoryStorage();
+const boundary=new CreatureSystem(boundaryStorage);
+boundary.enterRegion("veiled-grove",[spawns[0]]);
+boundary.update({x:spawns[0].x,z:spawns[0].z},1/60);
+assert.equal(boundary.getCreature(spawns[0].id)?.state,"chase","Creature enters chase before the boundary.");
+boundary.enterRegion("forgotten-hollow",[{...spawns[0],id:"hollow-mossling",x:2,z:3}]);
+assert.equal(boundary.getCreature(spawns[0].id),undefined,"Leaving the region disposes the chased creature instance.");
+assert.equal(boundary.getCreature("hollow-mossling")?.state,"patrol","The new region starts with its own creature state.");
 console.log("Creature behavior, rewards, persistence, cap, despawn and transition lifecycle contracts passed.");

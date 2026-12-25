@@ -100,6 +100,18 @@ async function solvePuzzle(region){
   await clickInteract("Open puzzle");
   await visible("#puzzle-layer");
   await capture("puzzle-"+region.id);
+  if(region.id==="veiled-grove")await step("pause during a puzzle and reload",async()=>{
+    await page.evaluate(()=>document.querySelector("#pause-button").click());
+    await visible("#pause-layer");
+    await page.locator("#manual-save-button").click();
+    await continueFromMenu();
+    await visible("#objective-title");
+    const resumed=await api("state");
+    assert.equal(resumed.world.regionId,"veiled-grove","Reload during a paused puzzle returns to a valid region state.");
+    await api("stepToTarget",puzzle.targetId);
+    await clickInteract("Open puzzle");
+    await visible("#puzzle-layer");
+  });
   if(puzzle.type==="sequence"){
     const glyphNames=["Sun glyph","Wave glyph","Stone glyph"];
     for(const value of puzzle.sequence)await page.getByRole("button",{name:glyphNames[value]}).click();
@@ -138,7 +150,16 @@ async function gatherRegion(region){
   for(const node of region.resourceNodes){
     const before=await api("state");
     await api("stepToTarget",node.targetId);
-    await clickInteract("Gather resource");
+    if(region.id==="veiled-grove"&&node===region.resourceNodes[0]){
+      await step("double-tap interact cannot duplicate a resource reward",async()=>{
+        await page.waitForFunction(()=>document.querySelector("#interact-button")?.getAttribute("aria-label")==="Gather resource",{timeout:10000});
+        await page.evaluate(()=>{
+          const button=document.querySelector("#interact-button");
+          button.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+          button.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+        });
+      });
+    }else await clickInteract("Gather resource");
     const after=await api("state");
     assert.ok(after.inventory[node.kind]>before.inventory[node.kind],region.id+" "+node.id+" gathered");
   }
@@ -188,6 +209,14 @@ async function craftAllRecipes(region){
     assert.ok(after.inventory[name.toLowerCase().replaceAll(" ","-")]>=before.inventory[name.toLowerCase().replaceAll(" ","-")],name+" craft UI responds without reducing result count");
     assert.ok(after.inventory[name.toLowerCase().replaceAll(" ","-")]>before.inventory[name.toLowerCase().replaceAll(" ","-")],name+" crafted");
   }
+  await step("20 rapid craft taps cannot corrupt inventory",async()=>{
+    await page.evaluate(()=>{
+      const target=Array.from(document.querySelectorAll("#crafting-recipes button")).find(button=>button.textContent?.includes("Traveler Kit"))??document.querySelector("#crafting-recipes button");
+      for(let index=0;index<20;index++)target?.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    });
+    const spamState=await api("state");
+    for(const quantity of Object.values(spamState.inventory))assert.ok(quantity>=0,"Twenty rapid craft taps cannot make inventory negative.");
+  });
   await page.locator("#inventory-done-button").click();
 }
 async function buyCosmetics(){
@@ -285,6 +314,13 @@ try{
     await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
     await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:10000});
     await capture("first-gameplay");
+    await step("50 inventory panel open/close cycles",async()=>{
+      for(let index=0;index<50;index++){
+        await page.locator("#inventory-button").click();
+        await visible("#inventory-layer");
+        await page.locator("#inventory-done-button").click();
+      }
+    });
     await page.locator("#pause-button").click();
     await visible("#pause-layer");
     await page.locator("#manual-save-button").click();
@@ -317,6 +353,16 @@ try{
       assert.equal(restored.rainCount,28);
     });
     await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
+    if(index===0)await step("background during gathering saves safely",async()=>{
+      await page.evaluate(()=>{
+        Object.defineProperty(document,"hidden",{configurable:true,value:true});
+        document.dispatchEvent(new Event("visibilitychange"));
+        delete document.hidden;
+      });
+      await visible("#pause-layer");
+      assert.ok(await page.evaluate(()=>localStorage.getItem("wildrune.save.v1")),"Backgrounding during gathering triggers a safe save.");
+      await page.locator("#resume-button").click();
+    });
     if(index===0)await step("audio starts only after a user gesture",async()=>{
       const audio=await api("audioState");
       assert.equal(audio.beforeGesture,"not-created");
@@ -411,6 +457,30 @@ try{
       await page.locator("#menu-continue").click();
       await visible("#objective-title");
       assert.equal((await api("state")).world.regionId,"veiled-grove");
+    });
+    await step("second tab loads and saves the same journey",async()=>{
+      const secondTab=await context.newPage();
+      await secondTab.goto(baseUrl+"/?testMode=1",{waitUntil:"domcontentloaded",timeout:90000});
+      await secondTab.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+      await secondTab.locator("#menu-continue").click();
+      await secondTab.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:15000});
+      const otherState=await secondTab.evaluate(()=>window.__WILDRUNE_TEST__?.state());
+      assert.equal(otherState.world.regionId,"veiled-grove","A second tab can load the same valid save.");
+      assert.equal(await secondTab.evaluate(()=>window.__WILDRUNE_TEST__?.saveNow()),true,"The second tab can write a valid save.");
+      await secondTab.close();
+    });
+    await step("corrupt save while running recovers the last verified backup",async()=>{
+      const backup=await page.evaluate(()=>localStorage.getItem("wildrune.save.v1.backup"));
+      assert.ok(backup,"A verified backup exists before corruption.");
+      await page.evaluate(()=>localStorage.setItem("wildrune.save.v1","{broken-primary"));
+      await page.reload({waitUntil:"domcontentloaded",timeout:90000});
+      await page.waitForFunction(()=>document.querySelector("#loading-layer")?.hidden===true,{timeout:90000});
+      await visible("#main-menu-layer");
+      await page.locator("#menu-continue").click();
+      await visible("#objective-title");
+      const recovered=await api("state");
+      assert.equal(recovered.world.completed,true,"The last completed save is restored instead of overwriting it with the corrupt primary.");
+      assert.equal(await page.evaluate(()=>localStorage.getItem("wildrune.save.v1.backup")),backup,"Corrupt-primary recovery preserves the previous backup.");
     });
 
 

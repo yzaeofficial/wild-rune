@@ -112,3 +112,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - `tests/performance_budget_contract.mjs` scans the actual `build/site` artifact in the v1-gate job.
 - It records uncompressed and gzip payload bytes, each character GLB's bytes and triangle count, embedded texture dimensions, and estimated active base-plus-hair GPU texture allocation.
 - Fixed ceilings remain 50 MiB payload, 8 MiB per optimized character GLB, 60,000 triangles, 1024px largest texture dimension, and 32 MiB estimated active character texture memory. The test writes `build/evidence/performance-budget.json`.
+
+
+## Break-it suite (I5)
+
+- The full browser playthrough runs 50 inventory open/close cycles, 20 rapid crafting taps, pause/reload during a puzzle, a double-tap gather, backgrounding during gathering, a second tab against the same save, corruption of a live primary save, and WebGL context loss.
+- The creature unit contract moves a chasing creature across a region boundary and confirms the old instance is disposed.
+- The break-it contract ensures each scenario remains wired into the browser/unit suites. All cases must leave valid save/inventory state and no console/page errors.
