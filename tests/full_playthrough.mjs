@@ -251,9 +251,9 @@ try{
     const result=await api("cycleRegionScenes",10);
     assert.equal(result.regionId,"ancient-reach");
     assert.equal(result.sceneMeshesAfter,result.sceneMeshesBefore,"Returning to the same region must restore the same scene mesh count.");
-    assert.equal(result.heapSamples.length,10,"Chromium heap telemetry must be recorded for all ten transitions.");
+    assert.equal(result.heapSamples.length,11,"Chromium heap telemetry must include the baseline and all ten transitions.");
     assert.ok(result.heapSamples.every(value=>Number.isFinite(value)&&value>0),"Every transition must produce a finite heap measurement.");
-    assert.ok(result.heapSamples[9]<=result.heapSamples[0]*1.2,"Heap use after ten transitions must stay within 120% of the first measured transition.");
+    assert.ok(result.heapSamples[10]<=result.heapSamples[0]*1.2,"Heap use after ten transitions must stay within 120% of the first measured transition.");
     assert.ok(result.heapAfter<=result.heapSamples[0]*1.2,"Heap use after restoring the original region must stay within the same fixed ceiling.");
   });
   await step("completion screen and credits",async()=>{

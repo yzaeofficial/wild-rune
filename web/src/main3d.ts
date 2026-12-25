@@ -2790,7 +2790,7 @@ async function boot(): Promise<void> {
         activateRegion(original);
         collectGarbage();
         const sceneMeshesBefore=scene.meshes.length;
-        const heapSamples:number[]=[];
+        const heapSamples:number[]=[heapUsed()];
         for(let index=0;index<count;index++){
           activateRegion(index%2===0?"forgotten-hollow":"ancient-reach");
           collectGarbage();
