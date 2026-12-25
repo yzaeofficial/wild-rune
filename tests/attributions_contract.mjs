@@ -32,4 +32,6 @@ const releaseBlobSha=createHash("sha1").update("blob "+releaseScript.length+"\\0
 assert.ok(attribution.includes(releaseBlobSha),"The exact release-build script checksum is recorded.");
 assert.ok(attribution.includes("fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40"));
 assert.ok(attribution.includes("29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"));
+assert.ok(attribution.includes("433c3e6226af0d88798d1d016951167bd0669669d3d63aa8ab174047df4dd39a"));
+assert.ok(attribution.includes("eb51f659db67033725df7f787e213cfebaf1158c1785918f7371c34637bdf91c"));
 console.log("J3 PASS: shipped assets, fonts, runtime libraries and build/test tools have source, version, license and integrity records.");

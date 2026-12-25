@@ -87,3 +87,6 @@ https://www.patreon.com/quaternius
 -------------------------------------------------------
 Join the Discord Server:
 https://discord.gg/vJqnRUYRfT
+
+- web/assets/characters/textures/wildrune_male_body.png: extracted base-color texture from the same Quaternius Universal Base Characters Standard CC0 archive as the male GLB. SHA-256: 433c3e6226af0d88798d1d016951167bd0669669d3d63aa8ab174047df4dd39a.
+- web/assets/characters/textures/wildrune_female_body.png: extracted base-color texture from the same Quaternius Universal Base Characters Standard CC0 archive as the female GLB. SHA-256: eb51f659db67033725df7f787e213cfebaf1158c1785918f7371c34637bdf91c.

@@ -53,6 +53,10 @@ function inspectGlb(path){
 const files=walk(site);
 const totalBytes=files.reduce((sum,path)=>sum+statSync(path).size,0);
 const gzipBytes=files.reduce((sum,path)=>sum+gzipSync(readFileSync(path),{level:9}).length,0);
+const externalCharacterTextures=files.filter(path=>/assets\/characters\/textures\/.*\.png$/i.test(path));
+assert.ok(externalCharacterTextures.length>=2,"Both gender-specific character appearance textures ship with the release.");
+const externalTextureSizes=externalCharacterTextures.map(path=>({file:relative(site,path),...dimensions(readFileSync(path))}));
+for(const texture of externalTextureSizes)assert.ok(texture&&texture.width===1024&&texture.height===1024,"Character appearance texture dimensions are measured and remain 1024x1024.");
 const glbs=files.filter(path=>path.toLowerCase().endsWith(".glb"));
 assert.ok(glbs.length>=4,"All four character base/hair GLBs must be in the release build.");
 const characters=glbs.map(path=>({file:relative(site,path),...inspectGlb(path)}));
@@ -61,7 +65,7 @@ for(const character of characters){
   assert.ok(character.triangles<=60000,character.file+" exceeds the 60,000 triangle ceiling.");
   for(const texture of character.textures)assert.ok(Math.max(texture.width,texture.height)<=1024,character.file+" has a texture above 1024px.");
 }
-const largestTexture=Math.max(0,...characters.flatMap(character=>character.textures.map(texture=>Math.max(texture.width,texture.height))));
+const largestTexture=Math.max(0,...characters.flatMap(character=>character.textures.map(texture=>Math.max(texture.width,texture.height))),...externalTextureSizes.map(texture=>Math.max(texture.width,texture.height)));
 const maxBaseGpu=Math.max(0,...characters.filter(character=>/wildrune_(male|female)\.glb$/i.test(character.file)).map(character=>character.textures.reduce((sum,texture)=>sum+texture.width*texture.height*4*4/3,0)));
 const maxHairGpu=Math.max(0,...characters.filter(character=>/wildrune_hair_(male|female)\.glb$/i.test(character.file)).map(character=>character.textures.reduce((sum,texture)=>sum+texture.width*texture.height*4*4/3,0)));
 const estimatedGpuBytes=maxBaseGpu+maxHairGpu;
@@ -69,7 +73,7 @@ const payloadLimit=50*1024*1024;
 assert.ok(totalBytes<=payloadLimit,"Uncompressed first-playable payload exceeds 50 MiB.");
 assert.ok(gzipBytes<=payloadLimit,"Gzip-compressed first-playable payload exceeds 50 MiB.");
 assert.ok(estimatedGpuBytes<=32*1024*1024,"Estimated active character GPU textures exceed 32 MiB.");
-const report={payloadBytes:totalBytes,payloadGzipBytes:gzipBytes,payloadLimitBytes:payloadLimit,largestTextureDimension:largestTexture,estimatedActiveCharacterGpuBytes:Math.ceil(estimatedGpuBytes),characters};
+const report={payloadBytes:totalBytes,payloadGzipBytes:gzipBytes,payloadLimitBytes:payloadLimit,largestTextureDimension:largestTexture,estimatedActiveCharacterGpuBytes:Math.ceil(estimatedGpuBytes),characters,externalCharacterTextures:externalTextureSizes};
 mkdirSync("build/evidence",{recursive:true});
 writeFileSync("build/evidence/performance-budget.json",JSON.stringify(report,null,2)+"\n");
 console.log("I1 PASS: "+JSON.stringify(report));

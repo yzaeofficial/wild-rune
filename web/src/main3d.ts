@@ -1095,6 +1095,17 @@ async function boot(): Promise<void> {
     appearanceSourceImage.src=new URL("./assets/characters/textures/wildrune_"+characterGender+"_body.png",import.meta.url).href;
     await appearanceSourceImage.decode();
   }
+  if(appearanceSourceImage){
+    const releaseEmbeddedSkinTexture=(material:Material|null|undefined):void=>{
+      if(material instanceof PBRMaterial&&/^wildrune_skin(?:_customized)*$/i.test(material.name)&&material.albedoTexture){
+        material.albedoTexture.dispose();
+        material.albedoTexture=null;
+      }else if(material instanceof MultiMaterial){
+        for(const subMaterial of material.subMaterials)releaseEmbeddedSkinTexture(subMaterial);
+      }
+    };
+    for(const mesh of characterMeshes)releaseEmbeddedSkinTexture(mesh.material);
+  }
   const originalCharacterMaterials=new Map(characterMeshes.map(mesh=>[mesh,mesh.material]));
   const appearanceMaterialOverrides:Material[]=[];
   const appearanceTextureOverrides:DynamicTexture[]=[];
