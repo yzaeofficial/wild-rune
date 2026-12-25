@@ -263,6 +263,11 @@ try{
     await step(region.id+" guide and quest",()=>acceptQuest(region));
     await step(region.id+" creature encounters",()=>creatureEncounters(types));
     await step(region.id+" resources, herbs and discoveries",()=>gatherRegion(region));
+    if(index===0)await step("audio starts only after a user gesture",async()=>{
+      const audio=await api("audioState");
+      assert.equal(audio.beforeGesture,"not-created");
+      assert.equal(audio.afterGesture,"running");
+    });
     if(index===0)await step("all six crafting recipes and full-pack rollback",()=>craftAllRecipes(region));
     await step(region.id+" puzzle and runestone restoration",()=>restoreRegion(region));
     if(index===0)await step("unlock all three cosmetics with earned crystals",buyCosmetics);
