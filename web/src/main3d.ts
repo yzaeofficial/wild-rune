@@ -1603,6 +1603,7 @@ async function boot(): Promise<void> {
       mesh.scaling.set(...scale);
       mesh.position.set(...position);
       mesh.material=material;
+      mesh.metadata={wildruneCreatureId:id};
       mesh.parent=root;
       return mesh;
     };
@@ -1611,6 +1612,7 @@ async function boot(): Promise<void> {
       mesh.position.set(...position);
       mesh.rotation.z=rotationZ;
       mesh.material=material;
+      mesh.metadata={wildruneCreatureId:id};
       mesh.parent=root;
       return mesh;
     };
@@ -2767,8 +2769,18 @@ async function boot(): Promise<void> {
       creatureSceneStats:()=>({
         activeCount:creatureSystem.countActive(),
         visualCount:creatureVisuals.size,
-        meshCount:Array.from(creatureVisuals.values()).reduce((total,root)=>total+root.getChildMeshes(false).length,0)
+        meshCount:Array.from(creatureVisuals.values()).reduce((total,root)=>total+root.getChildMeshes(false).length,0),
+        sceneMeshCount:scene.meshes.filter(mesh=>(mesh.metadata as {wildruneCreatureId?:string}|null)?.wildruneCreatureId!==undefined).length
       }),
+      cycleCreatureVisuals:(count:number)=>{
+        if(!Number.isInteger(count)||count<0||count>20)throw new Error("Creature lifecycle test count must be between 0 and 20.");
+        for(let index=0;index<count;index++)rebuildCreatureVisuals(activeRegionDefinition.id);
+        return{
+          activeCount:creatureSystem.countActive(),
+          visualCount:creatureVisuals.size,
+          sceneMeshCount:scene.meshes.filter(mesh=>(mesh.metadata as {wildruneCreatureId?:string}|null)?.wildruneCreatureId!==undefined).length
+        };
+      },
       characterSceneStats:()=>{
         const taggedMeshes=scene.meshes.filter(mesh=>mesh.metadata?.wildruneCharacterAssetId!==undefined);
         const taggedMaterials=new Set<Material>();
