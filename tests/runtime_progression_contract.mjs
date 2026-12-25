@@ -166,3 +166,5 @@ assert.ok(html.includes('id="inventory-wardrobe-button"')&&html.includes('id="wa
   runtime.includes("function renderWardrobe():void")&&runtime.includes("purchaseCosmetic(cosmeticState,item.id,progression.currency)")&&
   runtime.includes("cosmetics:cosmeticState")&&runtime.includes("grantProgression(5,1)")&&runtime.includes("grantProgression(2,1)"),
   "The wardrobe must unlock and equip three cosmetics using currency earned from gathering and quests, with save persistence.");
+
+assert.ok(runtime.includes('hasValidSave&&!window.confirm("Start a new journey? Your current save will be kept as a backup.")'),"New Game must require confirmation when a valid save exists.");
