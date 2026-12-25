@@ -187,6 +187,11 @@ jobs:
           ./node_modules/.bin/esbuild tests/character_save_restore_contract.mjs --bundle --platform=node --format=esm --outfile=build/character-save-restore-test.mjs
           node build/character-save-restore-test.mjs
 
+      - name: Verify creature behavior, persistence and lifecycle
+        run: |
+          ./node_modules/.bin/esbuild tests/creature_system_contract.mjs --bundle --platform=node --format=esm --outfile=build/creature-system-test.mjs
+          node build/creature-system-test.mjs
+
       - name: Test WorldCore and Babylon three-region integration playthrough
         run: |
           ./node_modules/.bin/esbuild tests/region_restore_integration.mjs --bundle --platform=node --format=esm --outfile=build/region-restore-test.mjs
