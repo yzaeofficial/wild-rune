@@ -2411,6 +2411,7 @@ async function boot(): Promise<void> {
   });
   ui.menuNewGame.addEventListener("click",()=>{
     if(futureSaveDetected){showMessage("Update WILDRUNE before replacing a save from a newer version.");return;}
+    if(hasValidSave&&!window.confirm("Start a new journey? Your current save will be kept as a backup."))return;
     if(corruptSaveDetected){
       if(!window.confirm("The current save is damaged. Starting a new journey will replace it. Continue?"))return;
       if(!removeSave())return;
