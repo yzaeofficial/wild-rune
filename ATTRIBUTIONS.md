@@ -100,3 +100,19 @@ https://discord.gg/vJqnRUYRfT
 - Bundled license: `web/assets/fonts/OFL.txt`
 - License SHA-256: `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57`
 - The font is self-hosted; no Google Fonts or other third-party runtime request is made.
+
+
+## Runtime libraries, build tools and verification tools
+
+- Babylon.js Core 9.40.0: npm package @babylonjs/core, source https://www.npmjs.com/package/@babylonjs/core, Apache-2.0. npm SHA-512 integrity: sha512-XWjjp31lrA7Oer6OmMdgoQ8Fs1Zwd9NJFhz8m4J/BX84oJ+gmzPaMQbjl2n5bQR0zwk11CFEyAleBonMw8GF3w==
+- Babylon.js Loaders 9.40.0: npm package @babylonjs/loaders, source https://www.npmjs.com/package/@babylonjs/loaders, Apache-2.0. npm SHA-512 integrity: sha512-Tp91AhdU7nPq1kX+UASKxr4i3kx/SflDSWe6BxhL6YmfTCPKtHJeHW2XRL9wxx5TqLEVitkmbptkbZKxZ3e1aw==
+- esbuild 0.28.2: source https://www.npmjs.com/package/esbuild, MIT. npm SHA-512 integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==
+- TypeScript 7.1.2: source https://www.npmjs.com/package/typescript, Apache-2.0. npm SHA-512 integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==
+- Playwright 1.57.0 and playwright-core 1.57.0: test-only browser automation, source https://www.npmjs.com/package/playwright, Apache-2.0. npm SHA-512 integrities: sha512-ilYQj1s8sr2ppEJ2YVadYBN0Mb3mdo9J0wQ+UuDhzYqURwSoW4n1Xs5vs7ORwgDGmyEh33tRMeS8KhdkMoLXQw== and sha512-agTcKlMw/mjBWOnD6kFZttAAGHgi/Nw0CZ2o6JqWSbMlI219lAFLZZCyqByTsvVAJq5XA5H8cA6PrvBRpBWEuQ==
+- axe-core 4.10.3: test-only accessibility auditing, source https://www.npmjs.com/package/axe-core, MPL-2.0. npm SHA-512 integrity: sha512-Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg==
+- Node.js 26.13.0: build/test runtime, source https://nodejs.org/download/release/v26.13.0/, MIT. Exact version is pinned in package.json and CI.
+- Emscripten SDK 7.0.5: C++ to WebAssembly toolchain, source https://github.com/emscripten-core/emsdk, MIT. CI pins the SDK version; LLVM components are Apache-2.0 WITH LLVM-exception and Binaryen is Apache-2.0.
+- CMake: native/WebAssembly build configuration, source https://cmake.org/, BSD-3-Clause. The CI runner prints the exact installed version for each run.
+- ImageMagick: CI-only image downsampling tool, source https://imagemagick.org/, ImageMagick License. Installed only in the Ubuntu 24.04 asset-inspection job; no runtime dependency.
+- C++20 and WebAssembly: language/target standards used by the original gameplay core, not redistributed third-party libraries.
+- First-party character conversion tools: download_quaternius_standard.mjs (Git blob SHA-1 b45bf082893c90637baac15546928ce29e720e45); inspect_quaternius_standard.sh (Git blob SHA-1 f921adf7f7bcc230dd5dc5e5f2892bea4a3ed93e); pack_quaternius_gltf.mjs (Git blob SHA-1 95a1191c6d00059a6777eedfe077f4162928a6ea); pack_quaternius_hair_variants.mjs (Git blob SHA-1 65fa8061f4f71d7b5bc10f56547e40643ddb7fa6). These are original WILDRUNE repository tools and are covered by the repository license.

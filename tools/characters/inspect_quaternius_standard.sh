@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SOURCE_URL="https://quaternius.itch.io/universal-base-characters/download/15861669"
+readonly SOURCE_URL="https://quaternius.itch.io/universal-base-characters/download/7251445"
 readonly EXPECTED_ARCHIVE="Universal Base Characters[Standard].zip"
 readonly OUT_DIR="${WILDRUNE_CHARACTER_INSPECTION_DIR:-build/character-inspection}"
 readonly WORK_DIR="${RUNNER_TEMP:-/tmp}/wildrune-quaternius-standard"
