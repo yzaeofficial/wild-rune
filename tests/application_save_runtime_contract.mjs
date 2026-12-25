@@ -6,10 +6,15 @@ assert.ok(runtime.includes("loadApplicationSave(localStorage)")&&runtime.include
   "The live runtime must read and write the canonical application save.");
 assert.ok(runtime.includes("toWorldSnapshot(envelope)")&&runtime.includes("Inventory.fromJSON(envelope.payload.inventory)"),
   "Application saves must restore both WorldCore and inventory.");
-assert.ok(runtime.includes("skinSaveIds.indexOf(envelope.payload.character.appearance.skinToneId)")&&
-  runtime.includes("hairColorSaveIds.indexOf(envelope.payload.character.appearance.hairColorId)")&&
-  runtime.includes("hairStyleSaveIds.indexOf(envelope.payload.character.appearance.hairStyleId)"),
-  "Character appearance must restore from application save v1 before the character model is loaded.");
+assert.ok(runtime.includes("const savedApplicationCharacter=startupApplicationSave.kind===\"loaded\"?startupApplicationSave.envelope.payload.character:null")&&
+  runtime.includes("skinSaveIds.indexOf(savedApplicationCharacter.appearance.skinToneId as typeof skinSaveIds[number])")&&
+  runtime.includes("hairColorSaveIds.indexOf(savedApplicationCharacter.appearance.hairColorId as typeof hairColorSaveIds[number])")&&
+  runtime.includes("hairStyleSaveIds.indexOf(savedApplicationCharacter.appearance.hairStyleId as typeof hairStyleSaveIds[number])"),
+  "Character appearance must be resolved from application save v1 before the character model is loaded.");
+assert.ok(runtime.includes("indexOfAppearanceOption(skinSaveIds,envelope.payload.character.appearance.skinToneId)")&&
+  runtime.includes("indexOfAppearanceOption(hairColorSaveIds,envelope.payload.character.appearance.hairColorId)")&&
+  runtime.includes("indexOfAppearanceOption(hairStyleSaveIds,envelope.payload.character.appearance.hairStyleId)"),
+  "A later save restore must safely map unsupported appearance IDs to valid defaults.");
 assert.ok(runtime.includes("envelope.payload.quests.activeQuestIds")&&runtime.includes("envelope.payload.quests.completedQuestIds")&&
   runtime.includes("envelope.payload.gathering.herbRespawnAt"),
   "Quest acceptance and herb respawn timers must restore from the canonical save.");
