@@ -105,6 +105,7 @@ export class CreatureSystem {
     this.regionId=regionId;
     const calmed=new Set(this.persisted.regions[regionId]??[]);
     for(const spawn of spawns){
+      this.spawnPositions.set(spawn.id,{x:spawn.x,z:spawn.z});
       this.creatures.set(spawn.id,{
         ...spawn,x:spawn.x,z:spawn.z,heading:0,
         state:calmed.has(spawn.id)?"calmed":"patrol",
@@ -118,10 +119,6 @@ export class CreatureSystem {
     const dt=Math.min(deltaSeconds,0.05);
     for(const creature of this.creatures.values()){
       const playerDistance=distance(creature.x,creature.z,player.x,player.z);
-      const spawnDistance=distance(creature.x,creature.z,creature.x===creature.x?0:0,0);
-      void spawnDistance;
-      const fromSpawn=distance(creature.x,creature.z,creature.x-(creature.x-creature.x),creature.z-(creature.z-creature.z));
-      void fromSpawn;
       if(playerDistance>creature.despawnDistance)creature.active=false;
       else if(playerDistance<creature.despawnDistance*0.85)creature.active=true;
       if(!creature.active||creature.state==="calmed")continue;
@@ -131,11 +128,14 @@ export class CreatureSystem {
 
       if(creature.state==="patrol"){
         creature.patrolPhase+=dt*0.72;
-        const nextX=creature.x+Math.cos(creature.patrolPhase)*creature.patrolRadius*dt;
-        const nextZ=creature.z+Math.sin(creature.patrolPhase)*creature.patrolRadius*dt;
-        creature.heading=Math.atan2(nextX-creature.x,nextZ-creature.z);
-        creature.x=nextX;
-        creature.z=nextZ;
+        const spawn=this.spawnPositions.get(creature.id);
+        if(spawn){
+          const nextX=spawn.x+Math.cos(creature.patrolPhase)*creature.patrolRadius;
+          const nextZ=spawn.z+Math.sin(creature.patrolPhase)*creature.patrolRadius;
+          creature.heading=Math.atan2(nextX-creature.x,nextZ-creature.z);
+          creature.x=nextX;
+          creature.z=nextZ;
+        }
       }else if(creature.state==="chase"){
         const speed=creature.kind==="mossling"?2.4:1.7;
         moveToward(creature,player.x,player.z,speed,dt);
