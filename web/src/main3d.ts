@@ -40,6 +40,7 @@ import { Inventory, ITEMS, RECIPES, type ItemId } from "./inventory";
 import { GUIDE_DIALOGUE, getQuestProgress, loadAcceptedQuests, saveAcceptedQuests } from "./questJournal";
 import { applyProgressionReward, QUEST_COMPLETION_REWARD, type ProgressionState } from "./progression";
 import { indexOfAppearanceOption } from "./characterAppearance";
+import { CreatureSystem, type CreatureKind } from "./creatures";
 
 declare const __WILDRUNE_TEST_BUILD__:boolean;
 
@@ -872,6 +873,16 @@ async function boot(): Promise<void> {
     resourceMeshes.set(node.targetId,stone);
   });
 
+  const creatureMossMaterial=new StandardMaterial("mossling hide",scene);
+  creatureMossMaterial.diffuseColor=new Color3(0.28,0.42,0.25);
+  creatureMossMaterial.specularColor=new Color3(0.12,0.16,0.1);
+  const creatureStoneMaterial=new StandardMaterial("stoneback hide",scene);
+  creatureStoneMaterial.diffuseColor=new Color3(0.34,0.39,0.43);
+  const creatureShellMaterial=new StandardMaterial("stoneback shell",scene);
+  creatureShellMaterial.diffuseColor=new Color3(0.22,0.28,0.32);
+  creatureShellMaterial.specularColor=new Color3(0.08,0.1,0.12);
+  const creatureEyeMaterial=new StandardMaterial("creature eyes",scene);
+  creatureEyeMaterial.diffuseColor=new Color3(0.025,0.03,0.035);
   const spiritMat = new StandardMaterial("woodland spirit glow", scene);
   spiritMat.diffuseColor = new Color3(0.65,0.9,0.78);
   spiritMat.emissiveColor = new Color3(0.22,0.7,0.52);
@@ -1293,6 +1304,7 @@ async function boot(): Promise<void> {
   let guideDialogueOpen=false;
   let guideDialogueIndex=0;
   const acceptedQuests=loadAcceptedQuests(localStorage);
+  const creatureSystem=new CreatureSystem(localStorage);
   let creditsFromCompletion=false;
   if(launchDirectly)ui.mainMenu.hidden=true;
   let hasValidSave = false;
@@ -1324,6 +1336,7 @@ async function boot(): Promise<void> {
   let jumpHeight = 0;
   let landingAnimationUntil = 0;
   let activeTarget = 0;
+  let activeCreatureId:string|null=null;
   let puzzlePanelOpen=false;
   let joystickPointer=-1;
   let cameraPointer=-1;
@@ -1581,6 +1594,71 @@ async function boot(): Promise<void> {
     }
   }
 
+  const creatureVisuals=new Map<string,TransformNode>();
+  function createCreatureVisual(id:string,kind:CreatureKind):TransformNode {
+    const root=new TransformNode("creature "+id,scene);
+    const sphere=(name:string,material:StandardMaterial,scale:[number,number,number],position:[number,number,number]):Mesh=>{
+      const mesh=MeshBuilder.CreateSphere(name,{diameter:1,segments:8},scene);
+      mesh.scaling.set(...scale);
+      mesh.position.set(...position);
+      mesh.material=material;
+      mesh.parent=root;
+      return mesh;
+    };
+    const cylinder=(name:string,material:StandardMaterial,height:number,diameter:number,position:[number,number,number],rotationZ=0):Mesh=>{
+      const mesh=MeshBuilder.CreateCylinder(name,{height,diameter,tessellation:6},scene);
+      mesh.position.set(...position);
+      mesh.rotation.z=rotationZ;
+      mesh.material=material;
+      mesh.parent=root;
+      return mesh;
+    };
+    const hide=kind==="mossling"?creatureMossMaterial:creatureStoneMaterial;
+    sphere(id+" body",hide,kind==="mossling"?[0.82,0.52,1.12]:[0.9,0.58,0.95],[0,0.55,0]);
+    sphere(id+" head",hide,[0.42,0.42,0.42],[0,0.76,0.52]);
+    sphere(id+" eye left",creatureEyeMaterial,[0.075,0.075,0.055],[-0.12,0.79,0.72]);
+    sphere(id+" eye right",creatureEyeMaterial,[0.075,0.075,0.055],[0.12,0.79,0.72]);
+    for(const x of [-0.25,0.25])for(const z of [-0.29,0.29])
+      cylinder(id+" leg "+x+" "+z,hide,0.38,0.13,[x,0.2,z]);
+    if(kind==="mossling"){
+      cylinder(id+" left ear",hide,0.34,0.12,[-0.2,1.02,0.47],-0.28);
+      cylinder(id+" right ear",hide,0.34,0.12,[0.2,1.02,0.47],0.28);
+    }else{
+      sphere(id+" shell",creatureShellMaterial,[0.96,0.56,0.9],[0,0.83,-0.06]);
+      sphere(id+" shell ridge",creatureStoneMaterial,[0.62,0.18,0.62],[0,1.12,-0.06]);
+    }
+    return root;
+  }
+
+  function rebuildCreatureVisuals(regionId:typeof ACTIVE_REGION.id):void {
+    for(const root of creatureVisuals.values())root.dispose(false,false);
+    creatureVisuals.clear();
+    const spawns=activeRegionDefinition.creatures.map(spawn=>({
+      id:spawn.id,kind:spawn.kind,x:spawn.position.x,z:spawn.position.z,
+      patrolRadius:spawn.patrolRadius,detectionRadius:spawn.detectionRadius,
+      despawnDistance:spawn.despawnDistance
+    }));
+    creatureSystem.enterRegion(regionId,spawns);
+    for(const spawn of activeRegionDefinition.creatures){
+      const root=createCreatureVisual(spawn.id,spawn.kind);
+      root.position.set(spawn.position.x,terrainHeight(spawn.position.x,spawn.position.z),spawn.position.z);
+      creatureVisuals.set(spawn.id,root);
+    }
+  }
+
+  function updateCreatureVisuals(deltaSeconds:number):void {
+    creatureSystem.update({x:world.status.x,z:world.status.z},deltaSeconds);
+    for(const creature of creatureSystem.getCreatures()){
+      const root=creatureVisuals.get(creature.id);
+      if(!root)continue;
+      root.setEnabled(creature.active);
+      if(!creature.active)continue;
+      root.position.set(creature.x,terrainHeight(creature.x,creature.z)+Math.sin(performance.now()*0.003+creature.patrolPhase)*0.035,creature.z);
+      root.rotation.y=creature.heading;
+      root.scaling.setAll(creature.state==="calmed"?0.96:1);
+    }
+  }
+
   function activateRegion(regionId:typeof ACTIVE_REGION.id):void {
     activeRegionDefinition=REGION_BY_ID[regionId];
     if(regionId==="veiled-grove"){
@@ -1593,6 +1671,7 @@ async function boot(): Promise<void> {
       regionSceneManager.activate(regionId);
       syncRegionSceneVisuals();
     }
+    rebuildCreatureVisuals(regionId);
     const state=world.status;
     player.position.set(state.x,terrainHeight(state.x,state.z),state.z);
     syncHerbMeshes();
@@ -1663,11 +1742,13 @@ async function boot(): Promise<void> {
     const herbTarget=regularTarget===0?(region.herbNodes.find(node=>now>=(herbRespawnAt.get(node.targetId)??0)&&Math.hypot(state.x-node.position.x,state.z-node.position.z)<=1.75)?.targetId??0):0;
     const guide=region.spiritSpawns[0];
     const nearGuide=!!guide&&Math.hypot(state.x-guide.position.x,state.z-guide.position.z)<=1.9;
-    activeTarget=nearExit?-1:nearGuide?-3:nearCraftingStation?-2:(regularTarget||herbTarget);
+    const nearbyCreature=creatureSystem.nearest(state.x,state.z,1.65);
+    activeCreatureId=nearbyCreature?.id??null;
+    activeTarget=nearExit?-1:nearGuide?-3:nearCraftingStation?-2:activeCreatureId?-4:(regularTarget||herbTarget);
     ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen;
     const herbTargetActive=region.herbNodes.some(node=>node.targetId===activeTarget);
-    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":activeTarget===-3?"Talk":herbTargetActive?"Gather herb":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
-    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":activeTarget===-3?"Talk to guide spirit":herbTargetActive?"Gather herb":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
+    ui.interact.textContent=activeTarget===-1?"➜":activeTarget===-2?"Craft":activeTarget===-3?"Talk":activeTarget===-4?"Calm":herbTargetActive?"Gather herb":activeTarget<=0?"✧":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"✚":activeTarget===region.puzzles[0].targetId?"⌖":"✧";
+    ui.interact.setAttribute("aria-label",activeTarget===-1?"Enter next region":activeTarget===-2?"Open crafting station":activeTarget===-3?"Talk to guide spirit":activeTarget===-4?"Calm nearby creature":herbTargetActive?"Gather herb":activeRegionDefinition.resourceNodes.some(n=>n.targetId===activeTarget)?"Gather resource":activeTarget===region.puzzles[0].targetId?"Open puzzle":"Discover or restore");
     ui.wood.textContent=String(inventory.count("wood"));
     ui.stone.textContent=String(inventory.count("stone"));
     ui.inventoryWood.textContent=String(inventory.count("wood"));
@@ -1824,6 +1905,17 @@ async function boot(): Promise<void> {
     if (!activeTarget || paused || inventoryOpen || puzzlePanelOpen) return;
     if(activeTarget===-2){openCrafting();return;}
     if(activeTarget===-3){openGuideDialogue();return;}
+    if(activeTarget===-4&&activeCreatureId){
+      const creature=creatureSystem.getCreature(activeCreatureId);
+      const result=creatureSystem.calm(activeCreatureId,{x:world.status.x,z:world.status.z});
+      if(result.ok){
+        grantProgression(result.reward.experience,result.reward.currency);
+        showMessage("The "+(creature?.kind==="mossling"?"mossling":"stoneback")+" is calm. Earned "+result.reward.experience+" XP and "+result.reward.currency+" crystals.");
+      }else showMessage("Move closer to the creature before calming it.");
+      updateHud();
+      save();
+      return;
+    }
     if(activeTarget===-1){
       const transition=world.transitionToNext();
       if(transition===1){
@@ -2238,6 +2330,7 @@ async function boot(): Promise<void> {
       if(!window.confirm("The current save is damaged. Starting a new journey will replace it. Continue?"))return;
       if(!removeSave())return;
     }
+    creatureSystem.resetAll();
     world.reset();
     inventory=new Inventory();
     progression={experience:0,level:1,currency:0};
@@ -2541,6 +2634,7 @@ async function boot(): Promise<void> {
       // The imported rig owns its own pelvis bob and breathing; do not layer the old
       // procedural placeholder bob on top of the authored animation.
       player.position.set(x,floorY+jumpHeight,z);
+      updateCreatureVisuals(dt);
       const animationKind = airborne ? (jumpVelocity < -2.0 ? "fall" : "jump") :
         now < landingAnimationUntil ? "land" :
         moving ? (sprintActive ? "run" : "walk") : "idle";
