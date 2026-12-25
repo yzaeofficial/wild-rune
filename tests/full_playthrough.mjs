@@ -250,8 +250,8 @@ try{
     await page.waitForFunction(()=>document.querySelector("#main-menu-layer")?.hidden===true,{timeout:10000});
     await capture("first-gameplay");
     const audio=await api("audioState");
-    assert.equal(audio.beforeGesture,"suspended");
-    assert.ok(["running","interrupted"].includes(audio.afterGesture));
+    assert.equal(audio.beforeGesture,"not-created");
+    assert.equal(audio.afterGesture,"suspended","AudioContext remains uncreated before the first post-load user gesture.");
   });
   const types=await api("creatureTypes");
   assert.equal(types.length,2,"two creature types are registered");
