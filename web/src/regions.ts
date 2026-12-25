@@ -82,6 +82,14 @@ export interface RegionDefinition {
     readonly height: number;
     readonly behavior: "gentle-wisp" | "echo-wisp" | "sun-mote";
   }[];
+  readonly creatures: readonly {
+    readonly id:string;
+    readonly kind:"mossling"|"stoneback";
+    readonly position:Vec2;
+    readonly patrolRadius:number;
+    readonly detectionRadius:number;
+    readonly despawnDistance:number;
+  }[];
   readonly puzzles: readonly {
     readonly id: string;
     readonly targetId: number;
@@ -207,6 +215,10 @@ export const REGION_DEFINITIONS = [
     spiritSpawns: [
       {id:"grove-wisp",position:{x:0,z:7},height:1.4,behavior:"gentle-wisp"}
     ],
+    creatures:[
+      {id:"grove-mossling",kind:"mossling",position:{x:-3.5,z:5.5},patrolRadius:1.1,detectionRadius:6,despawnDistance:18},
+      {id:"grove-stoneback",kind:"stoneback",position:{x:5.5,z:4.5},patrolRadius:0.8,detectionRadius:5,despawnDistance:18}
+    ],
     puzzles: [
       {
         id:"grove-glyph-sequence",
@@ -300,6 +312,10 @@ export const REGION_DEFINITIONS = [
     spiritSpawns:[
       {id:"hollow-echo-wisp",position:{x:0,z:6},height:1.25,behavior:"echo-wisp"}
     ],
+    creatures:[
+      {id:"hollow-mossling",kind:"mossling",position:{x:-4,z:5.5},patrolRadius:1.0,detectionRadius:6,despawnDistance:18},
+      {id:"hollow-stoneback",kind:"stoneback",position:{x:5,z:2.5},patrolRadius:0.8,detectionRadius:5,despawnDistance:18}
+    ],
     puzzles:[
       {
         id:"hollow-flow-routing",targetId:6,type:"flow-routing",name:"The Quiet Watercourse",
@@ -378,6 +394,10 @@ export const REGION_DEFINITIONS = [
     spiritSpawns:[
       {id:"reach-sun-mote",position:{x:1,z:7},height:1.7,behavior:"sun-mote"}
     ],
+    creatures:[
+      {id:"reach-mossling",kind:"mossling",position:{x:-5,z:6.5},patrolRadius:1.1,detectionRadius:6,despawnDistance:19},
+      {id:"reach-stoneback",kind:"stoneback",position:{x:6,z:5.5},patrolRadius:0.8,detectionRadius:5,despawnDistance:19}
+    ],
     puzzles:[
       {
         id:"reach-light-alignment",targetId:7,type:"light-alignment",name:"The Sunward Archive",
@@ -444,8 +464,20 @@ export function validateRegionDefinitions(
     }
     if (region.resourceNodes.length < 3 || region.puzzles.length < 1 ||
         region.objectives.length < 3 || region.discoveries.length < 2 ||
-        region.spiritSpawns.length < 1) {
+        region.spiritSpawns.length < 1 || region.creatures.length<1 || region.creatures.length>3) {
       throw new Error(region.id + " is missing required v1 region content.");
+    }
+    const creatureIds=new Set<string>();
+    for(const creature of region.creatures){
+      if(creatureIds.has(creature.id)||!creature.id.trim()||
+         (creature.kind!=="mossling"&&creature.kind!=="stoneback")||
+         !Number.isFinite(creature.position.x)||!Number.isFinite(creature.position.z)||
+         Math.abs(creature.position.x)>halfWidth||Math.abs(creature.position.z)>halfDepth||
+         creature.patrolRadius<0||creature.detectionRadius<=0||
+         creature.despawnDistance<=creature.detectionRadius){
+        throw new Error(region.id+" has invalid creature spawn data.");
+      }
+      creatureIds.add(creature.id);
     }
     if (region.runestone.materialRequirements.wood < 0 ||
         region.runestone.materialRequirements.stone < 0) {
