@@ -9,3 +9,5 @@ assert.ok(runtime.includes("updateMusic(deltaSeconds)"),"music scheduler runs in
 assert.ok(runtime.includes("oscillator.type=\"sine\""),"music uses browser-native synthesis without external assets");
 assert.ok(runtime.includes("if(!audioEnabled||!audioContext||!masterAudioGain||audioContext.state!==\"running\")return"),"music respects audio setting and browser gesture policy");
 console.log("WILDRUNE procedural music contract passed.");
+
+assert.ok(runtime.includes('const audioStateBeforeGesture:AudioContextState|"not-created"="not-created"')&&runtime.includes('audioState:()=>({beforeGesture:audioStateBeforeGesture,afterGesture:audioContext?.state??"suspended"})'),"AudioContext must not exist before the first user gesture and must expose pre/post state for CI.");
