@@ -23,3 +23,5 @@ assert.ok(css.includes(".wood-dot { width:8px")&&css.includes(".stone-dot { widt
 assert.ok(html.includes('class="sr-only"> wood')&&html.includes('class="sr-only"> stone'),"resource names are available to assistive technology");
 assert.ok(visual.includes("axe.run(document)")&&playthrough.includes("axe.run(document)")&&workflow.includes("axe-core@4.10.3"),"axe-core runs against the visible UI screens in both screenshot and full-playthrough CI.");
 console.log("WILDRUNE accessibility settings contract passed.");
+
+assert.ok(runtime.includes("canvas.tabIndex=0"),"The Babylon canvas uses sequential keyboard focus order rather than a positive tabindex.");

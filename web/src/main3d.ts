@@ -236,6 +236,7 @@ async function boot(): Promise<void> {
     adaptToDeviceRatio: true,
     powerPreference: "high-performance"
   });
+  canvas.tabIndex=0;
 
 
   const scene = new Scene(engine);
