@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const runtime=readFileSync("web/src/main3d.ts","utf8");
-assert.ok(runtime.includes('activeRegionDefinition.id!=="ancient-reach"'),"rain is restricted to the third region");
+assert.ok(runtime.includes("shouldEnableRain(activeRegionDefinition.id,isLowMemoryDevice(),reducedMotion)"),"rain is restricted to the third region by the tested policy function");
 assert.ok(runtime.includes("function isLowMemoryDevice()"),"low-memory detection exists");
 assert.ok(runtime.includes("deviceMemory<=2"),"low-memory devices are excluded by reported device RAM");
 assert.ok(runtime.includes("memory.jsHeapSizeLimit<384*1024*1024"),"small JS heaps are excluded");
