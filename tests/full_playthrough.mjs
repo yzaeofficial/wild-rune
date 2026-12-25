@@ -383,7 +383,7 @@ try{
     const oldEnvelope=JSON.parse(oldPrimary);
     page.once("dialog",dialog=>dialog.accept());
     await page.locator("#menu-new-game").click();
-    await visible("#hud");
+    await visible("#objective-title");
     await page.waitForFunction(()=>Boolean(window.__WILDRUNE_TEST__),{timeout:30000});
     const backup=await page.evaluate(()=>JSON.parse(localStorage.getItem("wildrune.save.v1.backup")));
     const newPrimary=await page.evaluate(()=>JSON.parse(localStorage.getItem("wildrune.save.v1")));
@@ -409,7 +409,7 @@ try{
       await visible("#main-menu-layer");
       assert.equal(await page.locator("#menu-continue").isDisabled(),false,"Reload restores a usable Continue path.");
       await page.locator("#menu-continue").click();
-      await visible("#hud");
+      await visible("#objective-title");
       assert.equal((await api("state")).world.regionId,"veiled-grove");
     });
 
