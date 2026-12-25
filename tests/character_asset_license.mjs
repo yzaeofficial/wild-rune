@@ -12,6 +12,10 @@ assert.ok(existsSync(attributionPath),"Root ATTRIBUTIONS.md must record exact sh
 assert.ok(Array.isArray(manifest.baseAssets)&&manifest.baseAssets.length>=2,
   "Both male and female base character asset records must be declared.");
 const attribution=readFileSync(attributionPath,"utf8");
+const sourceRecord=JSON.parse(readFileSync(join(root,"web/assets/characters/asset-source.json"),"utf8"));
+assert.equal(sourceRecord.status,"official-standard-archive-inspected-and-verified","Official Standard archive inspection must be complete before character integration.");
+assert.equal(sourceRecord.downloadUrl,"https://quaternius.itch.io/universal-base-characters/download/7251445");
+assert.equal(sourceRecord.licenseClaim,"Bundled License_Standard.txt from the exact official Standard archive inspected; CC0 1.0 Universal.");
 
 function digest(path){
   const bytes=readFileSync(path);
@@ -39,6 +43,7 @@ for(const expectedId of ["male","female"]){
     "The free Standard archive must be used; paid Source archive is excluded.");
   assert.ok(entry.packVersion&&entry.packVersion!=="unknown",expectedId+" pack version must be pinned.");
   assert.match(entry.archiveSha256,/^[a-f0-9]{64}$/,"Exact Standard archive SHA-256 is required.");
+  assert.equal(entry.archiveSha256,sourceRecord.archiveSha256,"Manifest and source record must identify the same official archive.");
   assert.match(entry.licenseSha256,/^[a-f0-9]{64}$/,"Bundled license SHA-256 is required.");
   assert.match(entry.licenseFilePath,/License_Standard\.txt$/i,"License must come from the archive's bundled license file.");
   const licensePath=resolve(root,entry.licenseFilePath);

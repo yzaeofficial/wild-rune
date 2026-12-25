@@ -1,18 +1,22 @@
 {
   "candidate": "Quaternius Universal Base Characters",
   "sourceUrl": "https://quaternius.itch.io/universal-base-characters",
-  "downloadUrl": "https://quaternius.itch.io/universal-base-characters/download/15861669",
+  "downloadUrl": "https://quaternius.itch.io/universal-base-characters/download/7251445",
   "archive": "Universal Base Characters[Standard].zip",
-  "status": "official-standard-archive-inspection-pending",
-  "licenseClaim": "CC0 1.0 Universal; must be verified from the downloaded archive license text before integration",
+  "status": "official-standard-archive-inspected-and-verified",
+  "licenseClaim": "Bundled License_Standard.txt from the exact official Standard archive inspected; CC0 1.0 Universal.",
   "excluded": "Universal Base Characters[Source].zip is paid and must not be downloaded or used",
   "inspectionRequest": {
-    "status": "eighth-attempt-download-control-and-diagnostics",
+    "status": "verified",
     "attempt": 8,
     "account": "none",
     "payment": "none",
     "archive": "Universal Base Characters[Standard].zip",
-    "method": "click exact Download link after free no-payment route"
+    "method": "official itch.io no-payment download; Standard file ID 7251445",
+    "result": "archive checksum and bundled CC0 license recorded in ATTRIBUTIONS.md"
   },
-  "downloadFlow": "Official itch.io free-download route: purchase page → No thanks, just take me to the downloads → Standard archive only."
+  "downloadFlow": "Official itch.io free-download route: purchase page → No thanks, just take me to the downloads → Standard archive only.",
+  "archiveSha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+  "licenseFilePath": "web/assets/characters/licenses/License_Standard.txt",
+  "licenseSha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e"
 }
