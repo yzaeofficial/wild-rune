@@ -127,7 +127,7 @@ try {
 
   async function assertAxeNoSerious(screenName) {
     const results=await page.evaluate(async()=>await window.axe.run(document));
-    const severe=results.violations.filter(item=>item.impact==="serious"||item.impact==="critical").map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.length}));
+    const severe=results.violations.filter(item=>item.impact==="serious"||item.impact==="critical").map(item=>({id:item.id,impact:item.impact,nodes:item.nodes.map(node=>({target:node.target,html:node.html,summary:node.failureSummary}))}));
     assert.deepEqual(severe,[],screenName+" has no serious or critical axe-core violations");
   }
   async function capture(name, width, height) {
