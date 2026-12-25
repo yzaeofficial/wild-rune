@@ -185,7 +185,7 @@ export const REGION_DEFINITIONS = [
       ],
       rockOutcrops: [
         {x:-6,z:3},{x:-2,z:7},{x:2,z:7},{x:6,z:3},
-        {x:8,z:6},{x:4,z:-8},{x:-5,z:-9},{x:9,z:-2}
+        {x:8,z:6},{x:4,z:-8},{x:-5,z:-9}
       ],
       density: {canopy: 26, groundCover: 48}
     },
