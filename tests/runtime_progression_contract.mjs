@@ -110,7 +110,9 @@ assert.ok(html.includes('id="interact-button"') &&
   runtime.includes('ui.interact.addEventListener("click",interact)'),
   "The contextual interaction control must be reachable from the touch UI.");
 assert.ok(runtime.includes("function interact():void") &&
-  runtime.includes("activeTarget=nearExit?-1:nearGuide?-3:nearCraftingStation?-2:(regularTarget||herbTarget)") &&
+  runtime.includes("activeCreatureId=nearbyCreature?.id??null") &&
+  runtime.includes("activeTarget=nearExit?-1:nearGuide?-3:nearCraftingStation?-2:activeCreatureId?-4:(regularTarget||herbTarget)") &&
+  runtime.includes("activeTarget===-4&&activeCreatureId") &&
   runtime.includes("ui.interact.hidden=activeTarget===0||paused||inventoryOpen||puzzlePanelOpen"),
   "The interaction control must select the nearest valid target and hide when no interaction is available or gameplay is suspended.");
 assert.ok(runtime.includes("const result = world.interact(activeTarget)") &&
