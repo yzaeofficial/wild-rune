@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {indexOfAppearanceOption} from "../web/src/characterAppearance.ts";
 
-const skinIds=["skin-natural","skin-warm","skin-deep"] as const;
-const hairColorIds=["hair-dark","hair-chestnut","hair-ash"] as const;
-const hairStyleIds=["hair-style-1","hair-style-2"] as const;
+const skinIds=["skin-natural","skin-warm","skin-deep"];
+const hairColorIds=["hair-dark","hair-chestnut","hair-ash"];
+const hairStyleIds=["hair-style-1","hair-style-2"];
 
 assert.equal(indexOfAppearanceOption(skinIds,"skin-warm"),1);
 assert.equal(indexOfAppearanceOption(skinIds,"skin-light"),0);
