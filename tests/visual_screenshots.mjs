@@ -179,12 +179,9 @@ try {
   await capture("08-character-creation-720x1576.png", 720, 1576);
   await page.locator("#creation-done-button").click();
 
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 90000 }),
-    page.locator("#menu-new-game").click()
-  ]);
-  await page.waitForFunction(() => document.querySelector("#loading-layer")?.hidden === true, { timeout: 90000 });
-  await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === true, { timeout: 10000 });
+  await page.locator("#menu-new-game").click();
+  await page.waitForFunction(() => document.querySelector("#main-menu-layer")?.hidden === true, { timeout: 15000 });
+  await page.locator("#objective-title").waitFor({state:"visible",timeout:15000});
   await page.setViewportSize({ width: 1576, height: 720 });
   await page.waitForTimeout(800);
   if (await page.locator("#pause-layer").isVisible()) await page.locator("#resume-button").click();
