@@ -119,3 +119,10 @@ Physical-device checks must remain separately identified; CI cannot substitute f
 - The full browser playthrough runs 50 inventory open/close cycles, 20 rapid crafting taps, pause/reload during a puzzle, a double-tap gather, backgrounding during gathering, a second tab against the same save, corruption of a live primary save, and WebGL context loss.
 - The creature unit contract moves a chasing creature across a region boundary and confirms the old instance is disposed.
 - The break-it contract ensures each scenario remains wired into the browser/unit suites. All cases must leave valid save/inventory state and no console/page errors.
+
+
+## Commit-bound release build (J4)
+
+- Vercel and CI both run scripts/build-release.sh. The script builds the C++20/WASM core, bundles the Babylon.js runtime, copies the self-hosted assets and ATTRIBUTIONS.md, and emits build/site/version.json.
+- version.json contains the full 40-character VERCEL_GIT_COMMIT_SHA (Vercel) or GITHUB_SHA (CI). The v1-gate verifies the artifact SHA before the production smoke test.
+- The release build defines __WILDRUNE_TEST_BUILD__=false and does not include DEV_CHARACTER_FALLBACK or browser test hooks.

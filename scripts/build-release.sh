@@ -42,7 +42,8 @@ cmake --build build/wasm --parallel 2
 mkdir -p build/site
 ./node_modules/.bin/esbuild web/src/main3d.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:./wildrune.js --outfile=build/site/main.js --define:__WILDRUNE_TEST_BUILD__=false
 cp web/index.html web/styles.css ATTRIBUTIONS.md build/site/
-cp -a web/assets build/site/assets
+mkdir -p build/site/assets
+cp -a web/assets/. build/site/assets/
 cp build/wasm/wildrune.js build/wasm/wildrune.wasm build/site/
 
 COMMIT_SHA="${VERCEL_GIT_COMMIT_SHA:-${GITHUB_SHA:-}}"

@@ -7,6 +7,7 @@ const pkg=JSON.parse(readFileSync("package.json","utf8"));
 const wasmWorkflow=readFileSync(".github/workflows/wasm-ci.yml","utf8");
 const assetWorkflow=readFileSync(".github/workflows/character-asset-inspection.yml","utf8");
 const inspectScript=readFileSync("tools/characters/inspect_quaternius_standard.sh");
+const releaseScript=readFileSync("scripts/build-release.sh");
 const required=[
 "Babylon.js Core 9.40.0","Babylon.js Loaders 9.40.0","esbuild 0.28.2","TypeScript 7.1.2",
 "Playwright 1.57.0","axe-core 4.10.3","Node.js 26.13.0","Emscripten SDK 7.0.5",
@@ -27,6 +28,8 @@ assert.ok(attribution.includes("sha512-agTcKlMw/mjBWOnD6kFZttAAGHgi/Nw0CZ2o6JqWS
 assert.ok(attribution.includes("sha512-Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg=="));
 const gitBlobSha=createHash("sha1").update("blob "+inspectScript.length+"\0").update(inspectScript).digest("hex");
 assert.ok(attribution.includes(gitBlobSha),"The exact archive-inspection script checksum is recorded.");
+const releaseBlobSha=createHash("sha1").update("blob "+releaseScript.length+"\\0").update(releaseScript).digest("hex");
+assert.ok(attribution.includes(releaseBlobSha),"The exact release-build script checksum is recorded.");
 assert.ok(attribution.includes("fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40"));
 assert.ok(attribution.includes("29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"));
 console.log("J3 PASS: shipped assets, fonts, runtime libraries and build/test tools have source, version, license and integrity records.");
